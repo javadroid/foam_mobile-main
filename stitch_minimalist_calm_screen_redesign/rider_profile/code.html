@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rider Profile — Foam</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'aqua-mist': '#A5EEFA',
+        'aqua-cyan': '#007986',
+        'light-primary': '#004D55',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0A6670',
+        'light-on-primary-container': '#98E1EC',
+        'light-primary-tint': '#E9F3F4',
+        'light-on-primary-tint': '#004D55',
+        'light-secondary': '#496367',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CBE8EC',
+        'light-on-secondary-container': '#314B4F',
+        'light-tertiary': '#6A3811',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#864F26',
+        'light-on-tertiary-container': '#FFCBAA',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAFA',
+        'light-on-background': '#181C1D',
+        'light-surface': '#F7FAFA',
+        'light-surface-dim': '#D8DADB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F4',
+        'light-surface-container': '#ECEEEF',
+        'light-surface-container-high': '#E6E9E9',
+        'light-surface-container-highest': '#E0E3E3',
+        'light-on-surface': '#181C1D',
+        'light-surface-variant': '#DAE4E6',
+        'light-on-surface-variant': '#566062',
+        'light-outline': '#6F797A',
+        'light-outline-variant': '#DAE4E6',
+        'light-inverse-surface': '#2D3132',
+        'light-inverse-on-surface': '#EFF1F1',
+        'light-inverse-primary': '#89D2DD',
+        'dark-primary': '#89D2DD',
+        'dark-on-primary': '#00363C',
+        'dark-primary-container': '#0A6670',
+        'dark-on-primary-container': '#98E1EC',
+        'dark-secondary': '#B0CBD0',
+        'dark-on-secondary': '#1A3438',
+        'dark-secondary-container': '#314B4F',
+        'dark-on-secondary-container': '#9EBABF',
+        'dark-tertiary': '#FFB786',
+        'dark-on-tertiary': '#502400',
+        'dark-tertiary-container': '#864F26',
+        'dark-on-tertiary-container': '#FFCBAA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E3',
+        'dark-surface': '#101415',
+        'dark-surface-dim': '#101415',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#323536',
+        'dark-on-surface': '#E0E3E3',
+        'dark-surface-variant': '#3F484A',
+        'dark-on-surface-variant': '#BEC8CA',
+        'dark-outline': '#889294',
+        'dark-outline-variant': '#3F484A',
+        'dark-inverse-surface': '#E0E3E3',
+        'dark-inverse-on-surface': '#2D3132',
+        'dark-inverse-primary': '#0F6872',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '20px',
+        'sheet': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-10 bg-light-surface px-2xl py-lg flex items-center justify-between gap-md">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Go back" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container shrink-0">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </button>
+
+      <h1 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Rider Profile</h1>
+
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Refresh profile" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full bg-light-surface-container-low text-light-primary hover:bg-light-primary-tint shrink-0">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">refresh</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-2xl pt-sm pb-3xl flex flex-col gap-2xl">
+
+      <!-- Rider Identity Card -->
+      <section aria-label="Rider identity" class="rounded-xl bg-light-surface-container-lowest p-2xl flex flex-col items-center text-center gap-md">
+        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-aqua-cyan to-light-primary text-light-on-primary flex items-center justify-center">
+          <span class="font-headline text-headline-md" data-design-text-token="headline-md">EO</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-xs">
+          <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Emeka Okafor</h2>
+          <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">0801 234 5678</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-sm">
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-low font-label text-label-sm text-light-tertiary" data-design-text-token="label-sm">Pending Approval</span>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary-tint font-label text-label-sm text-light-primary" data-design-text-token="label-sm">New Rider</span>
+        </div>
+      </section>
+
+      <!-- Account Information -->
+      <section aria-label="Account Information" class="rounded-xl bg-light-surface-container-lowest p-xl flex flex-col gap-lg">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">person</span>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Account Information</h2>
+        </div>
+
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Full Name</span>
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Emeka Okafor</span>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Phone</span>
+            <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">0801 234 5678</span>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Email</span>
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">emeka.okafor@email.com</span>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Rider ID</span>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">dd4cf7a2-1aad</span>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Verification</span>
+            <span class="font-label text-label-md text-light-tertiary" data-design-text-token="label-md">PENDING</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vehicle & Documents -->
+      <section aria-label="Vehicle and Documents" class="rounded-xl bg-light-surface-container-lowest p-xl flex flex-col gap-lg">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">two_wheeler</span>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Vehicle &amp; Documents</h2>
+        </div>
+
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Vehicle Type</span>
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">MOTORCYCLE</span>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Plate Number</span>
+            <span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">ABJ-492-XY</span>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Driver&#39;s License No.</span>
+            <span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">RDL-78219</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-md">
+          <button type="button" class="px-md py-md rounded-md bg-light-surface-container-low hover:bg-light-primary-tint flex items-center justify-between gap-xs transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Driver&#39;s License</span>
+            <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">visibility</span>
+          </button>
+          <button type="button" class="px-md py-md rounded-md bg-light-surface-container-low hover:bg-light-primary-tint flex items-center justify-between gap-xs transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Profile Photo</span>
+            <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">visibility</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Coverage Zone -->
+      <section aria-label="Coverage Zone" class="rounded-xl bg-light-surface-container-lowest p-xl flex flex-col gap-lg">
+        <div class="flex items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">radar</span>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Coverage Zone</h2>
+          </div>
+          <button type="button" class="font-label text-label-md text-light-primary hover:underline">
+            <span data-design-text-token="label-md">Adjust</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Operating Radius</span>
+            <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">5.0 km</span>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Total Completed Rides</span>
+            <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">0 deliveries</span>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Wallet Balance</span>
+            <span class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">₦0</span>
+          </div>
+        </div>
+
+        <button type="button" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded-md bg-light-primary-tint text-light-primary hover:bg-light-secondary-container font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
+          <span data-design-text-token="label-lg">Open Wallet &amp; Withdrawals</span>
+        </button>
+      </section>
+
+      <!-- Customer Ratings & Reviews -->
+      <section aria-label="Customer Ratings and Reviews" class="rounded-xl bg-light-surface-container-lowest p-xl flex flex-col gap-lg">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-tertiary" aria-hidden="true">star</span>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Customer Ratings &amp; Reviews</h2>
+        </div>
+
+        <div class="py-lg flex flex-col items-center text-center gap-xs">
+          <span class="material-symbols-outlined text-[28px] text-light-on-surface-variant" aria-hidden="true">rate_review</span>
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">No reviews yet</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+            Complete scheduled customer pickups to earn 5-star ratings.
+          </p>
+        </div>
+      </section>
+
+      <!-- Sign Out -->
+      <button type="button" class="w-full rounded-xl bg-light-surface-container-lowest hover:bg-light-error-container text-light-error py-lg px-2xl inline-flex items-center justify-center gap-sm transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign Out</span>
+      </button>
+
+    </main>
+  </div>
+
+
+
+</body></html>

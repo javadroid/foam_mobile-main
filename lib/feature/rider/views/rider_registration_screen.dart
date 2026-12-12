@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:foam_mobile/core/hive/hive.dart';
@@ -10,6 +9,7 @@ import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:foam_mobile/feature/rider/views/rider_dashboard_screen.dart';
 import 'package:foam_mobile/feature/rider/widgets/rider_coverage_map_widget.dart';
+import 'package:foam_mobile/utils/values.dart';
 
 class RiderRegistrationScreen extends StatefulWidget {
   static const String id = '/rider/register';
@@ -30,8 +30,8 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
   final _plateController = TextEditingController();
   double _coverageLatitude = 4.8633;
   double _coverageLongitude = 7.0292;
-  double _coverageRadiusKm = 10.0;
-  String _coverageRouteDescription = 'Port Harcourt · Eneka Hub (10.0 km radius)';
+  double _coverageRadiusKm = 5.0;
+  String _coverageRouteDescription = 'Port Harcourt · Eneka Hub (5.0 km radius)';
 
   String _selectedVehicleType = 'Motorcycle';
   final List<String> _vehicleTypes = ['Motorcycle', 'Bicycle', 'Car', 'Van'];
@@ -160,23 +160,24 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
   void _showImageSourceActionSheet({required bool isProfileImage}) {
     showModalBottomSheet(
       context: context,
+      backgroundColor: AppColors.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
       ),
       builder: (ctx) => SafeArea(
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.camera_alt_outlined, color: Color(0xFF00AABC)),
-              title: Text('Take Photo', style: GoogleFonts.dmSans(fontWeight: FontWeight.w600)),
+              leading: const Icon(Icons.camera_alt_outlined, color: AppColors.primary),
+              title: Text('Take Photo', style: FoamText.titleMd()),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickAndUploadImage(isProfileImage: isProfileImage, source: ImageSource.camera);
               },
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined, color: Color(0xFF00AABC)),
-              title: Text('Choose from Gallery', style: GoogleFonts.dmSans(fontWeight: FontWeight.w600)),
+              leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+              title: Text('Choose from Gallery', style: FoamText.titleMd()),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickAndUploadImage(isProfileImage: isProfileImage, source: ImageSource.gallery);
@@ -258,15 +259,13 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: AppColors.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allXl),
         title: Row(
           children: [
-            const Icon(Icons.hourglass_top_rounded, color: Color(0xFFFFA000), size: 28),
+            const Icon(Icons.hourglass_top_rounded, color: AppColors.tertiary, size: 28),
             const SizedBox(width: 8),
-            Text(
-              'Pending Approval',
-              style: GoogleFonts.dmSans(fontWeight: FontWeight.bold, fontSize: 18),
-            ),
+            Text('Pending Approval', style: FoamText.titleLg()),
           ],
         ),
         content: Column(
@@ -275,19 +274,19 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
           children: [
             Text(
               'Your rider application has been submitted successfully with status PENDING.',
-              style: GoogleFonts.dmSans(fontSize: 14, color: const Color(0xFF212828)),
+              style: FoamText.bodyMd(),
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF8E1),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFFFECB3)),
+                color: AppColors.primaryTint,
+                borderRadius: FoamRadius.allSm,
+                border: Border.all(color: AppColors.outlineVariant),
               ),
               child: Text(
                 'Foam Administrators must verify your vehicle details and license before order dispatch broadcasts become active.',
-                style: GoogleFonts.dmSans(fontSize: 12, color: const Color(0xFF795548)),
+                style: FoamText.bodyMd(color: AppColors.primary),
               ),
             ),
           ],
@@ -295,8 +294,10 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
         actions: [
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF00AABC),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.onPrimary,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
             ),
             onPressed: () {
               Navigator.pop(ctx);
@@ -305,10 +306,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                 MaterialPageRoute(builder: (_) => const RiderDashboardScreen()),
               );
             },
-            child: Text(
-              'Go to Rider Dashboard',
-              style: GoogleFonts.dmSans(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
+            child: Text('Go to Rider Dashboard', style: FoamText.labelLg(color: Colors.white)),
           ),
         ],
       ),
@@ -320,79 +318,72 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
     final provider = Provider.of<RiderProvider>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFB),
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        title: Text(
-          'Rider Onboarding',
-          style: GoogleFonts.dmSans(
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF212828),
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        automaticallyImplyLeading: false,
+        titleSpacing: 16,
+        leadingWidth: 56,
+        leading: Center(
+          child: Material(
+            color: AppColors.surfaceContainerLow,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => Navigator.pop(context),
+              child: const SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(Icons.arrow_back, size: 20, color: AppColors.onSurfaceVariant),
+              ),
+            ),
           ),
         ),
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF212828)),
-          onPressed: () => Navigator.pop(context),
-        ),
+        title: Text('Rider Onboarding', style: FoamText.titleLg()),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Join Foam Logistics Fleet',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF212828),
-                  ),
-                ),
+                Text('Join Foam Logistics Fleet', style: FoamText.displayLgMobile()),
                 const SizedBox(height: 6),
                 Text(
                   _isLoggedIn
                       ? 'Your account details are linked. Complete your vehicle & coverage information below to become a rider.'
                       : 'Register your vehicle and route coverage to start accepting delivery orders.',
-                  style: GoogleFonts.dmSans(fontSize: 14, color: Colors.black54),
+                  style: FoamText.bodyMd(),
                 ),
                 const SizedBox(height: 24),
 
                 // Vehicle Information Section
                 _buildSectionHeader('Vehicle & Fleet Information'),
                 const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.black12),
-                  ),
+                _buildCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Vehicle Type',
-                        style: GoogleFonts.dmSans(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                      ),
+                      _fieldLabel('Vehicle Type'),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<String>(
                         initialValue: _selectedVehicleType,
+                        isExpanded: true,
+                        icon: const Icon(Icons.expand_more, color: AppColors.onSurfaceVariant),
                         decoration: _inputDecoration(hint: 'Select Vehicle Type'),
                         items: _vehicleTypes.map((type) {
-                          return DropdownMenuItem(
+                          return DropdownMenuItem<String>(
                             value: type,
                             child: Row(
                               children: [
-                                Icon(_getVehicleIcon(type), size: 20, color: const Color(0xFF00AABC)),
+                                Icon(_getVehicleIcon(type), size: 20, color: AppColors.primary),
                                 const SizedBox(width: 8),
-                                Text(type, style: GoogleFonts.dmSans()),
+                                Text(type, style: FoamText.bodyLg()),
                               ],
                             ),
                           );
@@ -402,31 +393,21 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                         },
                       ),
                       const SizedBox(height: 16),
-                      Text(
-                        'Vehicle Plate Number',
-                        style: GoogleFonts.dmSans(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                      ),
+                      _fieldLabel('Vehicle Plate Number'),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _plateController,
+                        style: FoamText.monoMd(),
                         decoration: _inputDecoration(hint: 'e.g. ABJ-492-XY'),
                         validator: (v) =>
                             (v == null || v.trim().isEmpty) ? 'Enter vehicle plate number' : null,
                       ),
                       const SizedBox(height: 16),
-                      Text(
-                        'Rider License Number (Optional)',
-                        style: GoogleFonts.dmSans(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                      ),
+                      _fieldLabel('Rider License Number (Optional)'),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _licenseController,
+                        style: FoamText.monoMd(),
                         decoration: _inputDecoration(hint: 'e.g. RDL-78219'),
                       ),
                     ],
@@ -457,60 +438,57 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                 // Personal & Account Info
                 _buildSectionHeader(_isLoggedIn ? 'Rider Account Details (Linked)' : 'Rider Account Details'),
                 const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.black12),
-                  ),
+                _buildCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Full Name', style: GoogleFonts.dmSans(fontWeight: FontWeight.w600, fontSize: 13)),
-                      const SizedBox(height: 6),
+                      _fieldLabel('Full Name'),
+                      const SizedBox(height: 8),
                       TextFormField(
                         controller: _nameController,
+                        style: FoamText.bodyLg(),
                         decoration: _inputDecoration(hint: 'e.g. Emeka Okafor'),
                         validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your full name' : null,
                       ),
-                      const SizedBox(height: 14),
-                      Text('Phone Number (WhatsApp Active)', style: GoogleFonts.dmSans(fontWeight: FontWeight.w600, fontSize: 13)),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 16),
+                      _fieldLabel('Phone Number (WhatsApp Active)'),
+                      const SizedBox(height: 8),
                       TextFormField(
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
-                        decoration: _inputDecoration(hint: '+2348012345678'),
+                        style: FoamText.bodyLg(),
+                        decoration: _inputDecoration(hint: '+234 801 234 5678'),
                         validator: (v) => (v == null || v.trim().length < 10) ? 'Enter valid phone number' : null,
                       ),
-                      const SizedBox(height: 14),
-                      Text(
+                      const SizedBox(height: 16),
+                      _fieldLabel(
                         _isLoggedIn ? 'Email Address (Locked to account)' : 'Email Address',
-                        style: GoogleFonts.dmSans(fontWeight: FontWeight.w600, fontSize: 13),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       TextFormField(
                         controller: _emailController,
                         readOnly: _isLoggedIn,
                         keyboardType: TextInputType.emailAddress,
+                        style: FoamText.bodyLg(),
                         decoration: _inputDecoration(
                           hint: 'rider@example.com',
                           suffixIcon: _isLoggedIn
                               ? const Tooltip(
                                   message: 'Email cannot be changed once linked to account',
-                                  child: Icon(Icons.lock_outline, size: 18, color: Colors.black45),
+                                  child: Icon(Icons.lock_outline, size: 18, color: AppColors.onSurfaceVariant),
                                 )
                               : null,
                           helperText: _isLoggedIn ? 'Your account email cannot be changed' : null,
                         ),
                       ),
                       if (!_isLoggedIn) ...[
-                        const SizedBox(height: 14),
-                        Text('Password', style: GoogleFonts.dmSans(fontWeight: FontWeight.w600, fontSize: 13)),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 16),
+                        _fieldLabel('Password'),
+                        const SizedBox(height: 8),
                         TextFormField(
                           controller: _passwordController,
                           obscureText: true,
+                          style: FoamText.bodyLg(),
                           decoration: _inputDecoration(hint: '••••••••'),
                           validator: (v) => (v == null || v.length < 6) ? 'Password must be at least 6 characters' : null,
                         ),
@@ -525,33 +503,61 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
 
                 const SizedBox(height: 32),
                 // Submit Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00AABC),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      elevation: 1,
-                    ),
-                    onPressed: provider.isLoading ? null : _submitRegistration,
-                    child: provider.isLoading
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : Text(
-                            'Submit Registration for Approval',
-                            style: GoogleFonts.dmSans(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
-                ),
+                _buildSubmitButton(provider),
                 const SizedBox(height: 40),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildCard({required Widget child}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allXl,
+      ),
+      child: child,
+    );
+  }
+
+  Widget _fieldLabel(String text) {
+    return Text(text, style: FoamText.labelMd(color: AppColors.onSurface));
+  }
+
+  Widget _buildSubmitButton(RiderProvider provider) {
+    return Container(
+      width: double.infinity,
+      height: 54,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: AppColors.primaryGradient),
+        borderRadius: FoamRadius.allMd,
+      ),
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
+        ),
+        onPressed: provider.isLoading ? null : _submitRegistration,
+        child: provider.isLoading
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+              )
+            : Text(
+                'Submit Registration for Approval',
+                style: FoamText.labelLg(color: Colors.white),
+              ),
       ),
     );
   }
@@ -562,238 +568,31 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
       children: [
         _buildSectionHeader('Identity & Verification Documents'),
         const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.black12),
-          ),
+        _buildCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '1. Profile Photo (Image of You)',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w600, fontSize: 13),
-              ),
+              Text('1. Profile Photo', style: FoamText.titleMd()),
               const SizedBox(height: 4),
               Text(
-                'A clear, well-lit photo of yourself for customer and vendor delivery identification.',
-                style: GoogleFonts.dmSans(fontSize: 12, color: Colors.black54),
+                'A clear, well-lit photo of yourself for customer and vendor identification.',
+                style: FoamText.bodyMd(),
               ),
-              const SizedBox(height: 14),
-              Center(
-                child: Stack(
-                  alignment: Alignment.bottomRight,
-                  children: [
-                    Container(
-                      width: 96,
-                      height: 96,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF0F9FA),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: _profileImageUrl != null ? const Color(0xFF00AABC) : Colors.black12,
-                          width: 2.5,
-                        ),
-                      ),
-                      child: ClipOval(
-                        child: _isUploadingProfileImage
-                            ? const Center(
-                                child: SizedBox(
-                                  width: 26,
-                                  height: 26,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    color: Color(0xFF00AABC),
-                                  ),
-                                ),
-                              )
-                            : _profileImageFile != null
-                                ? Image.file(_profileImageFile!, fit: BoxFit.cover)
-                                : (_profileImageUrl != null && _profileImageUrl!.isNotEmpty)
-                                    ? Image.network(
-                                        _profileImageUrl!,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => const Icon(
-                                          Icons.person,
-                                          size: 48,
-                                          color: Color(0xFF00AABC),
-                                        ),
-                                      )
-                                    : const Icon(
-                                        Icons.person_outline,
-                                        size: 48,
-                                        color: Color(0xFF00AABC),
-                                      ),
-                      ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      bottom: 0,
-                      child: InkWell(
-                        onTap: _isUploadingProfileImage
-                            ? null
-                            : () => _showImageSourceActionSheet(isProfileImage: true),
-                        child: Container(
-                          padding: const EdgeInsets.all(7),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF00AABC),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.camera_alt, size: 16, color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Center(
-                child: TextButton.icon(
-                  onPressed: _isUploadingProfileImage
-                      ? null
-                      : () => _showImageSourceActionSheet(isProfileImage: true),
-                  icon: Icon(
-                    _profileImageUrl != null ? Icons.check_circle : Icons.upload_file,
-                    size: 16,
-                    color: _profileImageUrl != null ? const Color(0xFF059669) : const Color(0xFF00AABC),
-                  ),
-                  label: Text(
-                    _isUploadingProfileImage
-                        ? 'Uploading photo...'
-                        : (_profileImageUrl != null && _profileImageUrl!.isNotEmpty)
-                            ? 'Change Profile Photo'
-                            : 'Upload Profile Photo',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: _profileImageUrl != null ? const Color(0xFF059669) : const Color(0xFF00AABC),
-                    ),
-                  ),
-                ),
-              ),
-              const Divider(height: 28),
-              Text(
-                "2. Driver's License",
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w600, fontSize: 13),
-              ),
+              const SizedBox(height: 16),
+              Center(child: _buildProfileAvatar()),
+              const SizedBox(height: 12),
+              Center(child: _buildProfileUploadButton()),
+              const SizedBox(height: 20),
+              Container(height: 1, color: AppColors.surfaceContainerLow),
+              const SizedBox(height: 20),
+              Text("2. Driver's License", style: FoamText.titleMd()),
               const SizedBox(height: 4),
               Text(
                 "A clear photo or scan of your valid driver's license for compliance approval.",
-                style: GoogleFonts.dmSans(fontSize: 12, color: Colors.black54),
+                style: FoamText.bodyMd(),
               ),
-              const SizedBox(height: 12),
-              InkWell(
-                onTap: _isUploadingDriverLicense
-                    ? null
-                    : () => _showImageSourceActionSheet(isProfileImage: false),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: _driverLicenseUrl != null
-                        ? const Color(0xFFECFDF5)
-                        : const Color(0xFFF9FAFB),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: _driverLicenseUrl != null
-                          ? const Color(0xFF10B981)
-                          : Colors.black12,
-                      width: 1.2,
-                    ),
-                  ),
-                  child: _isUploadingDriverLicense
-                      ? const Center(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 8),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Color(0xFF00AABC),
-                                  ),
-                                ),
-                                SizedBox(width: 12),
-                                Text('Uploading driver license...'),
-                              ],
-                            ),
-                          ),
-                        )
-                      : Row(
-                          children: [
-                            Container(
-                              width: 50,
-                              height: 50,
-                              decoration: BoxDecoration(
-                                color: _driverLicenseUrl != null
-                                    ? const Color(0xFFD1FAE5)
-                                    : const Color(0xFFE5F7F8),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: _driverLicenseFile != null
-                                  ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: Image.file(_driverLicenseFile!, fit: BoxFit.cover),
-                                    )
-                                  : Icon(
-                                      _driverLicenseUrl != null
-                                          ? Icons.assignment_turned_in_outlined
-                                          : Icons.badge_outlined,
-                                      color: _driverLicenseUrl != null
-                                          ? const Color(0xFF059669)
-                                          : const Color(0xFF00AABC),
-                                      size: 26,
-                                    ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _driverLicenseUrl != null
-                                        ? "Driver's License Uploaded ✓"
-                                        : "Upload Driver's License",
-                                    style: GoogleFonts.dmSans(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                      color: _driverLicenseUrl != null
-                                          ? const Color(0xFF065F46)
-                                          : const Color(0xFF212828),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    _driverLicenseUrl != null
-                                        ? 'Tap to replace photo or document'
-                                        : 'Take a photo or choose from gallery',
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 12,
-                                      color: _driverLicenseUrl != null
-                                          ? const Color(0xFF047857)
-                                          : Colors.black45,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Icon(
-                              _driverLicenseUrl != null
-                                  ? Icons.check_circle_rounded
-                                  : Icons.file_upload_outlined,
-                              color: _driverLicenseUrl != null
-                                  ? const Color(0xFF10B981)
-                                  : const Color(0xFF00AABC),
-                            ),
-                          ],
-                        ),
-                ),
-              ),
+              const SizedBox(height: 16),
+              _buildLicenseUploadTile(),
             ],
           ),
         ),
@@ -801,28 +600,186 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
-    return Row(
+  Widget _buildProfileAvatar() {
+    final uploaded = _profileImageUrl != null && _profileImageUrl!.isNotEmpty;
+    return Stack(
+      alignment: Alignment.bottomRight,
       children: [
         Container(
-          width: 4,
-          height: 18,
+          width: 96,
+          height: 96,
           decoration: BoxDecoration(
-            color: const Color(0xFF00AABC),
-            borderRadius: BorderRadius.circular(2),
+            color: AppColors.primaryTint,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: uploaded ? AppColors.primary : AppColors.primaryTint,
+              width: 2.5,
+            ),
+          ),
+          child: ClipOval(
+            child: _isUploadingProfileImage
+                ? const Center(
+                    child: SizedBox(
+                      width: 26,
+                      height: 26,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  )
+                : _profileImageFile != null
+                    ? Image.file(_profileImageFile!, fit: BoxFit.cover)
+                    : (uploaded)
+                        ? Image.network(
+                            _profileImageUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Icon(
+                              Icons.person,
+                              size: 48,
+                              color: AppColors.primary,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.person_outline,
+                            size: 48,
+                            color: AppColors.primary,
+                          ),
           ),
         ),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: GoogleFonts.dmSans(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF212828),
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: InkWell(
+            onTap: _isUploadingProfileImage
+                ? null
+                : () => _showImageSourceActionSheet(isProfileImage: true),
+            child: Container(
+              padding: const EdgeInsets.all(7),
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.camera_alt, size: 16, color: Colors.white),
+            ),
           ),
         ),
       ],
     );
+  }
+
+  Widget _buildProfileUploadButton() {
+    final uploaded = _profileImageUrl != null && _profileImageUrl!.isNotEmpty;
+    return InkWell(
+      onTap: _isUploadingProfileImage
+          ? null
+          : () => _showImageSourceActionSheet(isProfileImage: true),
+      borderRadius: FoamRadius.allMd,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: uploaded ? AppColors.secondaryContainer : AppColors.primaryTint,
+          borderRadius: FoamRadius.allMd,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              uploaded ? Icons.check_circle : Icons.upload_file,
+              size: 18,
+              color: AppColors.primary,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              _isUploadingProfileImage
+                  ? 'Uploading photo...'
+                  : (uploaded ? 'Change Profile Photo' : 'Upload Profile Photo'),
+              style: FoamText.labelMd(color: AppColors.primary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLicenseUploadTile() {
+    final uploaded = _driverLicenseUrl != null && _driverLicenseUrl!.isNotEmpty;
+    return InkWell(
+      onTap: _isUploadingDriverLicense
+          ? null
+          : () => _showImageSourceActionSheet(isProfileImage: false),
+      borderRadius: FoamRadius.allXl,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: uploaded ? AppColors.secondaryContainer : AppColors.surfaceContainerLow,
+          borderRadius: FoamRadius.allXl,
+        ),
+        child: _isUploadingDriverLicense
+            ? Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text('Uploading driver license...', style: FoamText.bodyMd()),
+                ],
+              )
+            : Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryTint,
+                      borderRadius: FoamRadius.allMd,
+                    ),
+                    child: _driverLicenseFile != null
+                        ? ClipRRect(
+                            borderRadius: FoamRadius.allMd,
+                            child: Image.file(_driverLicenseFile!, fit: BoxFit.cover),
+                          )
+                        : Icon(
+                            uploaded ? Icons.assignment_turned_in_outlined : Icons.badge_outlined,
+                            color: AppColors.primary,
+                            size: 24,
+                          ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          uploaded ? "Driver's License Uploaded" : "Upload Driver's License",
+                          style: FoamText.titleMd(),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          uploaded
+                              ? 'Tap to replace photo or document'
+                              : 'Take a photo or choose from gallery',
+                          style: FoamText.bodyMd(),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.upload, color: AppColors.primary),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(String title) {
+    return Text(title, style: FoamText.titleMd());
   }
 
   IconData _getVehicleIcon(String type) {
@@ -842,25 +799,18 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
   InputDecoration _inputDecoration({required String hint, Widget? suffixIcon, String? helperText}) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: GoogleFonts.dmSans(color: Colors.black38, fontSize: 14),
+      hintStyle: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
       suffixIcon: suffixIcon,
       helperText: helperText,
-      helperStyle: GoogleFonts.dmSans(color: Colors.black45, fontSize: 12),
+      helperStyle: FoamText.labelMd(color: AppColors.onSurfaceVariant),
       filled: true,
-      fillColor: const Color(0xFFF9FAFB),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: Colors.black12),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: Colors.black12),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: Color(0xFF00AABC), width: 1.5),
-      ),
+      fillColor: AppColors.surfaceContainerLow,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+      errorBorder: InputBorder.none,
+      focusedErrorBorder: InputBorder.none,
     );
   }
 }

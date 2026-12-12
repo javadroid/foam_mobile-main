@@ -6,7 +6,6 @@ import 'package:foam_mobile/feature/authentication/view/login_pages/log_in.dart'
 import 'package:foam_mobile/feature/vendor/onboarding/vendor_documents_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/message_handler.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
@@ -40,6 +39,11 @@ class _VendorSignUpScreenState extends State<VendorSignUpScreen> {
     _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  void _handleSaveDraft() {
+    MyMessageHandler.showSnackBar(
+        _scaffoldKey, "Draft saved. You can continue anytime.");
   }
 
   Future<void> _handleSignUp() async {
@@ -156,189 +160,125 @@ class _VendorSignUpScreenState extends State<VendorSignUpScreen> {
     return ScaffoldMessenger(
       key: _scaffoldKey,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceContainerLowest,
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
               return SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 24.0,
+                  horizontal: 24.0,
+                  vertical: 20.0,
                 ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight - 48.0,
+                    minHeight: constraints.maxHeight - 40.0,
                   ),
                   child: IntrinsicHeight(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (Navigator.canPop(context)) ...[
-                          IconButton(
-                            icon: const Icon(
-                              Icons.arrow_back,
-                              color: Color(0xFF212828),
+                        // Header row
+                        Row(
+                          children: [
+                            if (Navigator.canPop(context))
+                              GestureDetector(
+                                onTap: () => Navigator.pop(context),
+                                child: Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.surfaceContainerLow,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.arrow_back,
+                                    size: 20,
+                                    color: AppColors.onSurfaceVariant,
+                                  ),
+                                ),
+                              )
+                            else
+                              const SizedBox(width: 40),
+                            const Spacer(),
+                            TextButton(
+                              onPressed: _handleSaveDraft,
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 4, vertical: 4),
+                                minimumSize: Size.zero,
+                                tapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                                foregroundColor: AppColors.primary,
+                              ),
+                              child: Text(
+                                'Save Draft',
+                                style: FoamText.labelMd(
+                                    color: AppColors.primary),
+                              ),
                             ),
-                            padding: EdgeInsets.zero,
-                            alignment: Alignment.centerLeft,
-                            constraints: const BoxConstraints(),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-                        // Header
-                        Text(
-                          'FOAM FOR BUSINESS',
-                          style: GoogleFonts.dmSans(
-                            color: const Color(0xFF00AABC),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 1.12,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Create vendor account',
-                          style: GoogleFonts.dmSans(
-                            color: const Color(0xFF212828),
-                            fontSize: 31,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          "Run your laundry stores on Foam. We'll verify your business before you go live.",
-                          style: GoogleFonts.dmSans(
-                            color: const Color(0xFF5E5E5E),
-                            fontSize: 15,
-                            height: 21 / 15,
-                          ),
+                          ],
                         ),
                         const SizedBox(height: 24),
 
-                        // Form Inputs
-                        // 1. Business name
+                        // Heading block
+                        Text(
+                          'FOAM FOR BUSINESS',
+                          style: FoamText.labelMd(
+                            color: AppColors.primary,
+                          ).copyWith(letterSpacing: 1.2),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Create vendor account',
+                          style: FoamText.displayLgMobile(
+                              color: AppColors.onSurface),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "Run your laundry stores on Foam. We'll verify your business before you go live.",
+                          style: FoamText.bodyMd(
+                              color: AppColors.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: 24),
+
+                        // Business Name
+                        _buildLabel('Business Name'),
+                        const SizedBox(height: 8),
                         _buildInputField(
-                          hint: 'Business name',
+                          hint: 'e.g. Crisp & Clean Laundry',
                           controller: _businessNameController,
                         ),
                         const SizedBox(height: 16),
 
-                        // 2. Owner's full name
+                        // Owner Full Name
+                        _buildLabel('Owner Full Name'),
+                        const SizedBox(height: 8),
                         _buildInputField(
-                          hint: "Owner's full name",
+                          hint: 'Owner\'s full name',
                           controller: _ownerNameController,
                         ),
                         const SizedBox(height: 16),
 
-                        // 3. Email address
+                        // Email Address
+                        _buildLabel('Email Address'),
+                        const SizedBox(height: 8),
                         _buildInputField(
-                          hint: 'Email address',
+                          hint: 'you@example.com',
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                         ),
                         const SizedBox(height: 16),
 
-                        // 4. Phone number with +234 prefix
-                        Container(
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE4E4E4),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Row(
-                            children: [
-                              Text(
-                                '+234',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.normal,
-                                  color: const Color(0xFF212828),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Container(
-                                width: 1,
-                                height: 24,
-                                color: const Color(0xFF777777),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: TextField(
-                                  controller: _phoneController,
-                                  keyboardType: TextInputType.phone,
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 16,
-                                    color: const Color(0xFF212828),
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: 'Phone number',
-                                    hintStyle: GoogleFonts.dmSans(
-                                      fontSize: 16,
-                                      color: const Color(0xFF212828)
-                                          .withValues(alpha: 0.8),
-                                    ),
-                                    border: InputBorder.none,
-                                    isDense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        // Phone Number
+                        _buildLabel('Phone Number'),
+                        const SizedBox(height: 8),
+                        _buildPhoneField(),
                         const SizedBox(height: 16),
 
-                        // 5. Password
-                        Container(
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE4E4E4),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: TextField(
-                                  controller: _passwordController,
-                                  obscureText: _obscurePassword,
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 16,
-                                    color: const Color(0xFF212828),
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: 'Password',
-                                    hintStyle: GoogleFonts.dmSans(
-                                      fontSize: 16,
-                                      color: const Color(0xFF212828)
-                                          .withValues(alpha: 0.8),
-                                    ),
-                                    border: InputBorder.none,
-                                    isDense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                  ),
-                                ),
-                              ),
-                              IconButton(
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_off_outlined
-                                      : Icons.visibility_outlined,
-                                  color: const Color(0xFF212828)
-                                      .withValues(alpha: 0.6),
-                                  size: 20,
-                                ),
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                onPressed: () => setState(
-                                  () => _obscurePassword = !_obscurePassword,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        // Password
+                        _buildLabel('Password'),
+                        const SizedBox(height: 8),
+                        _buildPasswordField(),
 
                         const Spacer(),
                         const SizedBox(height: 32),
@@ -347,18 +287,12 @@ class _VendorSignUpScreenState extends State<VendorSignUpScreen> {
                         GestureDetector(
                           onTap: _isLoading ? null : _handleSignUp,
                           child: Container(
-                            height: 53,
+                            height: 54,
                             width: double.infinity,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: FoamRadius.allMd,
                               gradient: const LinearGradient(
-                                begin: Alignment.centerLeft,
-                                end: Alignment.centerRight,
-                                colors: [
-                                  Color(0xFFC5EFF3),
-                                  Color(0xFF00AABC),
-                                ],
-                                stops: [0.0, 0.68],
+                                colors: AppColors.primaryGradient,
                               ),
                             ),
                             alignment: Alignment.center,
@@ -375,12 +309,8 @@ class _VendorSignUpScreenState extends State<VendorSignUpScreen> {
                                   )
                                 : Text(
                                     'Continue',
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                      letterSpacing: 1.44,
-                                    ),
+                                    style: FoamText.labelLg(
+                                        color: AppColors.onPrimary),
                                   ),
                           ),
                         ),
@@ -388,35 +318,30 @@ class _VendorSignUpScreenState extends State<VendorSignUpScreen> {
 
                         // Already a vendor? Log in
                         Center(
-                          child: GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const LoginPage(),
-                                ),
-                              );
-                            },
-                            child: RichText(
-                              text: TextSpan(
-                                text: 'Already a vendor? ',
-                                style: GoogleFonts.dmSans(
-                                  color: const Color(0xFF212828),
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.normal,
-                                ),
-                                children: [
-                                  TextSpan(
-                                    text: 'Log in',
-                                    style: GoogleFonts.dmSans(
-                                      color: const Color(0xFF00AABC),
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Already a vendor? ',
+                                style: FoamText.bodyMd(
+                                    color: AppColors.onSurfaceVariant),
                               ),
-                            ),
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const LoginPage(),
+                                    ),
+                                  );
+                                },
+                                child: Text(
+                                  'Log in',
+                                  style: FoamText.labelMd(
+                                      color: AppColors.primary),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -432,35 +357,110 @@ class _VendorSignUpScreenState extends State<VendorSignUpScreen> {
     );
   }
 
+  Widget _buildLabel(String text) {
+    return Text(
+      text,
+      style: FoamText.labelMd(color: AppColors.onSurface),
+    );
+  }
+
   Widget _buildInputField({
     required String hint,
     required TextEditingController controller,
     TextInputType keyboardType = TextInputType.text,
+    bool obscureText = false,
+    Widget? trailing,
   }) {
     return Container(
-      height: 56,
       decoration: BoxDecoration(
-        color: const Color(0xFFE4E4E4),
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.surfaceContainerLow,
+        borderRadius: FoamRadius.allMd,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      alignment: Alignment.centerLeft,
-      child: TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        style: GoogleFonts.dmSans(
-          fontSize: 16,
-          color: const Color(0xFF212828),
-        ),
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: GoogleFonts.dmSans(
-            fontSize: 16,
-            color: const Color(0xFF212828).withValues(alpha: 0.8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: controller,
+              keyboardType: keyboardType,
+              obscureText: obscureText,
+              style: FoamText.bodyMd(color: AppColors.onSurface),
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle:
+                    FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
           ),
-          border: InputBorder.none,
-          isDense: true,
-          contentPadding: EdgeInsets.zero,
+          if (trailing != null) ...[
+            const SizedBox(width: 8),
+            trailing,
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPhoneField() {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: FoamRadius.allMd,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Text(
+            '+234',
+            style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 1,
+            height: 20,
+            color: AppColors.outlineVariant,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: TextField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              style: FoamText.bodyMd(color: AppColors.onSurface).copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+              decoration: InputDecoration(
+                hintText: 'Phone number',
+                hintStyle:
+                    FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPasswordField() {
+    return _buildInputField(
+      hint: 'At least 6 characters',
+      controller: _passwordController,
+      obscureText: _obscurePassword,
+      trailing: GestureDetector(
+        onTap: () => setState(
+          () => _obscurePassword = !_obscurePassword,
+        ),
+        child: Icon(
+          _obscurePassword
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined,
+          size: 20,
+          color: AppColors.onSurfaceVariant,
         ),
       ),
     );

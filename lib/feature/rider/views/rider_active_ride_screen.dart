@@ -2,12 +2,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
 import 'package:foam_mobile/feature/rider/models/rider_models.dart';
+import 'package:foam_mobile/utils/values.dart';
 
 class RiderActiveRideScreen extends StatefulWidget {
   static const String id = '/rider/active-ride';
@@ -78,98 +78,127 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
     required Function(String) onPinConfirmed,
   }) {
     _pinController.clear(); // Always blank; rider must ask customer in person
-    showModalBottomSheet(
+    final pinStyle = FoamText.monoMd().copyWith(
+      fontSize: 24,
+      letterSpacing: 8,
+      color: AppColors.onSurface,
+    );
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          left: 24,
-          right: 24,
-          top: 24,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      barrierColor: AppColors.onSurface.withValues(alpha: 0.4),
+      builder: (ctx) => Dialog(
+        backgroundColor: AppColors.surfaceContainerLowest,
+        insetPadding:
+            const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allXl),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.pin, color: Color(0xFF00AABC), size: 24),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                    color: const Color(0xFF212828),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryTint,
+                        borderRadius: FoamRadius.allMd,
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.pin,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: FoamText.titleLg()),
+                          const SizedBox(height: 4),
+                          Text(description, style: FoamText.bodyMd()),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: _pinController,
+                  keyboardType: TextInputType.number,
+                  maxLength: 4,
+                  textAlign: TextAlign.center,
+                  style: pinStyle,
+                  decoration: InputDecoration(
+                    counterText: '',
+                    hintText: '0000',
+                    hintStyle:
+                        pinStyle.copyWith(color: AppColors.onSurfaceVariant),
+                    filled: true,
+                    fillColor: AppColors.surfaceContainerLow,
+                    border: OutlineInputBorder(
+                      borderRadius: FoamRadius.allMd,
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: FoamRadius.allMd,
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: FoamRadius.allMd,
+                      borderSide:
+                          const BorderSide(color: AppColors.primary, width: 2),
+                    ),
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  height: 54,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: Ink(
+                      decoration: BoxDecoration(
+                        borderRadius: FoamRadius.allMd,
+                        gradient: const LinearGradient(
+                            colors: AppColors.primaryGradient),
+                      ),
+                      child: InkWell(
+                        borderRadius: FoamRadius.allMd,
+                        onTap: () {
+                          final pin = _pinController.text.trim();
+                          if (pin.length == 4) {
+                            Navigator.pop(ctx);
+                            onPinConfirmed(pin);
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content:
+                                      Text('Please enter valid 4-digit PIN')),
+                            );
+                          }
+                        },
+                        child: Center(
+                          child: Text(
+                            'Confirm & Advance',
+                            style: FoamText.labelLg(color: AppColors.onPrimary),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              description,
-              style: GoogleFonts.dmSans(fontSize: 13, color: Colors.black54),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _pinController,
-              keyboardType: TextInputType.number,
-              maxLength: 4,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.dmSans(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 10,
-              ),
-              decoration: InputDecoration(
-                counterText: '',
-                hintText: '0000',
-                hintStyle: GoogleFonts.dmSans(color: Colors.black26),
-                filled: true,
-                fillColor: const Color(0xFFF9FAFB),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFF00AABC)),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00AABC),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8)),
-                ),
-                onPressed: () {
-                  final pin = _pinController.text.trim();
-                  if (pin.length == 4) {
-                    Navigator.pop(ctx);
-                    onPinConfirmed(pin);
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Please enter valid 4-digit PIN')),
-                    );
-                  }
-                },
-                child: Text(
-                  'Confirm & Advance',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -198,32 +227,50 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
     final stage = ride.stage;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFB),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(
-          'Active Ride (${ride.orderNumber})',
-          style: GoogleFonts.dmSans(
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF212828),
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leadingWidth: 68,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 20),
+          child: Center(
+            child: Material(
+              color: AppColors.surfaceContainerLow,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => Navigator.pop(context),
+                child: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(
+                    Icons.arrow_back,
+                    size: 20,
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF212828)),
-          onPressed: () => Navigator.pop(context),
+        title: Text(
+          'Active Ride (${ride.orderNumber})',
+          style: FoamText.titleLg(),
         ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // 1. Interactive Navigation Map (Customer Location on accept -> Store Location after PIN)
               if (stage != 'DELIVERED' && stage != 'DROPPED_AT_STORE') ...[
                 _buildNavigationMapCard(ride, stage, provider),
-                const SizedBox(height: 18),
+                const SizedBox(height: 24),
               ],
 
               // 2. Main Action Card or Completion Card
@@ -232,7 +279,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
               else
                 _buildActiveLegCard(ride, stage, provider),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 24),
 
               // 4. Trip & Contact Details
               _buildTripDetailsCard(ride),
@@ -282,8 +329,6 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
         ? 'NAVIGATING TO STORE LOCATION'
         : 'NAVIGATING TO CUSTOMER LOCATION';
 
-    final Color badgeColor =
-        isHeadingToStore ? const Color(0xFFFFA000) : const Color(0xFF00AABC);
     final IconData badgeIcon =
         isHeadingToStore ? Icons.storefront_rounded : Icons.location_on_rounded;
 
@@ -326,78 +371,62 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
       });
     }
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.black.withOpacity(0.08)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                Icon(badgeIcon, color: badgeColor, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    badgeLabel,
-                    style: GoogleFonts.dmSans(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                      letterSpacing: 0.5,
-                      color: badgeColor,
+    return ClipRRect(
+      borderRadius: FoamRadius.allLg,
+      child: Container(
+        width: double.infinity,
+        color: AppColors.surfaceContainerLowest,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Row(
+                children: [
+                  Icon(badgeIcon, color: AppColors.primary, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      badgeLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FoamText.labelSm(color: AppColors.primary),
                     ),
                   ),
-                ),
-                InkWell(
-                  onTap: () => _fitRouteBounds(riderPos, targetPos),
-                  borderRadius: BorderRadius.circular(6),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.my_location,
-                            size: 13, color: Color(0xFF00AABC)),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Recenter',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF00AABC),
-                          ),
+                  const SizedBox(width: 8),
+                  Material(
+                    color: AppColors.primaryTint,
+                    borderRadius: FoamRadius.allMd,
+                    child: InkWell(
+                      onTap: () => _fitRouteBounds(riderPos, targetPos),
+                      borderRadius: FoamRadius.allMd,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.my_location,
+                                size: 14, color: AppColors.primary),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Recenter',
+                              style: FoamText.labelSm(color: AppColors.primary),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          SizedBox(
-            height: 350,
-            width: double.infinity,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ClipRRect(
+            SizedBox(
+              height: 350,
+              width: double.infinity,
+              child: Stack(
+                children: [
+                  Positioned.fill(
                     child: GoogleMap(
                       initialCameraPosition: CameraPosition(
                         target: riderPos,
@@ -420,119 +449,95 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                       },
                     ),
                   ),
-                ),
-                // Prominent Floating ETA Badge over the map
-                Positioned(
-                  top: 12,
-                  left: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF001C1F).withOpacity(0.92),
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.timer_outlined,
-                            color: Color(0xFF21CAAD), size: 16),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Est. Arrival: ~$etaMins mins',
-                          style: GoogleFonts.dmSans(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
+                  // Floating ETA pill over the map
+                  Positioned(
+                    top: 12,
+                    left: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppColors.inverseSurface,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.schedule,
+                              color: AppColors.aquaMist, size: 16),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Est. Arrival: ~$etaMins mins',
+                            style: FoamText.labelSm(
+                                color: AppColors.inverseOnSurface),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF21CAAD).withOpacity(0.22),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            '${distanceKm.toStringAsFixed(1)} km',
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF21CAAD),
-                              fontWeight: FontWeight.bold,
-                              fontSize: 11,
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              '${distanceKm.toStringAsFixed(1)} km',
+                              style:
+                                  FoamText.labelSm(color: AppColors.onPrimary),
                             ),
                           ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primaryTint,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      isHeadingToStore
+                          ? Icons.storefront
+                          : Icons.location_on,
+                      size: 20,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          targetTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: FoamText.titleMd(),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          targetAddress,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: FoamText.bodyMd(),
                         ),
                       ],
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(
-              color: Color(0xFFFAFAFA),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(14),
-                bottomRight: Radius.circular(14),
+                ],
               ),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: badgeColor.withOpacity(0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    isHeadingToStore
-                        ? Icons.storefront
-                        : Icons.person_pin_circle,
-                    size: 16,
-                    color: badgeColor,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        targetTitle,
-                        style: GoogleFonts.dmSans(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          color: const Color(0xFF212828),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        targetAddress,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12,
-                          color: Colors.black54,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -549,7 +554,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
       title = 'Head to Pickup Location';
       subtitle =
           'Arrive at ${ride.pickupAddress.isNotEmpty ? ride.pickupAddress : ride.storeName} to collect laundry and input customer PIN.';
-      buttonText = 'Arrived at Pickup & Enter Customer PIN';
+      buttonText = 'Arrived at Pickup';
       buttonIcon = Icons.pin;
       onAction = () {
         _promptPinModal(
@@ -584,16 +589,8 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF00AABC).withOpacity(0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF00AABC).withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allLg,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -603,89 +600,108 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
               margin: const EdgeInsets.only(bottom: 14),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF8E1),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFFFE082)),
+                color: AppColors.surfaceContainerLow,
+                borderRadius: FoamRadius.allMd,
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.schedule_rounded,
-                      color: Color(0xFFF57F17), size: 18),
+                  const Icon(Icons.schedule,
+                      color: AppColors.tertiary, size: 16),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Scheduled Pickup: ${ride.pickupTime ?? "Scheduled"}',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFFE65100),
-                      ),
+                      style: FoamText.labelMd(color: AppColors.tertiary),
                     ),
                   ),
                 ],
               ),
             ),
           ],
-          Text(
-            title,
-            style: GoogleFonts.dmSans(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-              color: const Color(0xFF212828),
-            ),
-          ),
+          Text(title, style: FoamText.titleLg()),
           const SizedBox(height: 6),
-          Text(
-            subtitle,
-            style: GoogleFonts.dmSans(fontSize: 13, color: Colors.black54),
-          ),
+          Text(subtitle, style: FoamText.bodyMd()),
           const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
-            height: 50,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00AABC),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+            height: 54,
+            child: Material(
+              color: Colors.transparent,
+              child: Ink(
+                decoration: BoxDecoration(
+                  borderRadius: FoamRadius.allMd,
+                  gradient:
+                      const LinearGradient(colors: AppColors.primaryGradient),
+                ),
+                child: InkWell(
+                  borderRadius: FoamRadius.allMd,
+                  onTap: provider.isLoading ? null : onAction,
+                  child: Center(
+                    child: provider.isLoading
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                  AppColors.onPrimary),
+                            ),
+                          )
+                        : Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(buttonIcon,
+                                    color: AppColors.onPrimary, size: 20),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    buttonText,
+                                    textAlign: TextAlign.center,
+                                    style: FoamText.labelLg(
+                                        color: AppColors.onPrimary),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                  ),
+                ),
               ),
-              onPressed: provider.isLoading ? null : onAction,
-              icon: provider.isLoading
-                  ? const SizedBox()
-                  : Icon(buttonIcon, color: Colors.white, size: 20),
-              label: provider.isLoading
-                  ? const CircularProgressIndicator(color: Colors.white)
-                  : Text(
-                      buttonText,
-                      style: GoogleFonts.dmSans(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: Colors.white,
-                      ),
-                    ),
             ),
           ),
           if (stage == 'EN_ROUTE_TO_STORE') ...[
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              height: 44,
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.redAccent,
-                  side: const BorderSide(color: Colors.redAccent, width: 1.2),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                onPressed: provider.isLoading
-                    ? null
-                    : () => _confirmCancelRide(ride.orderId),
-                icon: const Icon(Icons.close_rounded, size: 18),
-                label: Text(
-                  'Cancel Ride (Release to Nearby Riders)',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
+              height: 48,
+              child: Material(
+                color: AppColors.errorContainer.withValues(alpha: 0.5),
+                borderRadius: FoamRadius.allMd,
+                child: InkWell(
+                  borderRadius: FoamRadius.allMd,
+                  onTap: provider.isLoading
+                      ? null
+                      : () => _confirmCancelRide(ride.orderId),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.close,
+                            size: 18, color: AppColors.error),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'Cancel Ride (Release to Nearby Riders)',
+                            textAlign: TextAlign.center,
+                            style: FoamText.labelMd(color: AppColors.error),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -700,36 +716,33 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: AppColors.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allXl),
         title: Row(
           children: [
             const Icon(Icons.warning_amber_rounded,
-                color: Colors.redAccent, size: 26),
+                color: AppColors.error, size: 26),
             const SizedBox(width: 8),
-            Text(
-              'Cancel This Ride?',
-              style:
-                  GoogleFonts.dmSans(fontWeight: FontWeight.bold, fontSize: 18),
-            ),
+            Text('Cancel This Ride?', style: FoamText.titleLg()),
           ],
         ),
         content: Text(
           'Are you sure you want to cancel this pickup? The ride will immediately be made available to other nearby riders.',
-          style:
-              GoogleFonts.dmSans(fontSize: 14, color: const Color(0xFF5E5E5E)),
+          style: FoamText.bodyMd(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Keep Ride',
-                style: GoogleFonts.dmSans(
-                    color: Colors.black54, fontWeight: FontWeight.bold)),
+            child: Text(
+              'Keep Ride',
+              style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
+            ),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.onError,
+              shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
             ),
             onPressed: () async {
               Navigator.pop(ctx);
@@ -756,9 +769,10 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                 );
               }
             },
-            child: Text('Cancel Ride',
-                style: GoogleFonts.dmSans(
-                    color: Colors.white, fontWeight: FontWeight.bold)),
+            child: Text(
+              'Cancel Ride',
+              style: FoamText.labelMd(color: AppColors.onError),
+            ),
           ),
         ],
       ),
@@ -771,29 +785,21 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF21CAAD)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF21CAAD).withOpacity(0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allXl,
       ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(16),
             decoration: const BoxDecoration(
-              color: Color(0xFFE5FBF7),
+              color: AppColors.primaryTint,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.check_circle_rounded,
-              color: Color(0xFF21CAAD),
-              size: 54,
+              color: AppColors.primary,
+              size: 48,
             ),
           ),
           const SizedBox(height: 16),
@@ -801,11 +807,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
             ride.stage == 'DROPPED_AT_STORE'
                 ? 'Dropped Off at Store!'
                 : 'Delivery Completed!',
-            style: GoogleFonts.dmSans(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF212828),
-            ),
+            style: FoamText.headlineMd(),
           ),
           const SizedBox(height: 6),
           Text(
@@ -813,34 +815,26 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                 ? 'Order ${ride.orderNumber} successfully delivered to ${ride.storeName}. Earnings credited to your wallet.'
                 : 'Order ${ride.orderNumber} successfully completed and verified.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.dmSans(fontSize: 13, color: Colors.black54),
+            style: FoamText.bodyMd(),
           ),
           const SizedBox(height: 20),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFE5F7F8),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.primaryTint,
+              borderRadius: FoamRadius.allMd,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   'Earnings Credited:',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                    color: const Color(0xFF212828),
-                  ),
+                  style: FoamText.labelLg(),
                 ),
                 Text(
                   '+ ₦${currencyFormatter.format(ride.earnings)}',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: const Color(0xFF00AABC),
-                  ),
+                  style: FoamText.titleLg(color: AppColors.primary),
                 ),
               ],
             ),
@@ -848,21 +842,28 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00AABC),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
-              ),
-              onPressed: () {
-                provider.finishActiveRide();
-                Navigator.pop(context);
-              },
-              child: Text(
-                'Return to Rider Dashboard',
-                style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.bold, color: Colors.white),
+            height: 54,
+            child: Material(
+              color: Colors.transparent,
+              child: Ink(
+                decoration: BoxDecoration(
+                  borderRadius: FoamRadius.allMd,
+                  gradient:
+                      const LinearGradient(colors: AppColors.primaryGradient),
+                ),
+                child: InkWell(
+                  borderRadius: FoamRadius.allMd,
+                  onTap: () {
+                    provider.finishActiveRide();
+                    Navigator.pop(context);
+                  },
+                  child: Center(
+                    child: Text(
+                      'Return to Rider Dashboard',
+                      style: FoamText.labelLg(color: AppColors.onPrimary),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -873,28 +874,23 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
 
   Widget _buildTripDetailsCard(ActiveRide ride) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allLg,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Delivery Information',
-            style:
-                GoogleFonts.dmSans(fontWeight: FontWeight.bold, fontSize: 14),
-          ),
-          const SizedBox(height: 14),
+          Text('Delivery Information', style: FoamText.titleMd()),
+          const SizedBox(height: 16),
           _buildDetailRow(
             icon: Icons.storefront,
             label: 'Store Pickup',
             title: ride.storeName,
             subtitle: ride.pickupAddress,
           ),
-          const Divider(height: 20),
+          const Divider(height: 24, thickness: 1, color: AppColors.outlineVariant),
           _buildDetailRow(
             icon: Icons.location_on,
             label: 'Customer Drop-off',
@@ -902,20 +898,14 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
             subtitle: ride.deliveryAddress,
             phone: ride.customerPhone,
           ),
-          const Divider(height: 20),
+          const Divider(height: 24, thickness: 1, color: AppColors.outlineVariant),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Trip Payout',
-                  style:
-                      GoogleFonts.dmSans(fontSize: 13, color: Colors.black54)),
+              Text('Trip Payout', style: FoamText.bodyMd()),
               Text(
                 '₦${currencyFormatter.format(ride.earnings)}',
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                  color: const Color(0xFF00AABC),
-                ),
+                style: FoamText.titleLg(color: AppColors.primary),
               ),
             ],
           ),
@@ -934,34 +924,45 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: const Color(0xFF00AABC)),
-        const SizedBox(width: 10),
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: AppColors.primaryTint,
+            borderRadius: FoamRadius.allMd,
+          ),
+          alignment: Alignment.center,
+          child: Icon(icon, size: 20, color: AppColors.primary),
+        ),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label,
-                  style: GoogleFonts.dmSans(
-                      fontSize: 11,
-                      color: Colors.black45,
-                      fontWeight: FontWeight.w600)),
-              Text(title,
-                  style: GoogleFonts.dmSans(
-                      fontSize: 13, fontWeight: FontWeight.bold)),
-              Text(subtitle,
-                  style:
-                      GoogleFonts.dmSans(fontSize: 12, color: Colors.black54)),
+              Text(label, style: FoamText.labelSm()),
+              const SizedBox(height: 2),
+              Text(title, style: FoamText.titleMd()),
+              Text(subtitle, style: FoamText.bodyMd()),
             ],
           ),
         ),
         if (phone != null && phone.isNotEmpty)
-          IconButton(
-            icon: const Icon(Icons.phone, color: Color(0xFF21CAAD), size: 20),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Calling customer $phone...')),
-              );
-            },
+          Material(
+            color: AppColors.primaryTint,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Calling customer $phone...')),
+                );
+              },
+              child: const SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(Icons.call, color: AppColors.primary, size: 20),
+              ),
+            ),
           ),
       ],
     );

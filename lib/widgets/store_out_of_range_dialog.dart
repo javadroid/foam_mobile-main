@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/core/Screens/home/services_screen/views/services_screen.dart';
 import 'package:foam_mobile/core/Screens/profile/customer_address_screen.dart';
 import 'package:foam_mobile/feature/schedule_pickup/models/customer_schedule_models.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 
 class StoreOutOfRangeDialog extends StatelessWidget {
   final String title;
@@ -91,17 +91,12 @@ class StoreOutOfRangeDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x1F000000),
-            blurRadius: 20,
-            offset: Offset(0, -4),
-          ),
-        ],
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(FoamRadius.sheet),
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -111,42 +106,44 @@ class StoreOutOfRangeDialog extends StatelessWidget {
           children: [
             // Drag handle pill
             Container(
-              width: 44,
+              width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFE2E8F0),
+                color: AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 28),
 
             // Warning Icon
             Container(
-              width: 68,
-              height: 68,
+              width: 72,
+              height: 72,
               decoration: BoxDecoration(
-                color: const Color(0xFFFEF2F2),
+                color: AppColors.error.withValues(alpha: 0.06),
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFFEE2E2), width: 2),
+                border: Border.all(
+                  color: AppColors.error.withValues(alpha: 0.12),
+                ),
               ),
               child: const Center(
                 child: Icon(
                   Icons.location_off_rounded,
-                  color: Color(0xFFDC2626),
+                  color: AppColors.error,
                   size: 32,
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
 
             // Distance badge if present
             if (distanceBadgeText != null && distanceBadgeText!.isNotEmpty) ...[
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFFBEB),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(100),
                   border: Border.all(color: const Color(0xFFFDE68A)),
                 ),
                 child: Row(
@@ -154,78 +151,52 @@ class StoreOutOfRangeDialog extends StatelessWidget {
                   children: [
                     const Icon(
                       Icons.near_me_disabled_outlined,
-                      size: 14,
+                      size: 16,
                       color: Color(0xFFD97706),
                     ),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: 6),
                     Text(
                       distanceBadgeText!,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                      style: FoamText.labelMd(
                         color: const Color(0xFFB45309),
-                      ),
+                      ).copyWith(fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
             ],
 
             // Title
             Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.dmSans(
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF0F172A),
-                letterSpacing: -0.2,
-              ),
+              style: FoamText.headlineMd(color: AppColors.onSurface)
+                  .copyWith(fontSize: 22, letterSpacing: -0.3),
             ),
             const SizedBox(height: 10),
 
             // Description message
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Text(
-                message,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.dmSans(
-                  fontSize: 14,
-                  height: 1.45,
-                  fontWeight: FontWeight.w400,
-                  color: const Color(0xFF64748B),
-                ),
-              ),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: FoamText.bodyMd(
+                color: AppColors.onSurfaceVariant,
+              ).copyWith(height: 1.5),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 28),
 
             // Primary Button: Explore All Services
-            Container(
+            SizedBox(
               width: double.infinity,
               height: 52,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF00AABC), Color(0xFF007E8C)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x3300AABC),
-                    blurRadius: 10,
-                    offset: Offset(0, 4),
-                  ),
-                ],
-              ),
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
+                  elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: FoamRadius.allLg,
                   ),
                 ),
                 onPressed: onPrimaryPressed,
@@ -234,50 +205,42 @@ class StoreOutOfRangeDialog extends StatelessWidget {
                   children: [
                     const Icon(
                       Icons.cleaning_services_rounded,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                       size: 19,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       primaryButtonText,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        letterSpacing: 0.3,
-                      ),
+                      style: FoamText.labelLg(color: AppColors.onPrimary),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 6),
                     const Icon(
                       Icons.arrow_forward_rounded,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                       size: 17,
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
 
             // Secondary Button: Change Address or Pick Another
             SizedBox(
               width: double.infinity,
-              height: 48,
-              child: TextButton(
-                style: TextButton.styleFrom(
+              height: 52,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceContainerLowest,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: Color(0xFFE2E8F0)),
+                    borderRadius: FoamRadius.allLg,
+                    side: const BorderSide(color: AppColors.outlineVariant),
                   ),
                 ),
                 onPressed: onSecondaryPressed,
                 child: Text(
                   secondaryButtonText,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF475569),
-                  ),
+                  style: FoamText.labelLg(color: AppColors.onSurface),
                 ),
               ),
             ),

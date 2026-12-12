@@ -1407,7 +1407,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                             const SizedBox(width: 5),
                                             Text(
                                               isFolding
-                                                  ? 'Folding included'
+                                                  ? 'Skip folding'
                                                   : 'Folding optional',
                                               style: GoogleFonts.dmSans(
                                                 fontSize: 11,

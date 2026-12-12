@@ -51,6 +51,20 @@ import 'package:foam_mobile/feature/vendor/store_setup/vendor_pricing_service_sc
 import 'package:foam_mobile/feature/vendor/store_setup/vendor_review_live_screen.dart';
 import 'package:foam_mobile/feature/vendor/store_setup/vendor_store_details_screen.dart';
 import 'package:foam_mobile/feature/vendor/vendor_main_screen.dart';
+import 'package:foam_mobile/feature/cleaning/models/cleaning_models.dart';
+import 'package:foam_mobile/feature/cleaning/views/01_cleaning_providers_screen.dart';
+import 'package:foam_mobile/feature/cleaning/views/02_provider_detail_screen.dart';
+import 'package:foam_mobile/feature/cleaning/views/03_request_form_screen.dart';
+import 'package:foam_mobile/feature/cleaning/views/04_quote_thread_screen.dart';
+import 'package:foam_mobile/feature/cleaning/views/05_payment_screen.dart';
+import 'package:foam_mobile/feature/cleaning/views/06_job_tracking_screen.dart';
+import 'package:foam_mobile/feature/cleaning/views/07_review_screen.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_main_screen.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_registration_screen.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_pending_screen.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_request_detail_screen.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_active_job_screen.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_wallet_screen.dart';
 
 class AppRouter {
   static final GlobalKey<NavigatorState> navigatorKey =
@@ -410,6 +424,88 @@ class AppRouter {
         }
         return MaterialPageRoute(
           builder: (_) => const RiderDashboardScreen(),
+          settings: settings,
+        );
+
+      // --- Cleaning Services Customer Routes ---
+      case CleaningProvidersScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const CleaningProvidersScreen(),
+          settings: settings,
+        );
+
+      case ProviderDetailScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const ProviderDetailScreen(),
+          settings: settings,
+        );
+
+      case RequestFormScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const RequestFormScreen(),
+          settings: settings,
+        );
+
+      case QuoteThreadScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const QuoteThreadScreen(),
+          settings: settings,
+        );
+
+      case CleaningPaymentScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const CleaningPaymentScreen(),
+          settings: settings,
+        );
+
+      case JobTrackingScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const JobTrackingScreen(),
+          settings: settings,
+        );
+
+      case CleaningReviewScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const CleaningReviewScreen(),
+          settings: settings,
+        );
+
+      // --- Service Provider Console Routes ---
+      case SPMainScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const SPMainScreen(),
+          settings: settings,
+        );
+
+      case SPRegistrationScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const SPRegistrationScreen(),
+          settings: settings,
+        );
+
+      case SPPendingScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const SPPendingScreen(),
+          settings: settings,
+        );
+
+      case SPWalletScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const SPWalletScreen(),
+          settings: settings,
+        );
+
+      case SPRequestDetailScreen.id:
+        final req = settings.arguments as ServiceRequestModel;
+        return MaterialPageRoute(
+          builder: (_) => SPRequestDetailScreen(request: req),
+          settings: settings,
+        );
+
+      case SPActiveJobScreen.id:
+        final job = settings.arguments as ServiceJobModel;
+        return MaterialPageRoute(
+          builder: (_) => SPActiveJobScreen(job: job),
           settings: settings,
         );
 

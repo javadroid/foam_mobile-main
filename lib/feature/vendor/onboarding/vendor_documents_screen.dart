@@ -5,6 +5,7 @@ import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/models/vendor_models.dart';
 import 'package:foam_mobile/feature/vendor/onboarding/vendor_payout_bank_screen.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -22,6 +23,7 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
   final ImagePicker _picker = ImagePicker();
   bool _isUploading = false;
   bool _isSubmitting = false;
+  bool _isSavingDraft = false;
 
   String _formatFileSize(int bytes) {
     if (bytes <= 0) return '';
@@ -175,6 +177,35 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
     );
   }
 
+  Future<void> _onSaveDraft() async {
+    final vendorProvider = Provider.of<VendorProvider>(context, listen: false);
+    setState(() {
+      _isSavingDraft = true;
+    });
+
+    final success = await vendorProvider.saveOnboardingDraft(isFinalSubmit: false);
+
+    if (!mounted) return;
+    setState(() {
+      _isSavingDraft = false;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Draft saved successfully.'
+              : (vendorProvider.lastError ?? 'Draft saved locally.'),
+          style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+        ),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: success ? const Color(0xFF10B981) : Colors.black87,
+        duration: const Duration(seconds: 2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vendorProvider = Provider.of<VendorProvider>(context);
@@ -185,169 +216,260 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
     final hasAddress = kyc.proofOfAddressUploaded && kyc.proofOfAddressFileName.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: VendorColors.textMain),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+      backgroundColor: AppColors.surfaceContainerLowest,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Progress indicator: Step 1 of 2
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: VendorColors.primary,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24.0,
+                      vertical: 20.0,
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Container(
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: VendorColors.border,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Step 1 of 2',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.primary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Verify your business',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMain,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Upload clear photos or PDFs. Foam reviews every vendor for safety.',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMuted,
-                  fontSize: 14,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 28),
-
-              // CAC Registration
-              _buildDocItem(
-                title: 'CAC registration',
-                subtitle: hasCac
-                    ? kyc.cacFileName
-                    : 'Company registration certificate',
-                isUploaded: hasCac,
-                onAction: () => _showDocumentOptions('CAC', 'CAC Registration'),
-              ),
-              const SizedBox(height: 16),
-
-              // Owner's ID
-              _buildDocItem(
-                title: "Owner's ID",
-                subtitle: hasOwnerId
-                    ? kyc.ownerIdFileName
-                    : 'National ID, Driver’s license, or Passport',
-                isUploaded: hasOwnerId,
-                onAction: () => _showDocumentOptions('OWNER_ID', "Owner's ID"),
-              ),
-              const SizedBox(height: 16),
-
-              // Proof of address
-              _buildDocItem(
-                title: 'Proof of address',
-                subtitle: hasAddress
-                    ? kyc.proofOfAddressFileName
-                    : 'Utility bill or tenancy, last 3 months',
-                isUploaded: hasAddress,
-                onAction: () => _showDocumentOptions('ADDRESS', 'Proof of Address'),
-              ),
-
-              const Spacer(),
-
-              VendorButton(
-                text: 'Continue',
-                isLoading: _isSubmitting || _isUploading,
-                onPressed: (_isSubmitting || _isUploading)
-                    ? null
-                    : () async {
-                        if (!hasCac || !hasOwnerId) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Please upload your CAC registration and Owner\'s ID to proceed',
-                                style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Top navigation
+                        Row(
+                          children: [
+                            Material(
+                              color: AppColors.surfaceContainerLow,
+                              shape: const CircleBorder(),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: () => Navigator.pop(context),
+                                child: const SizedBox(
+                                  width: 44,
+                                  height: 44,
+                                  child: Icon(
+                                    Icons.arrow_back,
+                                    size: 20,
+                                    color: AppColors.onSurfaceVariant,
+                                  ),
+                                ),
                               ),
-                              behavior: SnackBarBehavior.floating,
-                              backgroundColor: const Color(0xFFEF4444),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
-                          );
-                          return;
-                        }
-
-                        setState(() {
-                          _isSubmitting = true;
-                        });
-
-                        final success = await vendorProvider.submitKyc();
-
-                        if (!mounted) return;
-                        setState(() {
-                          _isSubmitting = false;
-                        });
-
-                        if (!context.mounted) return;
-
-                        if (!success) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Failed to submit documents. Please verify your connection and try again.',
-                                style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+                            const Spacer(),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
                               ),
-                              behavior: SnackBarBehavior.floating,
-                              backgroundColor: const Color(0xFFEF4444),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryTint,
+                                borderRadius: BorderRadius.circular(100),
+                              ),
+                              child: Text(
+                                'Step 1 of 2',
+                                style:
+                                    FoamText.labelMd(color: AppColors.primary),
+                              ),
                             ),
-                          );
-                          return;
-                        }
+                            const SizedBox(width: 12),
+                            TextButton(
+                              onPressed: _isSavingDraft ? null : _onSaveDraft,
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                minimumSize: const Size(0, 0),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                foregroundColor: AppColors.primary,
+                              ),
+                              child: Text(
+                                'Save Draft',
+                                style:
+                                    FoamText.labelMd(color: AppColors.primary),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
 
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const VendorPayoutBankScreen(),
+                        // Progress bar: Step 1 of 2 (50%)
+                        Container(
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainer,
+                            borderRadius: BorderRadius.circular(100),
                           ),
-                        );
-                      },
+                          child: FractionallySizedBox(
+                            alignment: Alignment.centerLeft,
+                            widthFactor: 0.5,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: AppColors.primaryGradient,
+                                ),
+                                borderRadius: BorderRadius.circular(100),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+
+                        // Headline + supporting copy
+                        Text(
+                          'Verify your business',
+                          style: FoamText.displayLgMobile(),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Upload clear photos or PDFs. Foam reviews every vendor before approval.',
+                          style: FoamText.bodyMd(),
+                        ),
+                        const SizedBox(height: 24),
+
+                        // CAC Registration
+                        _buildDocItem(
+                          title: 'CAC registration',
+                          subtitle: hasCac
+                              ? kyc.cacFileName
+                              : 'Company or business name certificate',
+                          isUploaded: hasCac,
+                          onAction: () =>
+                              _showDocumentOptions('CAC', 'CAC Registration'),
+                        ),
+                        const SizedBox(height: 12),
+
+                        // Owner's ID
+                        _buildDocItem(
+                          title: "Owner's ID",
+                          subtitle: hasOwnerId
+                              ? kyc.ownerIdFileName
+                              : 'NIN slip, Driver’s license, or Int’l passport',
+                          isUploaded: hasOwnerId,
+                          onAction: () =>
+                              _showDocumentOptions('OWNER_ID', "Owner's ID"),
+                        ),
+                        const SizedBox(height: 12),
+
+                        // Proof of address
+                        _buildDocItem(
+                          title: 'Proof of address',
+                          subtitle: hasAddress
+                              ? kyc.proofOfAddressFileName
+                              : 'Utility bill or tenancy, last 3 months',
+                          isUploaded: hasAddress,
+                          onAction: () => _showDocumentOptions(
+                              'ADDRESS', 'Proof of Address'),
+                        ),
+
+                        const Spacer(),
+                        const SizedBox(height: 24),
+
+                        // Primary CTA
+                        SizedBox(
+                          width: double.infinity,
+                          height: 54,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: AppColors.primaryGradient,
+                              ),
+                              borderRadius: FoamRadius.allMd,
+                            ),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: FoamRadius.allMd,
+                                onTap: (_isSubmitting || _isUploading)
+                                    ? null
+                                    : () async {
+                                        if (!hasCac || !hasOwnerId) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Please upload your CAC registration and Owner\'s ID to proceed',
+                                                style: GoogleFonts.dmSans(
+                                                    fontWeight: FontWeight.w500),
+                                              ),
+                                              behavior:
+                                                  SnackBarBehavior.floating,
+                                              backgroundColor:
+                                                  const Color(0xFFEF4444),
+                                              shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(10)),
+                                            ),
+                                          );
+                                          return;
+                                        }
+
+                                        setState(() {
+                                          _isSubmitting = true;
+                                        });
+
+                                        final success =
+                                            await vendorProvider.submitKyc();
+
+                                        if (!mounted) return;
+                                        setState(() {
+                                          _isSubmitting = false;
+                                        });
+
+                                        if (!context.mounted) return;
+
+                                        if (!success) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Failed to submit documents. Please verify your connection and try again.',
+                                                style: GoogleFonts.dmSans(
+                                                    fontWeight: FontWeight.w500),
+                                              ),
+                                              behavior:
+                                                  SnackBarBehavior.floating,
+                                              backgroundColor:
+                                                  const Color(0xFFEF4444),
+                                              shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(10)),
+                                            ),
+                                          );
+                                          return;
+                                        }
+
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                const VendorPayoutBankScreen(),
+                                          ),
+                                        );
+                                      },
+                                child: Center(
+                                  child: (_isSubmitting || _isUploading)
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : Text(
+                                          'Continue',
+                                          style: FoamText.labelLg(
+                                              color: AppColors.onPrimary),
+                                        ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              const SizedBox(height: 16),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
@@ -359,72 +481,64 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
     required bool isUploaded,
     required VoidCallback onAction,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: VendorColors.lightBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isUploaded ? VendorColors.primary.withValues(alpha: 0.3) : VendorColors.border,
+    return Material(
+      color: AppColors.surfaceContainerLow,
+      borderRadius: FoamRadius.allXl,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onAction,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color:
+                      isUploaded ? AppColors.primary : AppColors.primaryTint,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  isUploaded ? Icons.check : Icons.add,
+                  color: isUploaded ? AppColors.onPrimary : AppColors.primary,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: FoamText.titleMd()),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: FoamText.bodyMd(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                decoration: BoxDecoration(
+                  color: isUploaded
+                      ? AppColors.primaryTint
+                      : AppColors.surfaceContainerLowest,
+                  borderRadius: FoamRadius.all,
+                ),
+                child: Text(
+                  isUploaded ? 'Uploaded' : 'Upload',
+                  style: FoamText.labelMd(color: AppColors.primary),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: isUploaded ? const Color(0xFFE0F7F6) : Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isUploaded ? VendorColors.primary : VendorColors.border,
-              ),
-            ),
-            child: Icon(
-              isUploaded ? Icons.check : Icons.add,
-              color: isUploaded ? VendorColors.primary : VendorColors.textMuted,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                    color: VendorColors.textMain,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13,
-                    color: isUploaded ? VendorColors.primary : VendorColors.textMuted,
-                    fontWeight: isUploaded ? FontWeight.w500 : FontWeight.normal,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          TextButton(
-            onPressed: onAction,
-            child: Text(
-              isUploaded ? 'Replace' : 'Upload',
-              style: GoogleFonts.dmSans(
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-                color: VendorColors.primary,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:foam_mobile/core/Screens/billing/billing_screen.dart';
 import 'package:foam_mobile/core/Screens/help/help_screen.dart';
 import 'package:foam_mobile/core/Screens/home/services_screen/views/services_screen.dart';
 import 'package:foam_mobile/core/Screens/profile/profile_screen.dart';
-import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
 import 'package:foam_mobile/feature/authentication/model/log_out_model.dart';
-import 'package:foam_mobile/feature/vendor/onboarding/vendor_sign_up_screen.dart';
-import 'package:foam_mobile/feature/vendor/vendor_main_screen.dart';
-import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/drawer_tile.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -145,27 +140,6 @@ class MyDrawer extends StatelessWidget {
                     onTap: () =>
                         Navigator.popAndPushNamed(context, HelpScreen.id),
                   ),
-
-                  if (Provider.of<AuthProvider>(context, listen: false).isVendor)
-                    DrawerTile(
-                      tile: 'Vendor Portal',
-                      leading: const Icon(Icons.storefront_outlined),
-                      onTap: () {
-                        Navigator.pop(context);
-                        Provider.of<VendorProvider>(context, listen: false)
-                            .checkAndNavigateToVendor(context);
-                      },
-                    )
-                  else
-                    DrawerTile(
-                      tile: 'Become a Vendor',
-                      leading: const Icon(Icons.store_mall_directory_outlined),
-                      onTap: () {
-                        Navigator.pop(context);
-                        Provider.of<VendorProvider>(context, listen: false)
-                            .checkAndNavigateToVendor(context);
-                      },
-                    ),
                 ],
               ),
 

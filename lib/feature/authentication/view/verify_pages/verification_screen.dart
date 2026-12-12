@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
 import 'package:foam_mobile/feature/authentication/model/verification_model.dart';
 import 'package:foam_mobile/feature/authentication/view/sign_up_pages/sign_up_0.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:foam_mobile/widgets/custom_digit_field.dart';
-import 'package:foam_mobile/widgets/gradient_button.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -64,7 +63,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFFEF4444),
+        backgroundColor: AppColors.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
@@ -118,170 +117,363 @@ class _VerificationScreenState extends State<VerificationScreen> {
     return ScaffoldMessenger(
       key: _scaffoldKey,
       child: Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: Color(0xFF0F172A),
-              size: 20,
+        backgroundColor: AppColors.surfaceContainerLowest,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildBackButton(),
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Icon badge
+                            Center(
+                              child: Container(
+                                width: 40,
+                                height: 40,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.primaryTint,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.mark_email_read_outlined,
+                                    size: 24,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+
+                            // Headline
+                            Text(
+                              'Verify Your Identity',
+                              textAlign: TextAlign.center,
+                              style: FoamText.displayLgMobile(),
+                            ),
+                            const SizedBox(height: 8),
+
+                            // Body
+                            Text.rich(
+                              TextSpan(
+                                style: FoamText.bodyMd(
+                                  color: AppColors.onSurfaceVariant,
+                                ),
+                                children: [
+                                  TextSpan(
+                                    text: effectiveEmail.isNotEmpty
+                                        ? 'We sent a 6-digit confirmation code to '
+                                        : 'Enter the 6-digit verification code sent to your email.',
+                                  ),
+                                  if (effectiveEmail.isNotEmpty)
+                                    TextSpan(
+                                      text: effectiveEmail,
+                                      style: FoamText.bodyMd(
+                                        color: AppColors.onSurface,
+                                      ).copyWith(fontWeight: FontWeight.w600),
+                                    ),
+                                ],
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 32),
+
+                            // 6-digit OTP row
+                            _OtpInput(controllers: controllers),
+                            const SizedBox(height: 24),
+
+                            // Resend action
+                            Center(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Didn\'t receive a code?',
+                                    style: FoamText.bodyMd(
+                                      color: AppColors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  if (resending)
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                        vertical: 2,
+                                      ),
+                                      child: SizedBox(
+                                        width: 14,
+                                        height: 14,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    )
+                                  else
+                                    GestureDetector(
+                                      onTap: () => _handleResend(effectiveEmail),
+                                      behavior: HitTestBehavior.opaque,
+                                      child: Text(
+                                        'Resend Code',
+                                        style: FoamText.labelMd(
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+
+                            // Primary CTA
+                            _buildPrimaryButton(
+                              onPressed: () => _handleVerify(effectiveEmail),
+                              label: widget.isForgotPassword
+                                  ? 'Continue to Reset'
+                                  : 'Verify Account',
+                            ),
+                            const SizedBox(height: 24),
+
+                            // Footer
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Don\'t have an account?',
+                                  style: FoamText.bodyMd(
+                                    color: AppColors.onSurfaceVariant,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                GestureDetector(
+                                  onTap: () => Navigator.of(context)
+                                      .pushNamed(SignUpPage0.id),
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Text(
+                                    'Sign Up',
+                                    style: FoamText.labelMd(
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 24),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            onPressed: () => Navigator.of(context).pop(),
           ),
         ),
-        body: SafeArea(
+      ),
+    );
+  }
+
+  Widget _buildBackButton() {
+    return Material(
+      color: AppColors.surfaceContainerLow,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => Navigator.of(context).pop(),
+        child: const SizedBox(
+          width: 40,
+          height: 40,
           child: Center(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 12),
+            child: Icon(
+              Icons.arrow_back,
+              size: 20,
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
-                    // Shield / Key Icon Badge
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        child: Icon(
-                          Icons.mark_email_read_outlined,
-                          size: 40,
-                          color: AppColors.primaryAccentColor,
-                        ),
+  Widget _buildPrimaryButton({
+    required VoidCallback onPressed,
+    required String label,
+  }) {
+    return SizedBox(
+      height: 54,
+      width: double.infinity,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: FoamRadius.allMd,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: AppColors.primaryGradient,
+            ),
+            borderRadius: FoamRadius.allMd,
+          ),
+          child: InkWell(
+            borderRadius: FoamRadius.allMd,
+            onTap: loading ? null : onPressed,
+            child: Center(
+              child: loading
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: Colors.white,
                       ),
+                    )
+                  : Text(
+                      label,
+                      style: FoamText.labelLg(color: Colors.white),
                     ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-                    const SizedBox(height: 28),
+/// Minimalist calm 6-box OTP input bound to the shared [controllers].
+class _OtpInput extends StatefulWidget {
+  const _OtpInput({required this.controllers});
 
-                    // Headline
-                    Center(
-                      child: Column(
-                        children: [
-                          Text(
-                            'Verify Your Identity',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF0F172A),
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.6,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            effectiveEmail.isNotEmpty
-                                ? 'We sent a 6-digit confirmation code to\n$effectiveEmail'
-                                : 'Enter the 6-digit verification code sent to your email.',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              height: 1.45,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+  final List<TextEditingController> controllers;
 
-                    const SizedBox(height: 32),
+  @override
+  State<_OtpInput> createState() => _OtpInputState();
+}
 
-                    // 6-digit input
-                    Center(
-                      child: CustomDigitField(
-                        controllers: controllers,
-                        hintText: '0',
-                      ),
-                    ),
+class _OtpInputState extends State<_OtpInput> {
+  late final List<FocusNode> _focusNodes;
 
-                    const SizedBox(height: 20),
+  @override
+  void initState() {
+    super.initState();
+    _focusNodes = List.generate(widget.controllers.length, (index) {
+      final node = FocusNode();
+      node.addListener(_onFocusChange);
+      return node;
+    });
+  }
 
-                    // Resend Code Action
-                    Center(
-                      child: Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            'Didn\'t receive a code?',
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B),
-                              fontSize: 14,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: resending ? null : () => _handleResend(effectiveEmail),
-                            child: Text(
-                              resending ? 'Sending...' : 'Resend Code',
-                              style: GoogleFonts.dmSans(
-                                color: AppColors.primaryAccentColor,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+  void _onFocusChange() {
+    if (mounted) setState(() {});
+  }
 
-                    const SizedBox(height: 28),
+  @override
+  void dispose() {
+    for (final node in _focusNodes) {
+      node.removeListener(_onFocusChange);
+      node.dispose();
+    }
+    super.dispose();
+  }
 
-                    // Action Button
-                    SizedBox(
-                      width: double.infinity,
-                      child: GradientButton(
-                        isLoading: loading,
-                        onPressed: () => _handleVerify(effectiveEmail),
-                        text: widget.isForgotPassword
-                            ? 'Continue to Reset'
-                            : 'Verify Account',
-                      ),
-                    ),
+  void _handleChanged(int index, String value) {
+    final digits = value.replaceAll(RegExp(r'[^0-9]'), '');
 
-                    const SizedBox(height: 32),
+    if (digits.isEmpty) {
+      widget.controllers[index].text = '';
+      return;
+    }
 
-                    // Sign Up / Register fallback
-                    Center(
-                      child: Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            'Don\'t have an account?',
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B),
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          GestureDetector(
-                            onTap: () => Navigator.of(context).pushNamed(SignUpPage0.id),
-                            child: Text(
-                              'Sign Up',
-                              style: GoogleFonts.dmSans(
-                                color: AppColors.primaryAccentColor,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+    if (digits.length == 1) {
+      if (widget.controllers[index].text != digits) {
+        widget.controllers[index].text = digits;
+      }
+      if (index < widget.controllers.length - 1) {
+        _focusNodes[index + 1].requestFocus();
+      }
+      return;
+    }
 
-                    const SizedBox(height: 24),
-                  ],
-                ),
-              ),
+    // Paste / fast typing: spread digits across the remaining boxes.
+    var i = index;
+    for (final ch in digits.split('')) {
+      if (i >= widget.controllers.length) break;
+      widget.controllers[i].text = ch;
+      i++;
+    }
+    final last = (i - 1).clamp(0, widget.controllers.length - 1);
+    _focusNodes[last].requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < widget.controllers.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: _buildBox(i),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildBox(int index) {
+    final focused = _focusNodes[index].hasFocus;
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: (node, event) {
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.backspace &&
+            widget.controllers[index].text.isEmpty &&
+            index > 0) {
+          _focusNodes[index - 1].requestFocus();
+        }
+        return KeyEventResult.ignored;
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          color: focused
+              ? AppColors.surfaceContainerLowest
+              : AppColors.surfaceContainerLow,
+          borderRadius: FoamRadius.allMd,
+          border: Border.all(
+            color: focused ? AppColors.primary : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: Center(
+          child: TextField(
+            controller: widget.controllers[index],
+            focusNode: _focusNodes[index],
+            onChanged: (value) => _handleChanged(index, value),
+            textAlign: TextAlign.center,
+            keyboardType: TextInputType.number,
+            cursorColor: AppColors.primary,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+            ],
+            style: FoamText.titleLg(color: AppColors.onSurface),
+            decoration: InputDecoration(
+              isCollapsed: true,
+              border: InputBorder.none,
+              hintText: '0',
+              hintStyle: FoamText.titleLg(color: AppColors.onSurfaceVariant),
             ),
           ),
         ),

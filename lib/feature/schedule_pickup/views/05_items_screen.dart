@@ -387,7 +387,7 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                         const SizedBox(width: 3),
                         Flexible(
                           child: Text(
-                            'Folding included',
+                            'Skip folding',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.dmSans(

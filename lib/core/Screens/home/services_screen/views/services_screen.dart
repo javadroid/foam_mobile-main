@@ -58,79 +58,132 @@ class _ServicesScreenState extends State<ServicesScreen> {
     return ScaffoldMessenger(
       key: scaffoldKey,
       child: Scaffold(
+        backgroundColor: AppColors.background,
         appBar: AppBar(
           automaticallyImplyLeading: false,
           elevation: 0,
-          bottomOpacity: 200,
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back_ios_new,
-              color: AppColors.blackAccentColor,
+          scrolledUnderElevation: 0,
+          backgroundColor: AppColors.background,
+          surfaceTintColor: Colors.transparent,
+          leadingWidth: 64,
+          leading: Center(
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(
+                color: AppColors.surfaceContainerLow,
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(
+                  Icons.arrow_back,
+                  size: 20,
+                  color: AppColors.onSurface,
+                ),
+              ),
             ),
-            onPressed: () => Navigator.pop(context),
           ),
+          titleSpacing: 0,
           title: Text(
             'All Services',
             overflow: TextOverflow.ellipsis,
-            style: Constants.headingStyle,
+            style: FoamText.headlineMd(color: AppColors.onSurface),
           ),
         ),
         body: Visibility(
           visible: isLoaded,
           replacement: ShimmerEffect().servicesLoadingCard(),
-          child: ListView.builder(
-            itemCount: services?.length,
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
+            itemCount: services?.length ?? 0,
+            separatorBuilder: (_, __) => const SizedBox(height: 20),
             itemBuilder: ((context, index) {
-              return InkWell(
-                onTap: () => Navigator.pushNamed(
-                  context,
-                  ServiceDetails.id,
-                  arguments: services![index],
+              final service = services![index];
+              return Material(
+                color: AppColors.surfaceContainerLowest,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: FoamRadius.allXl,
                 ),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
+                child: InkWell(
+                  onTap: () => Navigator.pushNamed(
+                    context,
+                    ServiceDetails.id,
+                    arguments: service,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              height: MediaQuery.sizeOf(context).height * 0.2,
-                              width: MediaQuery.sizeOf(context).width * 0.4,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: AppColors.fadeBlueAccentColor,
-                                image: DecorationImage(
-                                  image: NetworkImage(
-                                    services![index].imageUrl,
-                                  ),
-                                  fit: BoxFit.cover,
-                                ),
+                      SizedBox(
+                        height: 160,
+                        width: double.infinity,
+                        child: Image.network(
+                          service.imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            color: AppColors.surfaceContainerHigh,
+                            child: const Icon(
+                              Icons.image_outlined,
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              service.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: FoamText.headlineMd(
+                                color: AppColors.onSurface,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      AppSpaces.verticalSpace10,
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            services![index].name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
+                            const SizedBox(height: 12),
+                            Text(
+                              service.description,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: FoamText.bodyMd(
+                                color: AppColors.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                          Text(
-                            services![index].description,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                            const SizedBox(height: 12),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryTint,
+                                borderRadius: FoamRadius.all,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      'Explore ${service.name}',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: FoamText.labelLg(
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(
+                                    Icons.arrow_forward,
+                                    size: 18,
+                                    color: AppColors.primary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:foam_mobile/core/hive/hive.dart';
@@ -56,7 +55,6 @@ class _BillingScreenState extends State<BillingScreen> {
         headers: _headers,
       );
       if (subRes.statusCode == 200) {
-        final data = jsonDecode(subRes.body);
         // Keep null for clean buyflow and plan selection
         _userSubscription = null;
       }
@@ -122,26 +120,25 @@ class _BillingScreenState extends State<BillingScreen> {
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            backgroundColor: AppColors.surfaceContainerLowest,
+            shape: RoundedRectangleBorder(borderRadius: FoamRadius.allLg),
             title: Row(
               children: [
-                Icon(Icons.error_outline_rounded,
-                    color: Colors.red.shade700, size: 24),
+                const Icon(Icons.error_outline_rounded,
+                    color: AppColors.error, size: 24),
                 const SizedBox(width: 8),
-                Text('Payment Failed',
-                    style: GoogleFonts.dmSans(fontWeight: FontWeight.w700)),
+                Text('Payment Failed', style: FoamText.titleMd()),
               ],
             ),
             content: Text(
               result.message,
-              style: GoogleFonts.dmSans(fontSize: 14, height: 1.4),
+              style: FoamText.bodyMd(),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
                 child: Text('OK',
-                    style: GoogleFonts.dmSans(fontWeight: FontWeight.w600)),
+                    style: FoamText.labelLg(color: AppColors.primary)),
               ),
             ],
           ),
@@ -161,12 +158,12 @@ class _BillingScreenState extends State<BillingScreen> {
       isScrollControlled: true,
       builder: (ctx) {
         return Container(
-          height: MediaQuery.of(context).size.height * 0.65,
+          height: MediaQuery.of(context).size.height * 0.72,
           decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            color: AppColors.surfaceContainerLowest,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
           ),
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -175,43 +172,59 @@ class _BillingScreenState extends State<BillingScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(2),
+                    color: AppColors.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(100),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Subscription History',
-                    style: GoogleFonts.dmSans(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF0F172A)),
+                  Expanded(
+                    child: Text('Subscription History',
+                        style: FoamText.headlineMd()),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded,
-                        size: 20, color: Color(0xFF64748B)),
-                    onPressed: () => Navigator.pop(ctx),
+                  _buildHeaderIcon(
+                    icon: Icons.close_rounded,
+                    onTap: () => Navigator.pop(ctx),
+                    filled: true,
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               Expanded(
                 child: history.isEmpty
                     ? Center(
-                        child: Text(
-                          'No past subscription records found',
-                          style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B)),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primaryTint,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.receipt_long_rounded,
+                                  size: 24, color: AppColors.primary),
+                            ),
+                            const SizedBox(height: 12),
+                            Text('No past subscription records found',
+                                style: FoamText.titleLg(),
+                                textAlign: TextAlign.center),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Your monthly plan renewals and invoices will appear here once you subscribe.',
+                              style: FoamText.bodyMd(
+                                  color: AppColors.onSurfaceVariant),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
                         ),
                       )
                     : ListView.separated(
                         itemCount: history.length,
-                        separatorBuilder: (_, __) =>
-                            const Divider(height: 20, color: Color(0xFFF1F5F9)),
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
                         itemBuilder: (ctx, i) {
                           final sub = history[i];
                           final plan = sub['plan'] ?? {};
@@ -221,74 +234,87 @@ class _BillingScreenState extends State<BillingScreen> {
                           final priceFormatted =
                               NumberFormat('#,###').format(plan['price'] ?? 0);
 
-                          return Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: isAct
-                                      ? const Color(0xFFDCFCE7)
-                                      : const Color(0xFFF1F5F9),
-                                  shape: BoxShape.circle,
+                          return Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceContainerLow,
+                              borderRadius: FoamRadius.allLg,
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: isAct
+                                        ? AppColors.primaryTint
+                                        : AppColors.surfaceContainerHigh,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    isAct
+                                        ? Icons.check_circle_rounded
+                                        : Icons.history_rounded,
+                                    color: isAct
+                                        ? AppColors.primary
+                                        : AppColors.onSurfaceVariant,
+                                    size: 20,
+                                  ),
                                 ),
-                                child: Icon(
-                                  isAct
-                                      ? Icons.check_circle_rounded
-                                      : Icons.history_rounded,
-                                  color: isAct
-                                      ? const Color(0xFF16A34A)
-                                      : const Color(0xFF64748B),
-                                  size: 20,
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        plan['name'] ?? 'Subscription',
+                                        style: FoamText.titleMd(),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Paid via $method • Status: $status',
+                                        style: FoamText.labelSm(
+                                            color: AppColors.onSurfaceVariant),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      plan['name'] ?? 'Subscription',
-                                      style: GoogleFonts.dmSans(
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 14,
-                                          color: const Color(0xFF0F172A)),
-                                    ),
-                                    Text(
-                                      'Paid via $method • Status: $status',
-                                      style: GoogleFonts.dmSans(
-                                          color: const Color(0xFF64748B),
-                                          fontSize: 12),
-                                    ),
-                                  ],
+                                Text(
+                                  '₦$priceFormatted',
+                                  style:
+                                      FoamText.labelLg(color: AppColors.primary),
                                 ),
-                              ),
-                              Text(
-                                '₦$priceFormatted',
-                                style: GoogleFonts.dmSans(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 14,
-                                    color: const Color(0xFF0F172A)),
-                              ),
-                            ],
+                              ],
+                            ),
                           );
                         },
                       ),
+              ),
+              const SizedBox(height: 16),
+              Material(
+                color: AppColors.primaryTint,
+                borderRadius: FoamRadius.allMd,
+                child: InkWell(
+                  borderRadius: FoamRadius.allMd,
+                  onTap: () => Navigator.pop(ctx),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('Browse Laundry Plans',
+                            style: FoamText.labelLg(color: AppColors.primary)),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
         );
       },
     );
-  }
-
-  Color _getTitleColor(int index) {
-    final colors = [
-      const Color(0xFF0284C7),
-      const Color(0xFF0098A6),
-      const Color(0xFF0D9488),
-      const Color(0xFF1E3A8A),
-    ];
-    return colors[index % colors.length];
   }
 
   @override
@@ -299,63 +325,56 @@ class _BillingScreenState extends State<BillingScreen> {
     return ScaffoldMessenger(
       key: scaffoldKey,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
-        appBar: AppBar(
-          elevation: 0,
-          backgroundColor: Colors.white,
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: Color(0xFF0F172A),
-              size: 20,
+        backgroundColor: AppColors.background,
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(64),
+          child: Container(
+            color: AppColors.background,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: Row(
+              children: [
+                _buildHeaderIcon(
+                  icon: Icons.arrow_back_rounded,
+                  onTap: () => Navigator.pop(context),
+                  filled: true,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Billing & Subscriptions',
+                    style: FoamText.headlineMd(),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                _buildHeaderIcon(
+                  icon: Icons.history_rounded,
+                  onTap: _showHistoryModal,
+                ),
+              ],
             ),
-            onPressed: () => Navigator.pop(context),
           ),
-          title: Text(
-            'Billing & Subscriptions',
-            style: GoogleFonts.dmSans(
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF0F172A),
-            ),
-          ),
-          centerTitle: true,
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.history_rounded, color: Color(0xFF0F172A)),
-              tooltip: 'Billing History',
-              onPressed: _showHistoryModal,
-            ),
-          ],
         ),
         body: _isLoading
             ? const Center(
-                child: CircularProgressIndicator(color: Color(0xFF0098A6)))
+                child: CircularProgressIndicator(color: AppColors.primary))
             : RefreshIndicator(
-                color: const Color(0xFF0098A6),
+                color: AppColors.primary,
                 onRefresh: _fetchPlansAndStatus,
                 child: ListView(
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 20.0, vertical: 16.0),
+                  padding: const EdgeInsets.fromLTRB(20.0, 16.0, 20.0, 32.0),
                   children: [
                     // Active Subscription Card
                     if (_userSubscription != null) ...[
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
-                          borderRadius: BorderRadius.circular(20),
+                          color: AppColors.primaryTint,
+                          borderRadius: FoamRadius.allLg,
                           border: Border.all(
-                              color: const Color(0xFF86EFAC), width: 1.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF16A34A)
-                                  .withValues(alpha: 0.08),
-                              blurRadius: 16,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                              color: AppColors.primary.withValues(alpha: 0.25),
+                              width: 1.5),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,16 +385,13 @@ class _BillingScreenState extends State<BillingScreen> {
                                 Row(
                                   children: [
                                     const Icon(Icons.verified_rounded,
-                                        color: Color(0xFF16A34A), size: 26),
+                                        color: AppColors.primary, size: 26),
                                     const SizedBox(width: 8),
                                     Text(
                                       _userSubscription!['plan']?['name'] ??
                                           'Active Plan',
-                                      style: GoogleFonts.dmSans(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 17,
-                                        color: const Color(0xFF166534),
-                                      ),
+                                      style: FoamText.titleMd(
+                                          color: AppColors.primary),
                                     ),
                                   ],
                                 ),
@@ -383,16 +399,14 @@ class _BillingScreenState extends State<BillingScreen> {
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFDCFCE7),
+                                    color: AppColors.primary,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
                                     '${_userSubscription!['status'] ?? 'ACTIVE'}',
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: const Color(0xFF15803D),
-                                    ),
+                                    style: FoamText.labelSm(
+                                            color: AppColors.onPrimary)
+                                        .copyWith(fontWeight: FontWeight.w700),
                                   ),
                                 ),
                               ],
@@ -414,11 +428,8 @@ class _BillingScreenState extends State<BillingScreen> {
                             const SizedBox(height: 14),
                             Text(
                               'Payment Method: ${_userSubscription!['paymentMethod'] ?? 'WALLET'}',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFF475569),
-                              ),
+                              style: FoamText.labelMd(
+                                  color: AppColors.onSurfaceVariant),
                             ),
                           ],
                         ),
@@ -431,22 +442,14 @@ class _BillingScreenState extends State<BillingScreen> {
                       _userSubscription != null
                           ? 'Available Plans'
                           : 'Choose a Laundry Plan',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF0F172A),
-                      ),
+                      style: FoamText.headlineMd(),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Flexible monthly laundry packages built around your routine with priority pickup and free delivery.',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 13,
-                        color: const Color(0xFF64748B),
-                        height: 1.35,
-                      ),
+                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 20),
 
                     // Plans List
                     if (_plans.isNotEmpty)
@@ -463,8 +466,6 @@ class _BillingScreenState extends State<BillingScreen> {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 20.0),
                           child: BillingWidget(
-                            backgroundColor: Colors.white,
-                            titleColor: _getTitleColor(index),
                             title: plan['name'] ?? 'Plan',
                             subtitle:
                                 plan['subtitle'] ?? plan['description'] ?? '',
@@ -487,8 +488,6 @@ class _BillingScreenState extends State<BillingScreen> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 20.0),
                         child: BillingWidget(
-                          backgroundColor: Colors.white,
-                          titleColor: const Color(0xFF0098A6),
                           title: 'Standard Plan (Pro)',
                           subtitle:
                               'Complete all-in-one laundry care for busy individuals and families.',
@@ -511,29 +510,46 @@ class _BillingScreenState extends State<BillingScreen> {
                           }),
                         ),
                       ),
-                      // Fallback Basic Plan
+                      // Fallback Basic Plan B (Light)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 20.0),
                         child: BillingWidget(
-                          backgroundColor: Colors.white,
-                          titleColor: const Color(0xFF1E3A8A),
-                          title: 'Basic Plan (Heavy Users)',
-                          subtitle:
-                              'Perfect for users with regular laundry needs twice monthly.',
-                          price: '54,000',
+                          title: 'Basic Plan B (Light)',
+                          subtitle: 'Flexible care for essential clothing items.',
+                          price: '44,000',
                           services: const [
-                            '35 items for laundry, 2X monthly',
+                            '50 items monthly limit',
                             'Standard wash, iron & fold',
                             '3–4 days turnaround',
-                            'One free pickup & delivery per month',
+                            '10% off extra items',
                           ],
-                          additionalBenefits: const [
-                            '10% discount on extra laundry beyond the limit',
+                          additionalBenefits: const [],
+                          isComingSoon: false,
+                          onGetStarted: () => _subscribeToPlan({
+                            'id': 3,
+                            'name': 'Basic Plan B (Light)',
+                            'price': 44000,
+                          }),
+                        ),
+                      ),
+                      // Fallback Basic Plan A (Heavy)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20.0),
+                        child: BillingWidget(
+                          title: 'Basic Plan A (Heavy)',
+                          subtitle: 'Twice monthly regular laundry pickups.',
+                          price: '54,000',
+                          services: const [
+                            '35 items per month',
+                            'Standard wash, iron & fold',
+                            '3–4 days turnaround',
+                            '1 free pickup & return monthly',
                           ],
+                          additionalBenefits: const [],
                           isComingSoon: false,
                           onGetStarted: () => _subscribeToPlan({
                             'id': 2,
-                            'name': 'Basic Plan (Heavy Users)',
+                            'name': 'Basic Plan A (Heavy)',
                             'price': 54000,
                           }),
                         ),
@@ -546,26 +562,45 @@ class _BillingScreenState extends State<BillingScreen> {
     );
   }
 
+  Widget _buildHeaderIcon({
+    required IconData icon,
+    required VoidCallback onTap,
+    bool filled = false,
+  }) {
+    return Material(
+      color: filled
+          ? AppColors.surfaceContainerLow
+          : AppColors.surfaceContainerLowest,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 32,
+          height: 32,
+          child: Icon(icon, size: 20, color: AppColors.onSurface),
+        ),
+      ),
+    );
+  }
+
   Widget _buildQuotaChip(IconData icon, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFBBF7D0)),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allSm,
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: const Color(0xFF16A34A)),
+          Icon(icon, size: 14, color: AppColors.primary),
           const SizedBox(width: 5),
           Text(
             label,
-            style: GoogleFonts.dmSans(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: const Color(0xFF166534),
-            ),
+            style: FoamText.labelSm(color: AppColors.primary)
+                .copyWith(fontWeight: FontWeight.w600),
           ),
         ],
       ),

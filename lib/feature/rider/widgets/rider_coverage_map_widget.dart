@@ -1,10 +1,12 @@
 
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:foam_mobile/core/services/location_service.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class RiderCoverageMapWidget extends StatefulWidget {
@@ -18,14 +20,16 @@ class RiderCoverageMapWidget extends StatefulWidget {
   }) onCoverageChanged;
   final double height;
   final bool showHeader;
+  final bool showSaveButton;
 
   const RiderCoverageMapWidget({
     super.key,
     this.initialCenter,
-    this.initialRadiusKm = 10.0,
+    this.initialRadiusKm = 5.0,
     required this.onCoverageChanged,
     this.height = 300.0,
     this.showHeader = true,
+    this.showSaveButton = true,
   });
 
   @override
@@ -37,10 +41,18 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
   late double _radiusKm;
   GoogleMapController? _mapController;
   bool _isLocating = false;
+  bool _isSaving = false;
   String _areaDescription = 'Detecting coverage zone...';
 
-  static const Color _primaryTeal = Color(0xFF00AABC);
-  static const Color _darkCharcoal = Color(0xFF212828);
+  // Location search state
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+  Timer? _searchDebounce;
+  Timer? _saveResetTimer;
+  List<AddressSuggestion> _addressSuggestions = <AddressSuggestion>[];
+  bool _isSearchingSuggestions = false;
+  bool _showSuggestions = false;
+  String? _lastSelectedAddress;
 
   @override
   void initState() {
@@ -53,6 +65,86 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
     // Automatically attempt to locate rider on first load
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _detectCurrentLocation(silent: true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _saveResetTimer?.cancel();
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    final String trimmed = query.trim();
+    if (_lastSelectedAddress != null && trimmed == _lastSelectedAddress) {
+      return;
+    }
+    _lastSelectedAddress = null;
+
+    _searchDebounce?.cancel();
+
+    if (trimmed.length < 2) {
+      setState(() {
+        _addressSuggestions = <AddressSuggestion>[];
+        _isSearchingSuggestions = false;
+        _showSuggestions = false;
+      });
+      return;
+    }
+
+    _searchDebounce = Timer(const Duration(milliseconds: 280), () async {
+      setState(() => _isSearchingSuggestions = true);
+      final List<AddressSuggestion> results =
+          await LocationService.searchAddressSuggestions(trimmed);
+      if (!mounted) return;
+      setState(() {
+        _addressSuggestions = results;
+        _isSearchingSuggestions = false;
+        _showSuggestions = results.isNotEmpty;
+      });
+    });
+  }
+
+  Future<void> _selectSuggestion(AddressSuggestion suggestion) async {
+    _searchFocusNode.unfocus();
+    setState(() {
+      _showSuggestions = false;
+      _addressSuggestions = <AddressSuggestion>[];
+      _isSearchingSuggestions = true;
+    });
+
+    _searchController.text = suggestion.fullAddress.isNotEmpty
+        ? suggestion.fullAddress
+        : suggestion.title;
+    _lastSelectedAddress = _searchController.text;
+
+    final UserLocationDetails details =
+        await LocationService.resolveSuggestionDetails(suggestion);
+
+    if (!mounted) return;
+    setState(() => _isSearchingSuggestions = false);
+
+    if (details.latitude == 0.0 && details.longitude == 0.0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not resolve coordinates for this location.')),
+      );
+      return;
+    }
+
+    _setCenter(LatLng(details.latitude, details.longitude), animateCamera: true);
+  }
+
+  void _clearSearch() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+    _lastSelectedAddress = null;
+    setState(() {
+      _addressSuggestions = <AddressSuggestion>[];
+      _showSuggestions = false;
+      _isSearchingSuggestions = false;
     });
   }
 
@@ -144,9 +236,9 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
           SnackBar(
             content: Text(
               'Centered to your GPS location: ${position.latitude.toStringAsFixed(4)}, ${position.longitude.toStringAsFixed(4)}',
-              style: GoogleFonts.dmSans(),
+              style: FoamText.bodyMd(color: AppColors.onPrimary),
             ),
-            backgroundColor: _primaryTeal,
+            backgroundColor: AppColors.primary,
           ),
         );
       }
@@ -185,6 +277,16 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
     // Do not animateCamera / zoom map when adjusting radius, keeping user's camera zoom level stable
   }
 
+  void _handleSave() {
+    _saveResetTimer?.cancel();
+    setState(() => _isSaving = true);
+    // Re-emit latest coverage so the parent can persist it.
+    _updateAreaDescription();
+    _saveResetTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (mounted) setState(() => _isSaving = false);
+    });
+  }
+
   Set<Circle> _buildCircles() {
     return {
       // 1. Shaded coverage circle with brand teal fill and defined boundary
@@ -192,8 +294,8 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
         circleId: const CircleId('coverage_radius_circle'),
         center: _center,
         radius: _radiusKm * 1000, // in meters
-        fillColor: _primaryTeal.withValues(alpha: 0.28), // clear shaded portion
-        strokeColor: const Color(0xFF007E8A), // defined darker teal border
+        fillColor: AppColors.aquaCyan.withValues(alpha: 0.18), // clear shaded portion
+        strokeColor: AppColors.aquaCyan, // defined teal border
         strokeWidth: 3,
       ),
       // 2. Inner core circle highlighting the center coordinate
@@ -201,8 +303,8 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
         circleId: const CircleId('coverage_center_anchor'),
         center: _center,
         radius: math.min(180.0, _radiusKm * 1000 * 0.08),
-        fillColor: _primaryTeal.withValues(alpha: 0.65),
-        strokeColor: Colors.white,
+        fillColor: AppColors.primary.withValues(alpha: 0.65),
+        strokeColor: AppColors.surfaceContainerLowest,
         strokeWidth: 2,
       ),
     };
@@ -278,226 +380,171 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.showHeader) ...[
+          Text(
+            'Adjust Coverage Zone',
+            style: FoamText.headlineMd(),
+          ),
+          const SizedBox(height: 4),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Coverage Route & Radius',
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: _darkCharcoal,
+              Flexible(
+                child: Text(
+                  'Coverage Route & Radius',
+                  overflow: TextOverflow.ellipsis,
+                  style: FoamText.titleMd(),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE0F7FA),
-                  borderRadius: BorderRadius.circular(12),
+              const SizedBox(width: 12),
+              _buildZonePill(),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Tap or drag on the map to shift your coverage center. Use the slider to adjust your delivery perimeter.',
+            style: FoamText.bodyMd(),
+          ),
+          const SizedBox(height: 16),
+        ],
+
+        // Location search field with autocomplete suggestions
+        _buildSearchField(),
+
+        const SizedBox(height: 12),
+
+        // Google Map View with Circular Coverage Area
+        Container(
+          height: widget.height,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainerLow,
+            borderRadius: FoamRadius.allLg,
+          ),
+          child: Stack(
+            children: [
+              GoogleMap(
+                initialCameraPosition: CameraPosition(
+                  target: _center,
+                  zoom: _calculateZoomForRadius(_radiusKm),
                 ),
-                child: Row(
+                onMapCreated: (controller) {
+                  _mapController = controller;
+                },
+                onTap: (tappedPos) => _setCenter(tappedPos),
+                circles: _buildCircles(),
+                markers: _buildMarkers(),
+                gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+                  Factory<OneSequenceGestureRecognizer>(() => EagerGestureRecognizer()),
+                },
+                myLocationEnabled: false,
+                myLocationButtonEnabled: false,
+                zoomGesturesEnabled: true,
+                zoomControlsEnabled: false,
+                scrollGesturesEnabled: true,
+                rotateGesturesEnabled: true,
+                tiltGesturesEnabled: false,
+                mapToolbarEnabled: false,
+              ),
+
+              // Map Overlay: Zoom In / Zoom Out / Auto-Fit Buttons
+              Positioned(
+                top: 12,
+                left: 12,
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.radar, size: 14, color: _primaryTeal),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${_radiusKm.toStringAsFixed(1)} km Zone',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: _primaryTeal,
-                      ),
+                    _buildMapIconButton(
+                      icon: Icons.add,
+                      tooltip: 'Zoom In',
+                      color: AppColors.onSurface,
+                      onTap: () => _mapController?.animateCamera(CameraUpdate.zoomIn()),
+                    ),
+                    const SizedBox(height: 8),
+                    _buildMapIconButton(
+                      icon: Icons.remove,
+                      tooltip: 'Zoom Out',
+                      color: AppColors.onSurface,
+                      onTap: () => _mapController?.animateCamera(CameraUpdate.zoomOut()),
+                    ),
+                    const SizedBox(height: 8),
+                    _buildMapIconButton(
+                      icon: Icons.fit_screen,
+                      tooltip: 'Fit Coverage Area',
+                      color: AppColors.primary,
+                      onTap: () {
+                        if (_mapController != null) {
+                          _mapController!.animateCamera(
+                            CameraUpdate.newCameraPosition(
+                              CameraPosition(
+                                target: _center,
+                                zoom: _calculateZoomForRadius(_radiusKm),
+                              ),
+                            ),
+                          );
+                        }
+                      },
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Tap or drag anywhere on the map to shift your coverage center. Adjust the slider to expand or contract your delivery perimeter.',
-            style: GoogleFonts.dmSans(
-              fontSize: 12,
-              color: const Color(0xFF6B7280),
-            ),
-          ),
-          const SizedBox(height: 12),
-        ],
 
-        // 1. Google Map View with Circular Coverage Area
-        Container(
-          height: widget.height,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFCFD8DC), width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(15),
-            child: Stack(
-              children: [
-                GoogleMap(
-                  initialCameraPosition: CameraPosition(
-                    target: _center,
-                    zoom: _calculateZoomForRadius(_radiusKm),
+              // Map Overlay: Center on My GPS Button
+              Positioned(
+                top: 12,
+                right: 12,
+                child: Material(
+                  color: AppColors.surfaceContainerLowest,
+                  borderRadius: BorderRadius.circular(999),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: _isLocating ? null : () => _detectCurrentLocation(silent: false),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _isLocating
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.primary,
+                                  ),
+                                )
+                              : const Icon(Icons.my_location, size: 16, color: AppColors.primary),
+                          const SizedBox(width: 6),
+                          Text(
+                            'My Location',
+                            style: FoamText.labelSm(color: AppColors.primary),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  onMapCreated: (controller) {
-                    _mapController = controller;
-                  },
-                  onTap: (tappedPos) => _setCenter(tappedPos),
-                  circles: _buildCircles(),
-                  markers: _buildMarkers(),
-                  gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
-                    Factory<OneSequenceGestureRecognizer>(() => EagerGestureRecognizer()),
-                  },
-                  myLocationEnabled: false,
-                  myLocationButtonEnabled: false,
-                  zoomGesturesEnabled: true,
-                  zoomControlsEnabled: false,
-                  scrollGesturesEnabled: true,
-                  rotateGesturesEnabled: true,
-                  tiltGesturesEnabled: false,
-                  mapToolbarEnabled: false,
                 ),
+              ),
 
-                // Map Overlay: Zoom In / Zoom Out / Auto-Fit Buttons
-                Positioned(
-                  top: 12,
-                  left: 12,
-                  child: Column(
+              // Map Overlay: Coordinates Pill
+              Positioned(
+                bottom: 12,
+                left: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.inverseSurface,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _buildMapIconButton(
-                        icon: Icons.add,
-                        tooltip: 'Zoom In',
-                        onTap: () => _mapController?.animateCamera(CameraUpdate.zoomIn()),
-                      ),
-                      const SizedBox(height: 6),
-                      _buildMapIconButton(
-                        icon: Icons.remove,
-                        tooltip: 'Zoom Out',
-                        onTap: () => _mapController?.animateCamera(CameraUpdate.zoomOut()),
-                      ),
-                      const SizedBox(height: 6),
-                      _buildMapIconButton(
-                        icon: Icons.filter_center_focus_rounded,
-                        tooltip: 'Fit Coverage Area',
-                        onTap: () {
-                          if (_mapController != null) {
-                            _mapController!.animateCamera(
-                              CameraUpdate.newCameraPosition(
-                                CameraPosition(
-                                  target: _center,
-                                  zoom: _calculateZoomForRadius(_radiusKm),
-                                ),
-                              ),
-                            );
-                          }
-                        },
+                      const Icon(Icons.radar, size: 14, color: AppColors.aquaMist),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Center: ${_center.latitude.toStringAsFixed(4)}, ${_center.longitude.toStringAsFixed(4)}',
+                        style: FoamText.monoMd(color: AppColors.inverseOnSurface),
                       ),
                     ],
-                  ),
-                ),
-
-                // Map Overlay: Center on My GPS Button
-                Positioned(
-                  top: 12,
-                  right: 12,
-                  child: Material(
-                    color: Colors.white,
-                    elevation: 3,
-                    borderRadius: BorderRadius.circular(30),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(30),
-                      onTap: _isLocating ? null : () => _detectCurrentLocation(silent: false),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _isLocating
-                                ? const SizedBox(
-                                    width: 14,
-                                    height: 14,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: _primaryTeal),
-                                  )
-                                : const Icon(Icons.my_location, size: 16, color: _primaryTeal),
-                            const SizedBox(width: 6),
-                            Text(
-                              'My Location',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: _primaryTeal,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Map Overlay: Active Perimeter Chip
-                Positioned(
-                  bottom: 12,
-                  left: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.75),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.adjust_rounded, size: 14, color: Color(0xFF21CAAD)),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Center: ${_center.latitude.toStringAsFixed(4)}, ${_center.longitude.toStringAsFixed(4)}',
-                          style: GoogleFonts.dmSans(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 8),
-
-        // Map Direct Interaction Guide
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF1F5F9),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.touch_app_rounded, size: 15, color: _primaryTeal),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Tap or drag red pin to move • Drag cyan pin or slider to expand • Pinch or +/- to zoom',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 11,
-                    color: const Color(0xFF475569),
-                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -507,13 +554,12 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
 
         const SizedBox(height: 12),
 
-        // 2. Interactive Radius Slider & Fine-Tuning Controls
+        // Radius Slider & Presets
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
+            color: AppColors.surfaceContainerLow,
+            borderRadius: FoamRadius.allXl,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -525,17 +571,13 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.linear_scale_rounded, size: 18, color: _primaryTeal),
+                        const Icon(Icons.route, size: 18, color: AppColors.primary),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
                             'Coverage Radius',
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.dmSans(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              color: _darkCharcoal,
-                            ),
+                            style: FoamText.labelLg(),
                           ),
                         ),
                       ],
@@ -544,33 +586,26 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
                   const SizedBox(width: 8),
                   Text(
                     '${_radiusKm.toStringAsFixed(1)} km (~$areaSqKm km²)',
-                    style: GoogleFonts.dmSans(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12.5,
-                      color: _primaryTeal,
-                    ),
+                    style: FoamText.monoMd(color: AppColors.primary),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
 
               // Slider with Stepper Buttons on Ends
               Row(
                 children: [
-                  IconButton(
-                    icon: const Icon(Icons.remove_circle_outline, color: Color(0xFF6B7280)),
-                    iconSize: 22,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
+                  _buildStepperButton(
+                    icon: Icons.remove,
                     onPressed: _radiusKm > 1.5 ? () => _setRadius(_radiusKm - 1.0) : null,
                   ),
                   Expanded(
                     child: SliderTheme(
                       data: SliderTheme.of(context).copyWith(
-                        activeTrackColor: _primaryTeal,
-                        inactiveTrackColor: const Color(0xFFB2EBF2),
-                        thumbColor: _primaryTeal,
-                        overlayColor: _primaryTeal.withValues(alpha: 0.15),
+                        activeTrackColor: AppColors.primary,
+                        inactiveTrackColor: AppColors.surfaceVariant,
+                        thumbColor: AppColors.primary,
+                        overlayColor: AppColors.primary.withValues(alpha: 0.12),
                         trackHeight: 4,
                       ),
                       child: Slider(
@@ -583,64 +618,227 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
                       ),
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.add_circle_outline, color: _primaryTeal),
-                    iconSize: 22,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
+                  _buildStepperButton(
+                    icon: Icons.add,
                     onPressed: _radiusKm < 29.5 ? () => _setRadius(_radiusKm + 1.0) : null,
                   ),
                 ],
               ),
 
-              // Quick Preset Radius Chips (Horizontally Scrollable / Adaptive)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  children: [
-                    _buildPresetChip(3.0, '3 km · Local'),
-                    const SizedBox(width: 6),
-                    _buildPresetChip(5.0, '5 km · City'),
-                    const SizedBox(width: 6),
-                    _buildPresetChip(10.0, '10 km · Town'),
-                    const SizedBox(width: 6),
-                    _buildPresetChip(20.0, '20 km · Metro'),
-                  ],
-                ),
+              const SizedBox(height: 4),
+
+              // Quick Preset Radius Chips (2 x 2 grid)
+              Row(
+                children: [
+                  Expanded(child: _buildPresetChip(3.0, '3 km · Local')),
+                  const SizedBox(width: 8),
+                  Expanded(child: _buildPresetChip(5.0, '5 km · City')),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(child: _buildPresetChip(10.0, '10 km · Town')),
+                  const SizedBox(width: 8),
+                  Expanded(child: _buildPresetChip(20.0, '20 km · Metro')),
+                ],
               ),
             ],
           ),
         ),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
 
-        // 3. Active Zone Info Banner
+        // Hub Summary Pill
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFFF0FDF4),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFFBBF7D0)),
+            color: AppColors.primaryTint,
+            borderRadius: FoamRadius.allMd,
           ),
           child: Row(
             children: [
-              const Icon(Icons.check_circle_outline_rounded, size: 16, color: Color(0xFF16A34A)),
+              const Icon(Icons.check_circle, size: 18, color: AppColors.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   _areaDescription,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF15803D),
-                  ),
+                  style: FoamText.labelMd(color: AppColors.primary),
                 ),
               ),
             ],
           ),
         ),
+
+        if (widget.showSaveButton) ...[
+          const SizedBox(height: 16),
+
+          // Primary Action
+          _buildConfirmCta(),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildZonePill() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.primaryTint,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        '${_radiusKm.toStringAsFixed(1)} km Zone',
+        style: FoamText.labelSm(color: AppColors.primary),
+      ),
+    );
+  }
+
+  Widget _buildConfirmCta() {
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: AppColors.primaryGradient),
+          borderRadius: FoamRadius.allMd,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: FoamRadius.allMd,
+            onTap: _isSaving ? null : _handleSave,
+            child: Center(
+              child: _isSaving
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.4,
+                        color: AppColors.onPrimary,
+                      ),
+                    )
+                  : Text(
+                      'Save Coverage Area',
+                      style: FoamText.labelLg(color: AppColors.onPrimary),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStepperButton({required IconData icon, required VoidCallback? onPressed}) {
+    final enabled = onPressed != null;
+    return Material(
+      color: AppColors.surfaceContainerLowest,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onPressed,
+        child: Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          child: Icon(
+            icon,
+            size: 18,
+            color: enabled ? AppColors.primary : AppColors.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSearchField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: _searchController,
+          focusNode: _searchFocusNode,
+          onChanged: _onSearchChanged,
+          textInputAction: TextInputAction.search,
+          style: FoamText.bodyMd(color: AppColors.onSurface),
+          decoration: InputDecoration(
+            hintText: 'Search a location, area or address...',
+            hintStyle: FoamText.bodyMd(),
+            prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.onSurfaceVariant),
+            prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+            suffixIcon: _isSearchingSuggestions
+                ? const Padding(
+                    padding: EdgeInsets.all(14),
+                    child: SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  )
+                : (_searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close, size: 18, color: AppColors.onSurfaceVariant),
+                        onPressed: _clearSearch,
+                        tooltip: 'Clear search',
+                      )
+                    : null),
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            filled: true,
+            fillColor: AppColors.surfaceContainerLowest,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+          ),
+        ),
+        if (_showSuggestions && _addressSuggestions.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Container(
+            constraints: const BoxConstraints(maxHeight: 180),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceContainerLowest,
+              borderRadius: FoamRadius.allLg,
+              border: Border.all(color: AppColors.outlineVariant),
+            ),
+            child: ListView.separated(
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              itemCount: _addressSuggestions.length,
+              separatorBuilder: (_, __) =>
+                  const Divider(height: 1, color: AppColors.outlineVariant),
+              itemBuilder: (context, index) {
+                final AddressSuggestion suggestion = _addressSuggestions[index];
+                return ListTile(
+                  dense: true,
+                  leading: const Icon(
+                    Icons.location_on_outlined,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    suggestion.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FoamText.labelMd(),
+                  ),
+                  subtitle: suggestion.subtitle.isNotEmpty
+                      ? Text(
+                          suggestion.subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: FoamText.labelSm(),
+                        )
+                      : null,
+                  onTap: () => _selectSuggestion(suggestion),
+                );
+              },
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -648,22 +846,22 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
   Widget _buildMapIconButton({
     required IconData icon,
     required String tooltip,
+    required Color color,
     required VoidCallback onTap,
   }) {
     return Material(
-      color: Colors.white,
-      elevation: 3,
-      borderRadius: BorderRadius.circular(8),
+      color: AppColors.surfaceContainerLowest,
+      borderRadius: FoamRadius.all,
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: FoamRadius.all,
         onTap: onTap,
         child: Tooltip(
           message: tooltip,
           child: Container(
-            width: 32,
-            height: 32,
+            width: 36,
+            height: 36,
             alignment: Alignment.center,
-            child: Icon(icon, size: 18, color: _primaryTeal),
+            child: Icon(icon, size: 18, color: color),
           ),
         ),
       ),
@@ -675,20 +873,16 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
     return GestureDetector(
       onTap: () => _setRadius(km),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? _primaryTeal : const Color(0xFFF3F4F6),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(
-            color: isSelected ? _primaryTeal : const Color(0xFFE5E7EB),
-          ),
+          color: isSelected ? AppColors.primary : AppColors.surfaceContainerLowest,
+          borderRadius: FoamRadius.allMd,
         ),
         child: Text(
           label,
-          style: GoogleFonts.dmSans(
-            fontSize: 10.5,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? Colors.white : const Color(0xFF4B5563),
+          style: FoamText.labelSm(
+            color: isSelected ? AppColors.onPrimary : AppColors.onSurfaceVariant,
           ),
         ),
       ),

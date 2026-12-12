@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/core/Screens/home/services_screen/models/services.dart';
 import 'package:foam_mobile/core/Screens/home/services_screen/views/add_to_basket_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:foam_mobile/widgets/click_button.dart';
 
 class ServiceDetails extends StatefulWidget {
   const ServiceDetails({super.key});
@@ -28,135 +27,176 @@ class _ServiceDetailsState extends State<ServiceDetails> {
     final service = args;
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         elevation: 0,
-        bottomOpacity: 200,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new,
-            color: AppColors.blackAccentColor,
+        scrolledUnderElevation: 0,
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
+        leadingWidth: 64,
+        leading: Center(
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceContainerLow,
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(
+                Icons.arrow_back,
+                size: 20,
+                color: AppColors.onSurface,
+              ),
+            ),
           ),
-          onPressed: () => Navigator.pop(context),
         ),
+        titleSpacing: 0,
         title: Text(
           service.name,
           overflow: TextOverflow.ellipsis,
-          style: Constants.headingStyle,
+          style: FoamText.headlineMd(color: AppColors.onSurface),
         ),
       ),
       body: SingleChildScrollView(
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: MediaQuery.sizeOf(context).height * 0.22,
-                      width: MediaQuery.sizeOf(context).width * 0.4,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: AppColors.fadeBlueAccentColor,
-                        image: DecorationImage(
-                          image: NetworkImage(
-                            service.imageUrl,
-                          ),
-                          fit: BoxFit.fill,
-                        ),
-                      ),
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: FoamRadius.allXl,
+              child: SizedBox(
+                height: 200,
+                width: double.infinity,
+                child: Image.network(
+                  service.imageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    color: AppColors.surfaceContainerHigh,
+                    child: const Icon(
+                      Icons.image_outlined,
+                      color: AppColors.onSurfaceVariant,
                     ),
                   ),
-                ],
+                ),
               ),
-              AppSpaces.verticalSpace40,
-              Column(
+            ),
+            const SizedBox(height: 24),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceContainerLowest,
+                borderRadius: FoamRadius.allXl,
+              ),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'About',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Constants.headingStyle.copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                    ),
+                    style: FoamText.titleLg(color: AppColors.onSurface),
                   ),
-                  AppSpaces.verticalSpace10,
+                  const SizedBox(height: 8),
                   Text(
                     service.description,
-                    maxLines: 10,
-                    overflow: TextOverflow.ellipsis,
-                    style: Constants.subHeadingStyle.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
+                    style: FoamText.bodyLg(
+                      color: AppColors.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
-              AppSpaces.verticalSpace40,
-              Column(
+            ),
+            const SizedBox(height: 24),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceContainerLowest,
+                borderRadius: FoamRadius.allXl,
+              ),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Services Hours',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Constants.headingStyle.copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                    ),
+                    'Service Hours',
+                    style: FoamText.titleLg(color: AppColors.onSurface),
                   ),
-                  AppSpaces.verticalSpace10,
+                  const SizedBox(height: 12),
                   Row(
                     children: [
-                      const Icon(Icons.access_time),
-                      AppSpaces.horizontalSpace10,
-                      Text(
-                        'Mon - Sat',
-                        overflow: TextOverflow.ellipsis,
-                        style: Constants.subHeadingStyle.copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTint,
+                          borderRadius: FoamRadius.allLg,
+                        ),
+                        child: const Icon(
+                          Icons.schedule,
+                          size: 20,
+                          color: AppColors.primary,
                         ),
                       ),
-                      AppSpaces.horizontalSpace5,
-                      Text(
-                        '|',
-                        style: Constants.headingStyle,
-                      ),
-                      AppSpaces.horizontalSpace5,
-                      Text(
-                        '8am - 6pm',
-                        overflow: TextOverflow.ellipsis,
-                        style: Constants.subHeadingStyle.copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Mon – Sat · 8:00 AM – 6:00 PM',
+                          style: FoamText.titleMd(color: AppColors.onSurface),
                         ),
                       ),
                     ],
                   ),
                 ],
               ),
-              AppSpaces.verticalSpace50,
-              Row(
-                children: [
-                  Expanded(
-                    child: ClickButton(
-                      text: 'Schedule Pickup',
-                      textColor: Colors.white,
-                      onPressed: () => Navigator.pushNamed(
-                          context, AddToBasket.id,
-                          arguments: service),
-                      fontSize: MediaQuery.sizeOf(context).height / 53,
-                      color: AppColors.secondaryBackgroundColor,
-                    ),
-                  ),
-                ],
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Container(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceContainerLowest,
+          border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: FoamRadius.allMd,
+            child: Ink(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: AppColors.primaryGradient,
+                ),
+                borderRadius: FoamRadius.allMd,
               ),
-            ],
+              child: InkWell(
+                borderRadius: FoamRadius.allMd,
+                onTap: () => Navigator.pushNamed(context, AddToBasket.id,
+                    arguments: service),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 24, vertical: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Schedule Pickup',
+                        style: FoamText.labelLg(color: AppColors.onPrimary),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.arrow_forward,
+                        size: 18,
+                        color: AppColors.onPrimary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adjust Coverage Zone — Foam</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'aqua-mist': '#A5EEFA',
+        'aqua-cyan': '#007986',
+        'light-primary': '#004D55',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0A6670',
+        'light-on-primary-container': '#98E1EC',
+        'light-primary-tint': '#E9F3F4',
+        'light-on-primary-tint': '#004D55',
+        'light-secondary': '#496367',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CBE8EC',
+        'light-on-secondary-container': '#314B4F',
+        'light-tertiary': '#6A3811',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#864F26',
+        'light-on-tertiary-container': '#FFCBAA',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAFA',
+        'light-on-background': '#181C1D',
+        'light-surface': '#F7FAFA',
+        'light-surface-dim': '#D8DADB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F4',
+        'light-surface-container': '#ECEEEF',
+        'light-surface-container-high': '#E6E9E9',
+        'light-surface-container-highest': '#E0E3E3',
+        'light-on-surface': '#181C1D',
+        'light-surface-variant': '#DAE4E6',
+        'light-on-surface-variant': '#566062',
+        'light-outline': '#6F797A',
+        'light-outline-variant': '#DAE4E6',
+        'light-inverse-surface': '#2D3132',
+        'light-inverse-on-surface': '#EFF1F1',
+        'light-inverse-primary': '#89D2DD',
+        'dark-primary': '#89D2DD',
+        'dark-on-primary': '#00363C',
+        'dark-primary-container': '#0A6670',
+        'dark-on-primary-container': '#98E1EC',
+        'dark-secondary': '#B0CBD0',
+        'dark-on-secondary': '#1A3438',
+        'dark-secondary-container': '#314B4F',
+        'dark-on-secondary-container': '#9EBABF',
+        'dark-tertiary': '#FFB786',
+        'dark-on-tertiary': '#502400',
+        'dark-tertiary-container': '#864F26',
+        'dark-on-tertiary-container': '#FFCBAA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E3',
+        'dark-surface': '#101415',
+        'dark-surface-dim': '#101415',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#323536',
+        'dark-on-surface': '#E0E3E3',
+        'dark-surface-variant': '#3F484A',
+        'dark-on-surface-variant': '#BEC8CA',
+        'dark-outline': '#889294',
+        'dark-outline-variant': '#3F484A',
+        'dark-inverse-surface': '#E0E3E3',
+        'dark-inverse-on-surface': '#2D3132',
+        'dark-inverse-primary': '#0F6872',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '20px',
+        'sheet': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto relative flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Background Rider Dashboard Context -->
+    <div class="px-2xl py-lg flex items-center justify-between bg-light-surface-container-low" aria-hidden="true">
+      <div class="flex flex-col">
+        <span class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Emeka Okafor</span>
+        <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">ONLINE &amp; READY</span>
+      </div>
+      <span class="px-sm py-xs rounded-full bg-light-primary-tint font-label text-label-sm text-light-primary" data-design-text-token="label-sm">Go Offline</span>
+    </div>
+
+    <!-- Bottom Sheet Overlay (Click outside to close) -->
+    <div id="zone-backdrop" class="flex-1 bg-light-on-surface/40 pt-sm flex flex-col justify-end">
+      <div id="zone-sheet" role="dialog" aria-modal="true" aria-labelledby="zone-sheet-title" class="w-full rounded-t-sheet bg-light-surface-container-lowest px-2xl pt-md pb-2xl flex flex-col gap-lg">
+        <!-- Drag Handle -->
+        <div class="w-section h-xs rounded-full bg-light-surface-variant mx-auto" aria-hidden="true"></div>
+
+        <!-- Sheet Header -->
+        <div class="flex flex-col gap-xs">
+          <h1 id="zone-sheet-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">
+            Adjust Coverage Zone
+          </h1>
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Coverage Route &amp; Radius</span>
+            <span id="zone-pill" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary-tint font-label text-label-sm text-light-primary tabular-nums shrink-0" data-design-text-token="label-sm">
+              10.0 km Zone
+            </span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+            Tap or drag on the map to shift your coverage center. Use the slider to adjust your delivery perimeter.
+          </p>
+        </div>
+
+        <!-- Location Search -->
+        <div class="flex items-center gap-md px-lg py-md rounded-md bg-light-surface-container-low focus-within:bg-light-surface-container-lowest focus-within:ring-2 focus-within:ring-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" aria-hidden="true">search</span>
+          <label for="zone-search" class="sr-only">Search a location, area or address</label>
+          <input id="zone-search" type="text" placeholder="Search a location, area or address..." class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 focus:outline-none">
+        </div>
+
+        <!-- Coverage Map Canvas -->
+        <div class="relative h-56 w-full rounded-xl bg-light-surface-container-low overflow-hidden">
+          <svg viewBox="0 0 342 224" class="w-full h-full" aria-label="Coverage zone map centered on Port Harcourt" role="img">
+            <rect width="342" height="224" class="fill-light-primary-tint"></rect>
+            <!-- Soft river & road contours -->
+            <path d="M 190 0 C 205 60, 175 110, 210 175 C 225 200, 215 215, 220 224" class="stroke-aqua-mist" stroke-width="14" fill="none" opacity="0.65"></path>
+            <path d="M 0 118 L 342 96" class="stroke-light-surface-container-lowest" stroke-width="4" fill="none"></path>
+            <path d="M 124 0 L 146 224" class="stroke-light-surface-container-lowest" stroke-width="4" fill="none"></path>
+
+            <!-- Coverage Radius Circle -->
+            <circle id="svg-radius-circle" cx="155" cy="112" r="72" class="fill-aqua-cyan stroke-aqua-cyan" fill-opacity="0.14" stroke-width="2"></circle>
+            <!-- Center Pin -->
+            <circle cx="155" cy="112" r="10" class="fill-light-surface-container-lowest"></circle>
+            <circle cx="155" cy="112" r="6" class="fill-light-primary"></circle>
+          </svg>
+
+          <!-- Map Zoom Controls -->
+          <div class="absolute top-md left-md flex flex-col gap-xs">
+            <button type="button" aria-label="Zoom in" class="w-2xl h-2xl rounded-md bg-light-surface-container-lowest text-light-on-surface flex items-center justify-center hover:bg-light-primary-tint">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            </button>
+            <button type="button" aria-label="Zoom out" class="w-2xl h-2xl rounded-md bg-light-surface-container-lowest text-light-on-surface flex items-center justify-center hover:bg-light-primary-tint">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+            </button>
+            <button type="button" aria-label="Fit zone" class="w-2xl h-2xl rounded-md bg-light-surface-container-lowest text-light-primary flex items-center justify-center hover:bg-light-primary-tint">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fit_screen</span>
+            </button>
+          </div>
+
+          <!-- My Location Button -->
+          <button type="button" class="absolute top-md right-md inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-sm hover:bg-light-primary-tint transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">my_location</span>
+            <span data-design-text-token="label-sm">My Location</span>
+          </button>
+
+          <!-- Coordinates Pill -->
+          <div class="absolute bottom-md left-md inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-inverse-surface text-light-inverse-on-surface">
+            <span class="material-symbols-outlined text-[14px] text-aqua-mist" aria-hidden="true">radar</span>
+            <span class="font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">Center: 4.8633, 7.0292</span>
+          </div>
+        </div>
+
+        <!-- Radius Slider & Presets -->
+        <section aria-label="Coverage radius controls" class="rounded-xl bg-light-surface-container-low p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-xs shrink-0">
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">route</span>
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Coverage Radius</span>
+            </div>
+            <span id="radius-readout" class="font-label text-label-md text-light-primary tabular-nums shrink-0" data-design-text-token="label-md">10.0 km (~314 km²)</span>
+          </div>
+
+          <div class="flex items-center gap-md">
+            <button id="radius-dec" type="button" aria-label="Decrease radius" class="w-2xl h-2xl rounded-full bg-light-surface-container-lowest text-light-on-surface-variant flex items-center justify-center hover:text-light-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+            </button>
+            <input id="radius-slider" type="range" min="3" max="20" step="1" value="10" aria-label="Coverage radius in kilometers" class="w-full accent-light-primary cursor-pointer">
+            <button id="radius-inc" type="button" aria-label="Increase radius" class="w-2xl h-2xl rounded-full bg-light-surface-container-lowest text-light-primary flex items-center justify-center hover:bg-light-primary-tint shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            </button>
+          </div>
+
+          <!-- Preset Chips -->
+          <div class="grid grid-cols-2 gap-sm">
+            <button type="button" data-preset="3" class="preset-chip px-md py-sm rounded-md bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-sm text-center hover:bg-light-primary-tint transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">3 km · Local</span>
+            </button>
+            <button type="button" data-preset="5" class="preset-chip px-md py-sm rounded-md bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-sm text-center hover:bg-light-primary-tint transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">5 km · City</span>
+            </button>
+            <button type="button" data-preset="10" class="preset-chip px-md py-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-sm text-center transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">10 km · Town</span>
+            </button>
+            <button type="button" data-preset="20" class="preset-chip px-md py-sm rounded-md bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-sm text-center hover:bg-light-primary-tint transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">20 km · Metro</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Hub Summary Pill -->
+        <div class="rounded-md bg-light-primary-tint px-lg py-md flex items-center gap-sm text-light-primary">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">check_circle</span>
+          <span id="hub-summary" class="font-label text-label-md tabular-nums" data-design-text-token="label-md">
+            Port Harcourt · Eneka Hub · 10.0 km radius (~314 km²)
+          </span>
+        </div>
+
+        <!-- Primary Action -->
+        <button id="save-zone-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-2xl py-lg rounded-md bg-gradient-to-r from-aqua-cyan to-light-primary text-light-on-primary hover:from-light-primary-container hover:to-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 active:scale-[0.99] transition-colors duration-state-change ease-state-change">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Save Coverage Area</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const slider = document.getElementById('radius-slider');
+      const readout = document.getElementById('radius-readout');
+      const pill = document.getElementById('zone-pill');
+      const summary = document.getElementById('hub-summary');
+      const circle = document.getElementById('svg-radius-circle');
+      const presets = document.querySelectorAll('.preset-chip');
+      const decBtn = document.getElementById('radius-dec');
+      const incBtn = document.getElementById('radius-inc');
+      const saveBtn = document.getElementById('save-zone-btn');
+
+      function updateRadius(km) {
+        const val = Math.max(3, Math.min(20, Number(km)));
+        const area = Math.round(Math.PI * val * val);
+        if (slider) slider.value = String(val);
+        if (readout) readout.textContent = val.toFixed(1) + ' km (~' + area + ' km²)';
+        if (pill) pill.textContent = val.toFixed(1) + ' km Zone';
+        if (summary) summary.textContent = 'Port Harcourt · Eneka Hub · ' + val.toFixed(1) + ' km radius (~' + area + ' km²)';
+        if (circle) circle.setAttribute('r', String(32 + val * 3.8));
+
+        presets.forEach((chip) => {
+          const isMatch = Number(chip.getAttribute('data-preset')) === val;
+          chip.className = isMatch
+            ? 'preset-chip px-xs py-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-sm text-center transition-colors duration-state-change ease-state-change'
+            : 'preset-chip px-xs py-xs rounded-md bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-sm text-center hover:bg-light-primary-tint transition-colors duration-state-change ease-state-change';
+        });
+      }
+
+      if (slider) slider.addEventListener('input', (e) => updateRadius(e.target.value));
+      if (decBtn && slider) decBtn.addEventListener('click', () => updateRadius(Number(slider.value) - 1));
+      if (incBtn && slider) incBtn.addEventListener('click', () => updateRadius(Number(slider.value) + 1));
+      presets.forEach((chip) => {
+        chip.addEventListener('click', () => updateRadius(chip.getAttribute('data-preset')));
+      });
+
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          const span = saveBtn.querySelector('span');
+          if (span) {
+            span.textContent = 'Coverage Area Saved';
+            setTimeout(() => { span.textContent = 'Save Coverage Area'; }, 1400);
+          }
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

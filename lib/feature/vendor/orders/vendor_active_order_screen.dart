@@ -36,7 +36,7 @@ class VendorActiveOrderScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          order.id,
+          order.displayId,
           style: GoogleFonts.dmSans(
             fontWeight: FontWeight.w800,
             fontSize: 18,

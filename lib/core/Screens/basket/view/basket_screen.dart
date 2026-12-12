@@ -8,7 +8,6 @@ import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/utils/shimmer_effect.dart';
 import 'package:foam_mobile/core/provider/basket_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class BasketScreen extends StatefulWidget {
   final VoidCallback? toHome;
@@ -40,6 +39,38 @@ class _BasketScreenState extends State<BasketScreen> {
         setState(() => _loadingItemIds.remove(categoryId));
       }
     }
+  }
+
+  Widget _buildQtyButton({
+    required IconData icon,
+    required bool enabled,
+    required VoidCallback onTap,
+    bool filled = true,
+  }) {
+    return GestureDetector(
+      onTap: enabled ? onTap : null,
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: !enabled
+              ? AppColors.surfaceContainerHigh
+              : filled
+                  ? AppColors.primaryTint
+                  : AppColors.surfaceContainerLow,
+          borderRadius: FoamRadius.allSm,
+        ),
+        child: Icon(
+          icon,
+          color: !enabled
+              ? AppColors.onSurfaceVariant
+              : filled
+                  ? AppColors.primary
+                  : AppColors.onSurface,
+          size: 18,
+        ),
+      ),
+    );
   }
 
   @override
@@ -92,36 +123,45 @@ class _BasketScreenState extends State<BasketScreen> {
       child: ScaffoldMessenger(
         key: scaffoldKey,
         child: Scaffold(
-          backgroundColor: const Color(0xFFF8FAFC),
+          backgroundColor: AppColors.background,
           appBar: AppBar(
             elevation: 0,
-            backgroundColor: Colors.white,
-            leading: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: Color(0xFF0F172A),
-                size: 20,
+            scrolledUnderElevation: 0,
+            backgroundColor: AppColors.background,
+            surfaceTintColor: Colors.transparent,
+            leadingWidth: 64,
+            leading: Center(
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: AppColors.surfaceContainerLow,
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back,
+                    color: AppColors.onSurface,
+                    size: 20,
+                  ),
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    } else if (widget.toHome != null) {
+                      widget.toHome!();
+                    } else {
+                      Navigator.pushReplacementNamed(context, MainScreen.id);
+                    }
+                  },
+                ),
               ),
-              onPressed: () {
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                } else if (widget.toHome != null) {
-                  widget.toHome!();
-                } else {
-                  Navigator.pushReplacementNamed(context, MainScreen.id);
-                }
-              },
             ),
+            titleSpacing: 0,
             title: Text(
               'Basket',
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.dmSans(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF0F172A),
-              ),
+              style: FoamText.headlineMd(color: AppColors.onSurface),
             ),
-            centerTitle: true,
             actions: [
               if (basket.isNotEmpty)
                 TextButton(
@@ -130,42 +170,39 @@ class _BasketScreenState extends State<BasketScreen> {
                       context: context,
                       builder: (ctx) => AlertDialog(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: FoamRadius.allLg,
                         ),
                         title: Text(
                           'Clear Cart',
-                          style:
-                              GoogleFonts.dmSans(fontWeight: FontWeight.w700),
+                          style: FoamText.titleLg(color: AppColors.onSurface),
                         ),
                         content: Text(
                           'Are you sure you want to remove all items from your basket?',
-                          style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B)),
+                          style: FoamText.bodyMd(
+                              color: AppColors.onSurfaceVariant),
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
                             child: Text(
                               'Cancel',
-                              style: GoogleFonts.dmSans(
-                                  color: const Color(0xFF64748B)),
+                              style: FoamText.labelLg(
+                                  color: AppColors.onSurfaceVariant),
                             ),
                           ),
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFEF4444),
+                              backgroundColor: AppColors.error,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: FoamRadius.allSm,
                               ),
                             ),
                             onPressed: () => Navigator.pop(ctx, true),
                             child: Text(
                               'Clear',
-                              style: GoogleFonts.dmSans(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: FoamText.labelLg(
+                                  color: AppColors.onError),
                             ),
                           ),
                         ],
@@ -176,13 +213,20 @@ class _BasketScreenState extends State<BasketScreen> {
                       await basketProvider.clearBasket(scaffoldKey);
                     }
                   },
-                  child: Text(
-                    'Clear Cart',
-                    style: GoogleFonts.dmSans(
-                      color: const Color(0xFFEF4444),
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.delete_outline,
+                        size: 18,
+                        color: AppColors.error,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Clear Cart',
+                        style: FoamText.labelMd(color: AppColors.error),
+                      ),
+                    ],
                   ),
                 ),
             ],
@@ -191,73 +235,64 @@ class _BasketScreenState extends State<BasketScreen> {
               ? ShimmerEffect().basketLoadingCard()
               : basket.isEmpty
                   ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 24),
+                        padding: const EdgeInsets.all(32),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLow,
+                          borderRadius: FoamRadius.allXl,
+                        ),
                         child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              width: 90,
-                              height: 90,
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryAccentColor
-                                    .withValues(alpha: 0.1),
+                              width: 40,
+                              height: 40,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primaryTint,
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(
-                                Icons.shopping_bag_outlined,
-                                size: 44,
-                                color: AppColors.primaryAccentColor,
+                              child: const Icon(
+                                Icons.shopping_basket_outlined,
+                                size: 24,
+                                color: AppColors.primary,
                               ),
                             ),
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 12),
                             Text(
                               'Your basket is empty',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF0F172A),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Looks like you haven\'t added any laundry items yet. Browse our services or schedule a pickup.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 14,
-                                color: const Color(0xFF64748B),
-                                height: 1.4,
+                              style: FoamText.titleLg(
+                                color: AppColors.onSurface,
                               ),
                             ),
-                            const SizedBox(height: 24),
-                            ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primaryAccentColor,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 24, vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Add laundry items from the catalog to schedule a pickup.',
+                              textAlign: TextAlign.center,
+                              style: FoamText.bodyMd(
+                                color: AppColors.onSurfaceVariant,
                               ),
-                              onPressed: () {
+                            ),
+                            const SizedBox(height: 12),
+                            InkWell(
+                              onTap: () {
                                 Navigator.pushNamed(context, ServicesScreen.id);
                               },
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Browse Services',
-                                    style: GoogleFonts.dmSans(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14,
-                                    ),
+                              borderRadius: FoamRadius.all,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryTint,
+                                  borderRadius: FoamRadius.all,
+                                ),
+                                child: Text(
+                                  'Browse Services',
+                                  style: FoamText.labelLg(
+                                    color: AppColors.primary,
                                   ),
-                                  const SizedBox(width: 6),
-                                  const Icon(Icons.arrow_forward_rounded,
-                                      size: 16),
-                                ],
+                                ),
                               ),
                             ),
                           ],
@@ -276,36 +311,25 @@ class _BasketScreenState extends State<BasketScreen> {
                               if (index == 0) {
                                 return Container(
                                   margin:
-                                      const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 12),
+                                      const EdgeInsets.fromLTRB(24, 8, 24, 8),
+                                  padding: const EdgeInsets.all(16),
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                        color: const Color(0xFFE2E8F0)),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black
-                                            .withValues(alpha: 0.02),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
+                                    color: AppColors.surfaceContainerLowest,
+                                    borderRadius: FoamRadius.allXl,
                                   ),
                                   child: Row(
                                     children: [
                                       Container(
-                                        padding: const EdgeInsets.all(8),
+                                        width: 32,
+                                        height: 32,
                                         decoration: BoxDecoration(
-                                          color: AppColors.primaryAccentColor
-                                              .withValues(alpha: 0.1),
-                                          shape: BoxShape.circle,
+                                          color: AppColors.primaryTint,
+                                          borderRadius: FoamRadius.allLg,
                                         ),
-                                        child: Icon(
+                                        child: const Icon(
                                           Icons.checkroom_outlined,
                                           size: 20,
-                                          color: AppColors.primaryAccentColor,
+                                          color: AppColors.primary,
                                         ),
                                       ),
                                       const SizedBox(width: 12),
@@ -316,35 +340,49 @@ class _BasketScreenState extends State<BasketScreen> {
                                           children: [
                                             Text(
                                               'Skip folding?',
-                                              style: GoogleFonts.dmSans(
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w700,
-                                                color: const Color(0xFF0F172A),
+                                              style: FoamText.titleMd(
+                                                color: AppColors.onSurface,
                                               ),
                                             ),
+                                            const SizedBox(height: 2),
                                             Text(
-                                              'Neatly folded & wrapped packaging',
-                                              style: GoogleFonts.dmSans(
-                                                fontSize: 12,
-                                                color: const Color(0xFF64748B),
+                                              isNoFolding
+                                                  ? 'Returned un-folded on hangers'
+                                                  : 'Neatly folded & wrapped packaging',
+                                              style: FoamText.bodyMd(
+                                                color:
+                                                    AppColors.onSurfaceVariant,
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
-                                      Switch.adaptive(
-                                        value: isNoFolding,
-                                        onChanged: isQuoteLoading
-                                            ? null
-                                            : (value) async {
-                                                await basketProvider
-                                                    .setNoFolding(
-                                                  value,
-                                                  scaffoldKey: scaffoldKey,
-                                                );
-                                              },
-                                        activeColor:
-                                            AppColors.primaryAccentColor,
+                                      SizedBox(
+                                        height: 24,
+                                        width: 40,
+                                        child: FittedBox(
+                                          fit: BoxFit.fill,
+                                          child: Switch.adaptive(
+                                            value: isNoFolding,
+                                            onChanged: isQuoteLoading
+                                                ? null
+                                                : (value) async {
+                                                    await basketProvider
+                                                        .setNoFolding(
+                                                      value,
+                                                      scaffoldKey: scaffoldKey,
+                                                    );
+                                                  },
+                                            activeThumbColor:
+                                                AppColors.onPrimary,
+                                            activeTrackColor:
+                                                AppColors.primary,
+                                            inactiveThumbColor: AppColors
+                                                .surfaceContainerLowest,
+                                            inactiveTrackColor: AppColors
+                                                .surfaceContainerHighest,
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -353,21 +391,11 @@ class _BasketScreenState extends State<BasketScreen> {
                               final item = basket[index - 1];
                               return Container(
                                 margin: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 6),
-                                padding: const EdgeInsets.all(12),
+                                    horizontal: 24, vertical: 6),
+                                padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                      color: const Color(0xFFE2E8F0)),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.02),
-                                      blurRadius: 6,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
+                                  color: AppColors.surfaceContainerLowest,
+                                  borderRadius: FoamRadius.allXl,
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,36 +407,33 @@ class _BasketScreenState extends State<BasketScreen> {
                                         Expanded(
                                           child: Row(
                                             children: [
-                                              SizedBox(
-                                                width: 50,
-                                                child: Container(
-                                                  height:
-                                                      MediaQuery.sizeOf(context)
-                                                              .height *
-                                                          0.12,
-                                                  decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            12),
-                                                    color: AppColors
-                                                        .fadeBlueAccentColor,
-                                                    image: (item.imageUrl !=
-                                                            null)
-                                                        ? DecorationImage(
-                                                            image: NetworkImage(
-                                                              item.imageUrl!,
-                                                            ),
-                                                            fit: BoxFit.contain,
-                                                          )
-                                                        : null,
-                                                  ),
-                                                  child: (item.imageUrl == null)
-                                                      ? const Icon(Icons
-                                                          .image_not_supported)
+                                              Container(
+                                                width: 40,
+                                                height: 40,
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      FoamRadius.allLg,
+                                                  color:
+                                                      AppColors.primaryTint,
+                                                  image: (item.imageUrl !=
+                                                          null)
+                                                      ? DecorationImage(
+                                                          image: NetworkImage(
+                                                            item.imageUrl!,
+                                                          ),
+                                                          fit: BoxFit.cover,
+                                                        )
                                                       : null,
                                                 ),
+                                                child: (item.imageUrl == null)
+                                                    ? const Icon(
+                                                        Icons.image_not_supported,
+                                                        color: AppColors
+                                                            .primary,
+                                                      )
+                                                    : null,
                                               ),
-                                              const SizedBox(width: 6),
+                                              const SizedBox(width: 12),
                                               Expanded(
                                                 child: Column(
                                                   crossAxisAlignment:
@@ -419,43 +444,34 @@ class _BasketScreenState extends State<BasketScreen> {
                                                       maxLines: 1,
                                                       overflow:
                                                           TextOverflow.ellipsis,
-                                                      style: const TextStyle(
-                                                        fontSize: 18,
-                                                        fontWeight:
-                                                            FontWeight.w500,
+                                                      style: FoamText.titleMd(
+                                                        color: AppColors
+                                                            .onSurface,
                                                       ),
                                                     ),
                                                     const SizedBox(height: 4),
-                                                    Column(
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .start,
+                                                    Row(
                                                       children: [
                                                         Text(
                                                           '₦${Constants().currencyFormat(item.price)}',
-                                                          maxLines: 2,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style: Constants
-                                                              .subHeadingStyle
-                                                              .copyWith(
-                                                            fontWeight:
-                                                                FontWeight.w800,
-                                                            fontSize: 14,
+                                                          style: FoamText
+                                                              .labelLg(
+                                                            color: AppColors
+                                                                .primary,
                                                           ),
                                                         ),
                                                         const SizedBox(
-                                                            height: 4),
+                                                            width: 8),
                                                         Text(
                                                           '₦${Constants().currencyFormat((item.price * 1.3).round())}',
-                                                          style: Constants
-                                                              .subHeadingStyle
-                                                              .copyWith(
+                                                          style: FoamText
+                                                              .bodyMd(
+                                                            color: AppColors
+                                                                .onSurfaceVariant,
+                                                          ).copyWith(
                                                             decoration:
                                                                 TextDecoration
                                                                     .lineThrough,
-                                                            color: Colors.grey,
-                                                            fontSize: 10,
                                                           ),
                                                         ),
                                                       ],
@@ -488,7 +504,8 @@ class _BasketScreenState extends State<BasketScreen> {
                                                         border: Border.all(
                                                           color: AppColors
                                                               .navyBlueAccent
-                                                              .withOpacity(0.5),
+                                                              .withValues(
+                                                                  alpha: 0.5),
                                                           width: 1.5,
                                                         ),
                                                       ),
@@ -574,106 +591,82 @@ class _BasketScreenState extends State<BasketScreen> {
                                                   mainAxisAlignment:
                                                       MainAxisAlignment.end,
                                                   children: [
-                                                    IconButton(
-                                                      padding: EdgeInsets.zero,
-                                                      constraints:
-                                                          const BoxConstraints(),
-                                                      onPressed: _loadingItemIds
-                                                              .contains(item
-                                                                  .categoryId)
-                                                          ? null
-                                                          : () =>
-                                                              _handleBasketAction(
-                                                                item.categoryId,
-                                                                () async {
-                                                                  if (item.quantity >
-                                                                      1) {
-                                                                    await basketProvider
-                                                                        .updateQuantity(
-                                                                      item.categoryId,
-                                                                      item.quantity -
-                                                                          1,
-                                                                      scaffoldKey,
-                                                                    );
-                                                                  } else {
-                                                                    await basketProvider
-                                                                        .removeFromBasket(
-                                                                      item.categoryId,
-                                                                      scaffoldKey,
-                                                                    );
-                                                                  }
-                                                                },
-                                                              ),
-                                                      icon: Icon(
-                                                        Icons.remove_circle,
-                                                        color: _loadingItemIds
-                                                                .contains(item
-                                                                    .categoryId)
-                                                            ? Colors.grey
-                                                            : AppColors
-                                                                .navyBlueAccent,
-                                                        size: 24,
+                                                    _buildQtyButton(
+                                                      icon: Icons.remove,
+                                                      filled: false,
+                                                      enabled: !_loadingItemIds
+                                                          .contains(
+                                                              item.categoryId),
+                                                      onTap: () =>
+                                                          _handleBasketAction(
+                                                        item.categoryId,
+                                                        () async {
+                                                          if (item.quantity >
+                                                              1) {
+                                                            await basketProvider
+                                                                .updateQuantity(
+                                                              item.categoryId,
+                                                              item.quantity -
+                                                                  1,
+                                                              scaffoldKey,
+                                                            );
+                                                          } else {
+                                                            await basketProvider
+                                                                .removeFromBasket(
+                                                              item.categoryId,
+                                                              scaffoldKey,
+                                                            );
+                                                          }
+                                                        },
                                                       ),
                                                     ),
                                                     Padding(
                                                       padding: const EdgeInsets
                                                           .symmetric(
-                                                          horizontal: 6.0),
-                                                      child: _loadingItemIds
-                                                              .contains(item
-                                                                  .categoryId)
-                                                          ? SizedBox(
-                                                              width: 16,
-                                                              height: 16,
-                                                              child:
-                                                                  CircularProgressIndicator(
-                                                                strokeWidth: 2,
-                                                                color: AppColors
-                                                                    .navyBlueAccent,
-                                                              ),
-                                                            )
-                                                          : Text(
-                                                              item.quantity
-                                                                  .toString(),
-                                                              style:
-                                                                  const TextStyle(
-                                                                fontSize: 18,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w700,
-                                                              ),
-                                                            ),
-                                                    ),
-                                                    IconButton(
-                                                      padding: EdgeInsets.zero,
-                                                      constraints:
-                                                          const BoxConstraints(),
-                                                      onPressed: _loadingItemIds
-                                                              .contains(item
-                                                                  .categoryId)
-                                                          ? null
-                                                          : () =>
-                                                              _handleBasketAction(
-                                                                item.categoryId,
-                                                                () async {
-                                                                  await basketProvider
-                                                                      .updateQuantity(
-                                                                    item.categoryId,
-                                                                    item.quantity +
-                                                                        1,
-                                                                    scaffoldKey,
-                                                                  );
-                                                                },
-                                                              ),
-                                                      icon: Icon(
-                                                        Icons.add_circle,
-                                                        color: _loadingItemIds
+                                                          horizontal: 8.0),
+                                                      child: SizedBox(
+                                                        width: 20,
+                                                        child: _loadingItemIds
                                                                 .contains(item
                                                                     .categoryId)
-                                                            ? Colors.grey
-                                                            : AppColors
-                                                                .navyBlueAccent,
-                                                        size: 24,
+                                                            ? const SizedBox(
+                                                                width: 16,
+                                                                height: 16,
+                                                                child:
+                                                                    CircularProgressIndicator(
+                                                                  strokeWidth:
+                                                                      2,
+                                                                  color: AppColors
+                                                                      .primary,
+                                                                ),
+                                                              )
+                                                            : Text(
+                                                                item.quantity
+                                                                    .toString(),
+                                                                textAlign:
+                                                                    TextAlign
+                                                                        .center,
+                                                                style: FoamText
+                                                                    .labelLg(),
+                                                              ),
+                                                      ),
+                                                    ),
+                                                    _buildQtyButton(
+                                                      icon: Icons.add,
+                                                      enabled: !_loadingItemIds
+                                                          .contains(
+                                                              item.categoryId),
+                                                      onTap: () =>
+                                                          _handleBasketAction(
+                                                        item.categoryId,
+                                                        () async {
+                                                          await basketProvider
+                                                              .updateQuantity(
+                                                            item.categoryId,
+                                                            item.quantity + 1,
+                                                            scaffoldKey,
+                                                          );
+                                                        },
                                                       ),
                                                     ),
                                                   ],
@@ -688,33 +681,43 @@ class _BasketScreenState extends State<BasketScreen> {
                           ),
                           // AppSpaces.verticalSpace20,
                           Container(
-                            margin: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                            padding: const EdgeInsets.all(18.0),
+                            margin: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                            padding: const EdgeInsets.all(20),
                             decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              border:
-                                  Border.all(color: const Color(0xFFE2E8F0)),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.03),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
+                              color: AppColors.surfaceContainerLowest,
+                              borderRadius: FoamRadius.allXl,
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Order Summary',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    color: const Color(0xFF0F172A),
-                                  ),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      'Order Summary',
+                                      style: FoamText.titleMd(
+                                        color: AppColors.onSurface,
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primaryTint,
+                                        borderRadius:
+                                            BorderRadius.circular(100),
+                                      ),
+                                      child: Text(
+                                        '${basket.fold<int>(0, (sum, i) => sum + i.quantity)} Items',
+                                        style: FoamText.labelSm(
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 8),
                                 if (isQuoteLoading)
                                   Container(
                                     margin: const EdgeInsets.only(bottom: 12),
@@ -723,38 +726,32 @@ class _BasketScreenState extends State<BasketScreen> {
                                       vertical: 10,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.fadeBlueAccentColor,
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(
-                                        color: AppColors.primaryAccentColor
-                                            .withOpacity(0.3),
-                                      ),
+                                      color: AppColors.primaryTint,
+                                      borderRadius: FoamRadius.all,
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        SizedBox(
+                                        const SizedBox(
                                           width: 16,
                                           height: 16,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2,
-                                            color: AppColors.primaryAccentColor,
+                                            color: AppColors.primary,
                                           ),
                                         ),
                                         const SizedBox(width: 10),
                                         Text(
                                           'Calculating new price...',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.navyBlueAccent,
+                                          style: FoamText.labelLg(
+                                            color: AppColors.primary,
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                const Divider(),
+                                const SizedBox(height: 4),
                                 Padding(
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 8.0),
@@ -764,17 +761,14 @@ class _BasketScreenState extends State<BasketScreen> {
                                     children: [
                                       Text(
                                         'Subtotal',
-                                        style: GoogleFonts.dmSans(
-                                          fontSize: 14.5,
-                                          color: const Color(0xFF64748B),
+                                        style: FoamText.bodyMd(
+                                          color: AppColors.onSurfaceVariant,
                                         ),
                                       ),
                                       Text(
                                         '₦${Constants().currencyFormat(totalAmount)}',
-                                        style: GoogleFonts.dmSans(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w700,
-                                          color: const Color(0xFF0F172A),
+                                        style: FoamText.labelLg(
+                                          color: AppColors.onSurface,
                                         ),
                                       ),
                                     ],
@@ -790,17 +784,14 @@ class _BasketScreenState extends State<BasketScreen> {
                                       children: [
                                         Text(
                                           'Folding Surcharge',
-                                          style: GoogleFonts.dmSans(
-                                            fontSize: 14.5,
-                                            color: const Color(0xFF64748B),
+                                          style: FoamText.bodyMd(
+                                            color: AppColors.onSurfaceVariant,
                                           ),
                                         ),
                                         Text(
                                           '₦${Constants().currencyFormat(noFoldingSurcharge)}',
-                                          style: GoogleFonts.dmSans(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w700,
-                                            color: const Color(0xFF0F172A),
+                                          style: FoamText.labelLg(
+                                            color: AppColors.onSurface,
                                           ),
                                         ),
                                       ],
@@ -815,23 +806,25 @@ class _BasketScreenState extends State<BasketScreen> {
                                     children: [
                                       Text(
                                         'Delivery Charge',
-                                        style: GoogleFonts.dmSans(
-                                          fontSize: 14.5,
-                                          color: const Color(0xFF64748B),
+                                        style: FoamText.bodyMd(
+                                          color: AppColors.onSurfaceVariant,
                                         ),
                                       ),
                                       Text(
                                         '₦${Constants().currencyFormat(deliveryCharge)}',
-                                        style: GoogleFonts.dmSans(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w700,
-                                          color: const Color(0xFF0F172A),
+                                        style: FoamText.labelLg(
+                                          color: AppColors.onSurface,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                const Divider(),
+                                Container(
+                                  height: 1,
+                                  margin: const EdgeInsets.only(top: 4),
+                                  color: AppColors.outlineVariant,
+                                ),
+                                const SizedBox(height: 4),
 
                                 // Total Payable Section
                                 Padding(
@@ -843,31 +836,27 @@ class _BasketScreenState extends State<BasketScreen> {
                                     children: [
                                       Text(
                                         'Total Payable',
-                                        style: GoogleFonts.dmSans(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w800,
-                                          color: const Color(0xFF0F172A),
+                                        style: FoamText.titleMd(
+                                          color: AppColors.onSurface,
                                         ),
                                       ),
                                       if (isQuoteLoading)
                                         Row(
                                           children: [
-                                            SizedBox(
+                                            const SizedBox(
                                               width: 14,
                                               height: 14,
                                               child: CircularProgressIndicator(
                                                 strokeWidth: 2,
-                                                color: AppColors
-                                                    .primaryAccentColor,
+                                                color: AppColors.primary,
                                               ),
                                             ),
                                             const SizedBox(width: 6),
                                             Text(
                                               'Calculating...',
-                                              style: GoogleFonts.dmSans(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                                color: const Color(0xFF64748B),
+                                              style: FoamText.bodyMd(
+                                                color: AppColors
+                                                    .onSurfaceVariant,
                                               ),
                                             ),
                                           ],
@@ -875,102 +864,111 @@ class _BasketScreenState extends State<BasketScreen> {
                                       else
                                         Text(
                                           '₦${Constants().currencyFormat(totalPrice)}',
-                                          style: GoogleFonts.dmSans(
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.w800,
-                                            color: AppColors.primaryAccentColor,
+                                          style: FoamText.headlineMd(
+                                            color: AppColors.primary,
                                           ),
                                         ),
                                     ],
                                   ),
                                 ),
 
-                                const SizedBox(height: 20),
-
-                                // Make Payment Button
-                                SizedBox(
-                                  width: double.infinity,
-                                  height: 50,
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: (isQuoteLoading ||
-                                              isLoading)
-                                          ? Colors.grey.shade400
-                                          : AppColors.secondaryBackgroundColor,
-                                      foregroundColor: Colors.white,
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                    ),
-                                    onPressed: (isQuoteLoading || isLoading)
-                                        ? null
-                                        : () async {
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    PickupAddressScreen(
-                                                  totalAmount: totalPrice,
-                                                  noFolding: isNoFolding,
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                    child: isQuoteLoading
-                                        ? Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              const SizedBox(
-                                                width: 18,
-                                                height: 18,
-                                                child:
-                                                    CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Text(
-                                                'Calculating new price...',
-                                                style: GoogleFonts.dmSans(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 15,
-                                                ),
-                                              ),
-                                            ],
-                                          )
-                                        : Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              const Icon(
-                                                  Icons.lock_outline_rounded,
-                                                  size: 18),
-                                              const SizedBox(width: 8),
-                                              Text(
-                                                'Proceed to Checkout',
-                                                style: GoogleFonts.dmSans(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 15.5,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 6),
-                                              const Icon(
-                                                  Icons.arrow_forward_rounded,
-                                                  size: 16),
-                                            ],
-                                          ),
-                                  ),
-                                ),
-                                const SizedBox(height: 80),
+                                const SizedBox(height: 24),
                               ],
                             ),
                           ),
                         ],
                       ),
                     ),
+          bottomNavigationBar: basket.isNotEmpty
+              ? Container(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+                  decoration: const BoxDecoration(
+                    color: AppColors.surfaceContainerLowest,
+                    border:
+                        Border(top: BorderSide(color: AppColors.outlineVariant)),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: FoamRadius.allMd,
+                      child: Ink(
+                        decoration: BoxDecoration(
+                          gradient: (isQuoteLoading || isLoading)
+                              ? LinearGradient(
+                                  colors: [
+                                    AppColors.aquaCyan.withValues(alpha: 0.4),
+                                    AppColors.primary.withValues(alpha: 0.4),
+                                  ],
+                                )
+                              : const LinearGradient(
+                                  colors: AppColors.primaryGradient,
+                                ),
+                          borderRadius: FoamRadius.allMd,
+                        ),
+                        child: InkWell(
+                          borderRadius: FoamRadius.allMd,
+                          onTap: (isQuoteLoading || isLoading)
+                              ? null
+                              : () async {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => PickupAddressScreen(
+                                        totalAmount: totalPrice,
+                                        noFolding: isNoFolding,
+                                      ),
+                                    ),
+                                  );
+                                },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 24, vertical: 16),
+                            child: isQuoteLoading
+                                ? Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: AppColors.onPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Text(
+                                        'Calculating new price...',
+                                        style: FoamText.labelLg(
+                                          color: AppColors.onPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        'Proceed to Checkout',
+                                        style: FoamText.labelLg(
+                                          color: AppColors.onPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      const Icon(
+                                        Icons.arrow_forward,
+                                        size: 18,
+                                        color: AppColors.onPrimary,
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : null,
         ),
       ),
     );

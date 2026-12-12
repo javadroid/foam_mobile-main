@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/orders/vendor_orders_screen.dart';
 import 'package:foam_mobile/feature/vendor/profile/vendor_profile_screen.dart';
 import 'package:foam_mobile/feature/vendor/stores/vendor_stores_list_screen.dart';
@@ -6,6 +7,7 @@ import 'package:foam_mobile/feature/vendor/wallet/vendor_revenue_screen.dart';
 import 'package:foam_mobile/feature/vendor/wallet/vendor_wallet_screen.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 class VendorMainScreen extends StatefulWidget {
   static const String id = '/vendor_main';
@@ -57,7 +59,13 @@ class _VendorMainScreenState extends State<VendorMainScreen> {
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
+          onTap: (index) {
+            setState(() => _currentIndex = index);
+            if (index == 3) {
+              Provider.of<VendorProvider>(context, listen: false)
+                  .fetchVendorWallet();
+            }
+          },
           backgroundColor: Colors.white,
           type: BottomNavigationBarType.fixed,
           selectedItemColor: VendorColors.primary,

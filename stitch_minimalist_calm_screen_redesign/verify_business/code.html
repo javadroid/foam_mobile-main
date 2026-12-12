@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Your Business — Foam</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'aqua-mist': '#A5EEFA',
+        'aqua-cyan': '#007986',
+        'light-primary': '#004D55',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0A6670',
+        'light-on-primary-container': '#98E1EC',
+        'light-primary-tint': '#E9F3F4',
+        'light-on-primary-tint': '#004D55',
+        'light-secondary': '#496367',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CBE8EC',
+        'light-on-secondary-container': '#314B4F',
+        'light-tertiary': '#6A3811',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#864F26',
+        'light-on-tertiary-container': '#FFCBAA',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAFA',
+        'light-on-background': '#181C1D',
+        'light-surface': '#F7FAFA',
+        'light-surface-dim': '#D8DADB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F4',
+        'light-surface-container': '#ECEEEF',
+        'light-surface-container-high': '#E6E9E9',
+        'light-surface-container-highest': '#E0E3E3',
+        'light-on-surface': '#181C1D',
+        'light-surface-variant': '#DAE4E6',
+        'light-on-surface-variant': '#566062',
+        'light-outline': '#6F797A',
+        'light-outline-variant': '#DAE4E6',
+        'light-inverse-surface': '#2D3132',
+        'light-inverse-on-surface': '#EFF1F1',
+        'light-inverse-primary': '#89D2DD',
+        'dark-primary': '#89D2DD',
+        'dark-on-primary': '#00363C',
+        'dark-primary-container': '#0A6670',
+        'dark-on-primary-container': '#98E1EC',
+        'dark-secondary': '#B0CBD0',
+        'dark-on-secondary': '#1A3438',
+        'dark-secondary-container': '#314B4F',
+        'dark-on-secondary-container': '#9EBABF',
+        'dark-tertiary': '#FFB786',
+        'dark-on-tertiary': '#502400',
+        'dark-tertiary-container': '#864F26',
+        'dark-on-tertiary-container': '#FFCBAA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E3',
+        'dark-surface': '#101415',
+        'dark-surface-dim': '#101415',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#323536',
+        'dark-on-surface': '#E0E3E3',
+        'dark-surface-variant': '#3F484A',
+        'dark-on-surface-variant': '#BEC8CA',
+        'dark-outline': '#889294',
+        'dark-outline-variant': '#3F484A',
+        'dark-inverse-surface': '#E0E3E3',
+        'dark-inverse-on-surface': '#2D3132',
+        'dark-inverse-primary': '#0F6872',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '20px',
+        'sheet': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface-container-lowest text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto px-2xl py-2xl flex flex-col gap-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Navigation & Progress -->
+    <header class="flex flex-col gap-lg">
+      <div class="flex items-center justify-between gap-md">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Go back" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+
+        <div class="flex items-center gap-md">
+          <span class="inline-flex items-center px-md py-xs rounded-full bg-light-primary-tint font-label text-label-md text-light-primary" data-design-text-token="label-md">
+            Step 1 of 2
+          </span>
+          <button id="save-draft-btn" type="button" class="font-label text-label-md text-light-primary hover:underline">
+            <span data-design-text-token="label-md">Save Draft</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full h-xs rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100">
+        <div class="w-1/2 h-full rounded-full bg-gradient-to-r from-aqua-mist via-aqua-cyan to-light-primary"></div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-2xl">
+
+      <div class="flex flex-col gap-xs">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-light-on-surface text-balance">Verify your business</h1>
+        <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose">Upload clear photos or PDFs. Foam reviews every vendor before approval.</p>
+      </div>
+
+      <!-- Document Upload List -->
+      <section aria-label="Required business documents" class="grid grid-cols-1 gap-md">
+
+        <button type="button" data-doc-row class="w-full text-left rounded-xl bg-light-surface-container-low hover:bg-light-primary-tint p-lg flex items-center gap-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <div data-doc-icon class="w-3xl h-3xl rounded-full bg-light-primary-tint text-light-primary flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col gap-xs">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">CAC registration</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Company or business name certificate</p>
+          </div>
+          <span data-doc-badge class="px-md py-xs rounded-md bg-light-surface-container-lowest font-label text-label-md text-light-primary shrink-0" data-design-text-token="label-md">Upload</span>
+        </button>
+
+        <button type="button" data-doc-row class="w-full text-left rounded-xl bg-light-surface-container-low hover:bg-light-primary-tint p-lg flex items-center gap-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <div data-doc-icon class="w-3xl h-3xl rounded-full bg-light-primary-tint text-light-primary flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col gap-xs">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Owner&#39;s ID</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">NIN slip, Driver&#39;s license, or Int&#39;l passport</p>
+          </div>
+          <span data-doc-badge class="px-md py-xs rounded-md bg-light-surface-container-lowest font-label text-label-md text-light-primary shrink-0" data-design-text-token="label-md">Upload</span>
+        </button>
+
+        <button type="button" data-doc-row class="w-full text-left rounded-xl bg-light-surface-container-low hover:bg-light-primary-tint p-lg flex items-center gap-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <div data-doc-icon class="w-3xl h-3xl rounded-full bg-light-primary-tint text-light-primary flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col gap-xs">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Proof of address</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Utility bill or tenancy, last 3 months</p>
+          </div>
+          <span data-doc-badge class="px-md py-xs rounded-md bg-light-surface-container-lowest font-label text-label-md text-light-primary shrink-0" data-design-text-token="label-md">Upload</span>
+        </button>
+
+      </section>
+
+      <!-- Primary Action -->
+      <div class="pt-sm">
+        <button id="verify-continue-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-2xl py-lg rounded-md bg-gradient-to-r from-aqua-cyan to-light-primary text-light-on-primary hover:from-light-primary-container hover:to-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 active:scale-[0.99] transition-colors duration-state-change ease-state-change">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Continue</span>
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('[data-doc-row]').forEach((row) => {
+        row.addEventListener('click', () => {
+          const isDone = row.getAttribute('data-uploaded') === 'true';
+          const iconBox = row.querySelector('[data-doc-icon]');
+          const iconSpan = iconBox ? iconBox.querySelector('span') : null;
+          const badge = row.querySelector('[data-doc-badge]');
+
+          if (!isDone) {
+            row.setAttribute('data-uploaded', 'true');
+            row.classList.remove('bg-light-surface-container-low');
+            row.classList.add('bg-light-primary-tint');
+            if (iconBox) {
+              iconBox.classList.remove('bg-light-primary-tint', 'text-light-primary');
+              iconBox.classList.add('bg-light-primary', 'text-light-on-primary');
+            }
+            if (iconSpan) iconSpan.textContent = 'check';
+            if (badge) badge.textContent = 'Uploaded';
+          } else {
+            row.setAttribute('data-uploaded', 'false');
+            row.classList.remove('bg-light-primary-tint');
+            row.classList.add('bg-light-surface-container-low');
+            if (iconBox) {
+              iconBox.classList.remove('bg-light-primary', 'text-light-on-primary');
+              iconBox.classList.add('bg-light-primary-tint', 'text-light-primary');
+            }
+            if (iconSpan) iconSpan.textContent = 'add';
+            if (badge) badge.textContent = 'Upload';
+          }
+        });
+      });
+
+      const saveBtn = document.getElementById('save-draft-btn');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          const span = saveBtn.querySelector('span');
+          if (span) {
+            span.textContent = 'Draft Saved';
+            setTimeout(() => { span.textContent = 'Save Draft'; }, 1400);
+          }
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

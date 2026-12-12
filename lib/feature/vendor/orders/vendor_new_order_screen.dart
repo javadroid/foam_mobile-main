@@ -104,7 +104,7 @@ class VendorNewOrderScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          order.id,
+          order.displayId,
           style: GoogleFonts.dmSans(
             fontWeight: FontWeight.w800,
             fontSize: 18,
@@ -151,6 +151,29 @@ class VendorNewOrderScreen extends StatelessWidget {
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                       ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.person_outline_rounded,
+                          size: 16,
+                          color: VendorColors.textMuted,
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            order.customerName,
+                            style: GoogleFonts.dmSans(
+                              color: VendorColors.textMuted,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(

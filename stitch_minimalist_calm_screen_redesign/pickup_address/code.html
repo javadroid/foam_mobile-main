@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pickup Address — Foam</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'aqua-mist': '#A5EEFA',
+        'aqua-cyan': '#007986',
+        'light-primary': '#004D55',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0A6670',
+        'light-on-primary-container': '#98E1EC',
+        'light-primary-tint': '#E9F3F4',
+        'light-on-primary-tint': '#004D55',
+        'light-secondary': '#496367',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CBE8EC',
+        'light-on-secondary-container': '#314B4F',
+        'light-tertiary': '#6A3811',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#864F26',
+        'light-on-tertiary-container': '#FFCBAA',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAFA',
+        'light-on-background': '#181C1D',
+        'light-surface': '#F7FAFA',
+        'light-surface-dim': '#D8DADB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F4',
+        'light-surface-container': '#ECEEEF',
+        'light-surface-container-high': '#E6E9E9',
+        'light-surface-container-highest': '#E0E3E3',
+        'light-on-surface': '#181C1D',
+        'light-surface-variant': '#DAE4E6',
+        'light-on-surface-variant': '#566062',
+        'light-outline': '#6F797A',
+        'light-outline-variant': '#DAE4E6',
+        'light-inverse-surface': '#2D3132',
+        'light-inverse-on-surface': '#EFF1F1',
+        'light-inverse-primary': '#89D2DD',
+        'dark-primary': '#89D2DD',
+        'dark-on-primary': '#00363C',
+        'dark-primary-container': '#0A6670',
+        'dark-on-primary-container': '#98E1EC',
+        'dark-secondary': '#B0CBD0',
+        'dark-on-secondary': '#1A3438',
+        'dark-secondary-container': '#314B4F',
+        'dark-on-secondary-container': '#9EBABF',
+        'dark-tertiary': '#FFB786',
+        'dark-on-tertiary': '#502400',
+        'dark-tertiary-container': '#864F26',
+        'dark-on-tertiary-container': '#FFCBAA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E3',
+        'dark-surface': '#101415',
+        'dark-surface-dim': '#101415',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#323536',
+        'dark-on-surface': '#E0E3E3',
+        'dark-surface-variant': '#3F484A',
+        'dark-on-surface-variant': '#BEC8CA',
+        'dark-outline': '#889294',
+        'dark-outline-variant': '#3F484A',
+        'dark-inverse-surface': '#E0E3E3',
+        'dark-inverse-on-surface': '#2D3132',
+        'dark-inverse-primary': '#0F6872',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '20px',
+        'sheet': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface-container-lowest text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto px-2xl py-2xl flex flex-col gap-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Navigation & Progress -->
+    <header class="flex flex-col gap-lg">
+      <div class="flex items-center justify-between gap-md">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Go back" class="inline-flex items-center justify-center w-3xl h-3xl rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+
+        <div class="flex items-center gap-md">
+          <span class="inline-flex items-center px-md py-xs rounded-full bg-light-primary-tint font-label text-label-md text-light-primary" data-design-text-token="label-md">
+            Step 2 of 2
+          </span>
+          <button type="button" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Log Out</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full h-xs rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+        <div class="w-full h-full rounded-full bg-gradient-to-r from-aqua-mist via-aqua-cyan to-light-primary"></div>
+      </div>
+    </header>
+
+    <!-- Main Form Content -->
+    <main class="flex-1 flex flex-col gap-2xl">
+
+      <div class="flex flex-col gap-xs">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-light-on-surface text-balance">Pickup Address</h1>
+        <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose">Auto-detect your location or type to search below. You can edit any field anytime.</p>
+      </div>
+
+      <!-- Auto-detect Location Action -->
+      <div>
+        <button id="detect-location-btn" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-md rounded-md bg-light-primary-tint text-light-primary hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Use Current Location</span>
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-lg">
+        <div class="h-[1px] flex-1 bg-light-outline-variant"></div>
+        <span class="font-label text-label-md text-light-on-surface-variant shrink-0" data-design-text-token="label-md">or enter / search address</span>
+        <div class="h-[1px] flex-1 bg-light-outline-variant"></div>
+      </div>
+
+      <form id="address-form" class="flex flex-col gap-lg" novalidate>
+
+        <!-- Street Address / Search -->
+        <div class="flex flex-col gap-sm">
+          <label for="street" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">
+            Street Address / Search
+          </label>
+          <div class="flex items-center gap-md px-lg py-md rounded-md bg-light-surface-container-low focus-within:bg-light-surface-container-lowest focus-within:ring-2 focus-within:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0" aria-hidden="true">search</span>
+            <input id="street" name="street" type="text" autocomplete="street-address" placeholder="Type an address or landmark..." class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- City & LGA -->
+        <div class="grid grid-cols-2 gap-md">
+          <div class="flex flex-col gap-sm">
+            <label for="city" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">
+              City
+            </label>
+            <div class="flex items-center gap-sm px-lg py-md rounded-md bg-light-surface-container-low focus-within:bg-light-surface-container-lowest focus-within:ring-2 focus-within:ring-light-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0" aria-hidden="true">location_city</span>
+              <input id="city" name="city" type="text" placeholder="Port Harcourt" class="w-full min-w-0 border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <label for="lga" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">
+              LGA
+            </label>
+            <div class="flex items-center gap-sm px-lg py-md rounded-md bg-light-surface-container-low focus-within:bg-light-surface-container-lowest focus-within:ring-2 focus-within:ring-light-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0" aria-hidden="true">map</span>
+              <input id="lga" name="lga" type="text" placeholder="Obio-Akpor" class="w-full min-w-0 border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- State -->
+        <div class="flex flex-col gap-sm">
+          <label for="state" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">
+            State
+          </label>
+          <div class="flex items-center gap-md px-lg py-md rounded-md bg-light-surface-container-low focus-within:bg-light-surface-container-lowest focus-within:ring-2 focus-within:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0" aria-hidden="true">flag</span>
+            <input id="state" name="state" type="text" placeholder="Rivers State" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Pickup & Delivery Notes -->
+        <div class="flex flex-col gap-sm">
+          <label for="notes" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">
+            Pickup &amp; Delivery Notes (Optional)
+          </label>
+          <div class="flex items-center gap-md px-lg py-md rounded-md bg-light-surface-container-low focus-within:bg-light-surface-container-lowest focus-within:ring-2 focus-within:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0" aria-hidden="true">edit_note</span>
+            <input id="notes" name="notes" type="text" placeholder="e.g. Leave with gate security, Apartment 4B" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Primary Action -->
+        <div class="pt-md">
+          <button id="complete-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-sm px-2xl py-lg rounded-md bg-gradient-to-r from-aqua-cyan to-light-primary text-light-on-primary hover:from-light-primary-container hover:to-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 active:scale-[0.99] transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Complete Registration</span>
+          </button>
+        </div>
+
+      </form>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const detectBtn = document.getElementById('detect-location-btn');
+      const streetInput = document.getElementById('street');
+      const cityInput = document.getElementById('city');
+      const lgaInput = document.getElementById('lga');
+      const stateInput = document.getElementById('state');
+
+      if (detectBtn) {
+        detectBtn.addEventListener('click', () => {
+          if (streetInput) streetInput.value = '14 Peter Odili Road, Trans Amadi';
+          if (cityInput) cityInput.value = 'Port Harcourt';
+          if (lgaInput) lgaInput.value = 'Obio-Akpor';
+          if (stateInput) stateInput.value = 'Rivers State';
+        });
+      }
+
+      const form = document.getElementById('address-form');
+      const completeBtn = document.getElementById('complete-btn');
+      if (form && completeBtn) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const label = completeBtn.querySelector('span');
+          if (label) {
+            label.textContent = 'Completing Registration...';
+            setTimeout(() => {
+              label.textContent = 'Complete Registration';
+            }, 1400);
+          }
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

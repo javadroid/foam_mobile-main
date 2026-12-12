@@ -229,7 +229,7 @@ class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
                                       const SizedBox(width: 3),
                                       Flexible(
                                         child: Text(
-                                          'Folding included (Free)',
+                                          'Skip folding (Free)',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: GoogleFonts.dmSans(

@@ -34,6 +34,8 @@ class AuthProvider extends ChangeNotifier {
   bool get isRiderVerified => isRider && riderStatus == 'APPROVED';
   bool get isRiderPending => isRider && riderStatus == 'PENDING';
 
+  bool get isServiceProvider => role.toUpperCase() == 'SERVICE_PROVIDER';
+
   Map<String, dynamic> user = {};
 
   bool initDone = false;

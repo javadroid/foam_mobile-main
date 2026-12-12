@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:foam_mobile/core/Screens/main_screen.dart';
+import 'package:foam_mobile/utils/values.dart';
 
 class PaymentSuccessScreen extends StatelessWidget {
   static const String id = '/payment/success';
@@ -19,8 +19,8 @@ class PaymentSuccessScreen extends StatelessWidget {
 
   const PaymentSuccessScreen({
     super.key,
-    this.title = 'Payment Successful! 🎉',
-    this.subtitle = 'Your payment was processed and verified successfully.',
+    this.title = 'Subscription Activated',
+    this.subtitle = 'Your laundry plan is now active.',
     required this.itemTitle,
     required this.amount,
     this.paymentMethod,
@@ -34,7 +34,7 @@ class PaymentSuccessScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final formattedAmount = NumberFormat('#,###').format(amount);
     final nowFormatted =
-        DateFormat('MMM dd, yyyy • hh:mm a').format(DateTime.now());
+        DateFormat('MMM dd, yyyy · hh:mm a').format(DateTime.now());
 
     return PopScope(
       canPop: false,
@@ -43,19 +43,31 @@ class PaymentSuccessScreen extends StatelessWidget {
         _handleClose(context);
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             children: [
               // Header close button
-              Align(
-                alignment: Alignment.topRight,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8, right: 12),
-                  child: IconButton(
-                    icon: const Icon(Icons.close_rounded,
-                        size: 26, color: Color(0xFF64748B)),
-                    onPressed: () => _handleClose(context),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Material(
+                    color: AppColors.surfaceContainerLow,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => _handleClose(context),
+                      child: const SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -66,105 +78,83 @@ class PaymentSuccessScreen extends StatelessWidget {
                       horizontal: 24.0, vertical: 8.0),
                   child: Column(
                     children: [
-                      const SizedBox(height: 10),
-
-                      // Animated success badge
+                      // Confirmation hero
                       Container(
-                        width: 90,
-                        height: 90,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE5F7F8),
+                        width: 80,
+                        height: 80,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primaryTint,
                           shape: BoxShape.circle,
-                          border: Border.all(
-                              color: const Color(0xFFC5EFF3), width: 3),
                         ),
                         child: Center(
                           child: Container(
-                            width: 66,
-                            height: 66,
+                            width: 56,
+                            height: 56,
                             decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
                               gradient: LinearGradient(
-                                colors: [Color(0xFF00AABC), Color(0xFF0D9488)],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
+                                colors: AppColors.primaryGradient,
                               ),
-                              shape: BoxShape.circle,
                             ),
                             child: const Icon(
                               Icons.check_rounded,
-                              size: 40,
-                              color: Colors.white,
+                              size: 28,
+                              color: AppColors.onPrimary,
                             ),
                           ),
                         ),
                       ),
 
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 16),
 
-                      // Title
                       Text(
                         title,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w800,
-                          color: const Color(0xFF0F172A),
-                        ),
+                        style: FoamText.displayLgMobile(),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
-
-                      // Subtitle
                       Text(
                         subtitle,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w400,
-                          color: const Color(0xFF64748B),
-                          height: 1.4,
-                        ),
+                        style: FoamText.bodyMd(
+                            color: AppColors.onSurfaceVariant),
                         textAlign: TextAlign.center,
                       ),
 
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 24),
 
-                      // Receipt Details Card
+                      // Receipt card
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          color: AppColors.surfaceContainerLowest,
+                          borderRadius: FoamRadius.allXl,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Total Paid Header
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
                                   'Amount Paid',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                    color: const Color(0xFF64748B),
-                                  ),
+                                  style: FoamText.labelMd(
+                                      color: AppColors.onSurfaceVariant),
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 3),
+                                      horizontal: 12, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFDCFCE7),
-                                    borderRadius: BorderRadius.circular(6),
+                                    color: AppColors.primaryTint,
+                                    borderRadius: BorderRadius.circular(100),
                                   ),
                                   child: Text(
                                     'CONFIRMED',
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF15803D),
-                                    ),
+                                    style: FoamText.labelSm(
+                                            color: AppColors.primary)
+                                        .copyWith(letterSpacing: 0.6),
                                   ),
                                 ),
                               ],
@@ -172,32 +162,30 @@ class PaymentSuccessScreen extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               '₦$formattedAmount',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF0F172A),
+                              style: FoamText.headlineLg(),
+                            ),
+
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 20),
+                              child: Divider(
+                                height: 1,
+                                color: AppColors.surfaceContainerLow,
                               ),
                             ),
 
-                            const Divider(height: 28, color: Color(0xFFE2E8F0)),
-
-                            // Item / Plan Name
                             _buildReceiptRow('Plan / Service', itemTitle),
 
-                            // Payment Method
                             if (paymentMethod != null &&
                                 paymentMethod!.isNotEmpty)
                               _buildReceiptRow('Payment Method',
                                   _formatMethod(paymentMethod!)),
 
-                            // Date & Time
                             _buildReceiptRow('Date & Time', nowFormatted),
 
-                            // Reference
                             if (reference != null && reference!.isNotEmpty)
-                              _buildReceiptRow('Reference', reference!),
+                              _buildReceiptRow('Reference', reference!,
+                                  isMono: true),
 
-                            // Custom details (quota, turnaround, etc.)
                             for (final detail in details)
                               _buildReceiptRow(detail.key, detail.value),
                           ],
@@ -210,36 +198,39 @@ class PaymentSuccessScreen extends StatelessWidget {
                 ),
               ),
 
-              // Bottom Actions
+              // Bottom actions
               Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 24.0, vertical: 16.0),
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                 child: Column(
                   children: [
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF00AABC),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                    Material(
+                      color: Colors.transparent,
+                      borderRadius: FoamRadius.allMd,
+                      child: Ink(
+                        decoration: BoxDecoration(
+                          borderRadius: FoamRadius.allMd,
+                          gradient: const LinearGradient(
+                            colors: AppColors.primaryGradient,
                           ),
                         ),
-                        onPressed: () {
-                          if (onPrimaryPressed != null) {
-                            onPrimaryPressed!();
-                          } else {
-                            _handleClose(context);
-                          }
-                        },
-                        child: Text(
-                          primaryButtonLabel,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                        child: InkWell(
+                          borderRadius: FoamRadius.allMd,
+                          onTap: () {
+                            if (onPrimaryPressed != null) {
+                              onPrimaryPressed!();
+                            } else {
+                              _handleClose(context);
+                            }
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Center(
+                              child: Text(
+                                primaryButtonLabel,
+                                style: FoamText.labelLg(
+                                    color: AppColors.onPrimary),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -255,11 +246,8 @@ class PaymentSuccessScreen extends StatelessWidget {
                       },
                       child: Text(
                         'Go to Dashboard',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: const Color(0xFF64748B),
-                        ),
+                        style: FoamText.labelLg(
+                            color: AppColors.onSurfaceVariant),
                       ),
                     ),
                   ],
@@ -275,7 +263,7 @@ class PaymentSuccessScreen extends StatelessWidget {
   void _handleClose(BuildContext context) {
     if (onPrimaryPressed != null) {
       onPrimaryPressed!();
-    } else {
+    } else if (Navigator.canPop(context)) {
       Navigator.pop(context);
     }
   }
@@ -289,43 +277,54 @@ class PaymentSuccessScreen extends StatelessWidget {
     return method;
   }
 
-  Widget _buildReceiptRow(String label, String value) {
+  Widget _buildReceiptRow(String label, String value, {bool isMono = false}) {
     final isGooglePay = value.contains('Google Pay');
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 14),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
             label,
-            style: GoogleFonts.dmSans(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: const Color(0xFF64748B),
-            ),
+            style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
           ),
           const SizedBox(width: 16),
-          Flexible(
+          Expanded(
             child: Row(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 if (isGooglePay) ...[
-                  SvgPicture.asset(
-                    'assets/images/google_pay_mark.svg',
-                    height: 20,
-                    fit: BoxFit.contain,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainerLowest,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: AppColors.outlineVariant),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SvgPicture.asset(
+                          'assets/images/google_pay_mark.svg',
+                          height: 14,
+                          fit: BoxFit.contain,
+                        ),
+                        const SizedBox(width: 4),
+                        Text('Pay', style: FoamText.labelSm()),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                 ],
-                Text(
-                  value,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF0F172A),
+                Flexible(
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    style: isMono
+                        ? FoamText.monoMd()
+                        : FoamText.titleMd(),
                   ),
-                  textAlign: TextAlign.end,
                 ),
               ],
             ),

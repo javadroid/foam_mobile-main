@@ -14,7 +14,6 @@ import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/gradient_button.dart';
 import 'package:foam_mobile/widgets/my_text_field.dart';
 import 'package:foam_mobile/widgets/safe_network_image.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -49,10 +48,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          color: AppColors.surfaceContainerLowest,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
         ),
         child: SafeArea(
           child: Column(
@@ -61,71 +60,54 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Center(
                 child: Container(
-                  width: 36,
+                  width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
+                    color: AppColors.outlineVariant,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               Text(
                 'Profile Photo',
-                style: GoogleFonts.dmSans(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF0F172A),
-                ),
+                style: FoamText.titleLg(),
               ),
               const SizedBox(height: 4),
               Text(
                 'Upload a clear photo of yourself',
-                style: GoogleFonts.dmSans(
-                  fontSize: 13,
-                  color: const Color(0xFF64748B),
-                ),
+                style: FoamText.bodyMd(),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               ListTile(
+                contentPadding: EdgeInsets.zero,
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryAccentColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.primaryTint,
+                    borderRadius: FoamRadius.allMd,
                   ),
-                  child: Icon(Icons.photo_library_outlined,
-                      color: AppColors.primaryAccentColor),
+                  child: const Icon(Icons.photo_library_outlined,
+                      color: AppColors.primary),
                 ),
-                title: Text(
-                  'Choose from Gallery',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                  ),
-                ),
+                title: Text('Choose from Gallery', style: FoamText.labelLg()),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickAndUploadPhoto(ImageSource.gallery);
                 },
               ),
               ListTile(
+                contentPadding: EdgeInsets.zero,
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryAccentColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.primaryTint,
+                    borderRadius: FoamRadius.allMd,
                   ),
-                  child: Icon(Icons.camera_alt_outlined,
-                      color: AppColors.primaryAccentColor),
+                  child: const Icon(Icons.camera_alt_outlined,
+                      color: AppColors.primary),
                 ),
-                title: Text(
-                  'Take Photo',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                  ),
-                ),
+                title: Text('Take Photo', style: FoamText.labelLg()),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickAndUploadPhoto(ImageSource.camera);
@@ -184,13 +166,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             SnackBar(
               content: Text(
                 'Profile photo updated successfully!',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+                style: FoamText.labelLg(color: AppColors.onPrimary),
               ),
-              backgroundColor: const Color(0xFF10B981),
+              backgroundColor: AppColors.primary,
               behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
             ),
           );
         }
@@ -200,13 +180,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             SnackBar(
               content: Text(
                 'Failed to upload photo. Please try again.',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+                style: FoamText.labelLg(color: AppColors.onPrimary),
               ),
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: AppColors.error,
               behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
             ),
           );
         }
@@ -218,13 +196,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           SnackBar(
             content: Text(
               'Error selecting image: $e',
-              style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+              style: FoamText.labelLg(color: AppColors.onPrimary),
             ),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
           ),
         );
       }
@@ -283,14 +259,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           builder: (ctx, setModalState) {
             return Container(
               padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
+                left: 24,
+                right: 24,
                 top: 24,
                 bottom: MediaQuery.of(modalCtx).viewInsets.bottom + 24,
               ),
               decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                color: AppColors.surfaceContainerLowest,
+                borderRadius:
+                    BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -302,7 +279,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFCBD5E1),
+                          color: AppColors.outlineVariant,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -311,17 +288,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Edit Profile',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF0F172A),
-                          ),
-                        ),
+                        Text('Edit Profile', style: FoamText.titleLg()),
                         IconButton(
                           icon: const Icon(Icons.close_rounded,
-                              color: Color(0xFF64748B)),
+                              color: AppColors.onSurfaceVariant),
                           onPressed: () => Navigator.pop(modalCtx),
                         ),
                       ],
@@ -329,93 +299,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 16),
                     TextField(
                       controller: firstNameCtrl,
-                      style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
-                      decoration: InputDecoration(
-                        labelText: 'First Name',
-                        labelStyle:
-                            GoogleFonts.dmSans(color: const Color(0xFF64748B)),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide:
-                              const BorderSide(color: Color(0xFFCBD5E1)),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                              color: AppColors.secondaryBackgroundColor,
-                              width: 1.8),
-                        ),
-                      ),
+                      style: FoamText.bodyLg(color: AppColors.onSurface),
+                      decoration: _fieldDecoration('First Name'),
                     ),
                     const SizedBox(height: 14),
                     TextField(
                       controller: lastNameCtrl,
-                      style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
-                      decoration: InputDecoration(
-                        labelText: 'Last Name',
-                        labelStyle:
-                            GoogleFonts.dmSans(color: const Color(0xFF64748B)),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide:
-                              const BorderSide(color: Color(0xFFCBD5E1)),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                              color: AppColors.secondaryBackgroundColor,
-                              width: 1.8),
-                        ),
-                      ),
+                      style: FoamText.bodyLg(color: AppColors.onSurface),
+                      decoration: _fieldDecoration('Last Name'),
                     ),
                     const SizedBox(height: 14),
                     TextField(
                       controller: phoneCtrl,
                       keyboardType: TextInputType.phone,
-                      style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
-                      decoration: InputDecoration(
-                        labelText: 'Phone Number',
-                        labelStyle:
-                            GoogleFonts.dmSans(color: const Color(0xFF64748B)),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide:
-                              const BorderSide(color: Color(0xFFCBD5E1)),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                              color: AppColors.secondaryBackgroundColor,
-                              width: 1.8),
-                        ),
-                      ),
+                      style: FoamText.bodyLg(color: AppColors.onSurface),
+                      decoration: _fieldDecoration('Phone Number'),
                     ),
                     const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryAccentColor,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: isSaving
-                            ? null
-                            : () async {
+                    GradientButton(
+                      text: 'Save Changes',
+                      isLoading: isSaving,
+                      onPressed: () async {
                                 final fName = firstNameCtrl.text.trim();
                                 final lName = lastNameCtrl.text.trim();
                                 final phone = phoneCtrl.text.trim();
 
                                 if (fName.isEmpty || lName.isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text(
-                                          'Please enter your first and last name'),
-                                      backgroundColor: Color(0xFFEF4444),
+                                        'Please enter your first and last name',
+                                        style: FoamText.labelLg(
+                                            color: AppColors.onPrimary),
+                                      ),
+                                      backgroundColor: AppColors.error,
                                     ),
                                   );
                                   return;
@@ -457,32 +374,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   SnackBar(
                                     content: Text(
                                       'Profile updated successfully',
-                                      style: GoogleFonts.dmSans(
-                                          fontWeight: FontWeight.w500),
+                                      style: FoamText.labelLg(
+                                          color: AppColors.onPrimary),
                                     ),
-                                    backgroundColor: const Color(0xFF10B981),
+                                    backgroundColor: AppColors.primary,
                                     behavior: SnackBarBehavior.floating,
                                     shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(10)),
+                                        borderRadius: FoamRadius.allMd),
                                   ),
                                 );
-                              },
-                        child: isSaving
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                    color: Colors.white, strokeWidth: 2),
-                              )
-                            : Text(
-                                'Save Changes',
-                                style: GoogleFonts.dmSans(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                ),
-                              ),
-                      ),
+                      },
                     ),
                   ],
                 ),
@@ -509,14 +410,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           builder: (BuildContext ctx, StateSetter setModalState) {
             return Container(
               padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
+                left: 24,
+                right: 24,
                 top: 24,
                 bottom: MediaQuery.of(modalContext).viewInsets.bottom + 24,
               ),
               decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                color: AppColors.surfaceContainerLowest,
+                borderRadius:
+                    BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -528,7 +430,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFCBD5E1),
+                          color: AppColors.outlineVariant,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -537,27 +439,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Change Password',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF0F172A),
-                          ),
-                        ),
+                        Text('Change Password', style: FoamText.titleLg()),
                         IconButton(
                           icon: const Icon(Icons.close_rounded,
-                              color: Color(0xFF64748B)),
+                              color: AppColors.onSurfaceVariant),
                           onPressed: () => Navigator.pop(modalContext),
                         ),
                       ],
                     ),
                     Text(
                       'Update your password to keep your account safe.',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 13.5,
-                        color: const Color(0xFF64748B),
-                      ),
+                      style: FoamText.bodyMd(),
                     ),
                     const SizedBox(height: 20),
                     MyTextField(
@@ -651,43 +543,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(
-            'Log Out',
-            style: GoogleFonts.dmSans(fontWeight: FontWeight.w700),
-          ),
+          backgroundColor: AppColors.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(borderRadius: FoamRadius.allXl),
+          title: Text('Log Out', style: FoamText.titleLg()),
           content: Text(
             'Are you sure you want to log out of your account?',
-            style: GoogleFonts.dmSans(color: const Color(0xFF64748B)),
+            style: FoamText.bodyMd(),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: Text(
-                'Cancel',
-                style: GoogleFonts.dmSans(
-                  color: const Color(0xFF64748B),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              child: Text('Cancel',
+                  style: FoamText.labelLg(color: AppColors.onSurfaceVariant)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEF4444),
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.error,
+                foregroundColor: AppColors.onError,
                 elevation: 0,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
               ),
               onPressed: () {
                 Navigator.pop(dialogContext);
                 LogoutClass.logOut(context, scaffoldKey);
               },
-              child: Text(
-                'Log Out',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w700),
-              ),
+              child: Text('Log Out',
+                  style: FoamText.labelLg(color: AppColors.onError)),
             ),
           ],
         );
@@ -700,51 +581,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          backgroundColor: AppColors.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(borderRadius: FoamRadius.allXl),
           title: Row(
             children: [
               const Icon(Icons.warning_amber_rounded,
-                  color: Color(0xFFEF4444), size: 24),
+                  color: AppColors.error, size: 24),
               const SizedBox(width: 8),
-              Text(
-                'Delete Account',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w700),
-              ),
+              Text('Delete Account', style: FoamText.titleLg()),
             ],
           ),
           content: Text(
             'Are you sure you want to delete your account? This action is permanent and cannot be undone.',
-            style:
-                GoogleFonts.dmSans(color: const Color(0xFF64748B), height: 1.4),
+            style: FoamText.bodyMd(),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: Text(
-                'Cancel',
-                style: GoogleFonts.dmSans(
-                  color: const Color(0xFF64748B),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              child: Text('Cancel',
+                  style: FoamText.labelLg(color: AppColors.onSurfaceVariant)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEF4444),
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.error,
+                foregroundColor: AppColors.onError,
                 elevation: 0,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
               ),
               onPressed: () {
                 Navigator.pop(dialogContext);
                 LogoutClass.logOut2(context);
               },
-              child: Text(
-                'Delete Permanently',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w700),
-              ),
+              child: Text('Delete Permanently',
+                  style: FoamText.labelLg(color: AppColors.onError)),
             ),
           ],
         );
@@ -780,14 +649,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: ScaffoldMessenger(
         key: scaffoldKey,
         child: Scaffold(
-          backgroundColor: const Color(0xFFF8FAFC),
+          backgroundColor: AppColors.surface,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.surface,
             elevation: 0,
+            scrolledUnderElevation: 0,
             leading: IconButton(
               icon: const Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: Color(0xFF0F172A),
+                color: AppColors.onSurface,
                 size: 20,
               ),
               onPressed: () {
@@ -800,23 +670,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 }
               },
             ),
-          title: Text(
-            'Profile & Settings',
-            style: GoogleFonts.dmSans(
-              color: const Color(0xFF0F172A),
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-            ),
+            title: Text('Profile & Settings', style: FoamText.headlineMd()),
+            centerTitle: false,
           ),
-          centerTitle: true,
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444)),
-              tooltip: 'Log Out',
-              onPressed: _showLogoutConfirmation,
-            ),
-          ],
-        ),
         body: Consumer<AuthProvider>(
           builder: (context, authProvider, child) {
             final String firstName = authProvider.firstName;
@@ -844,24 +700,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             return ListView(
               physics: const BouncingScrollPhysics(),
               padding:
-                  const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+                  const EdgeInsets.fromLTRB(24.0, 8.0, 24.0, 32.0),
               children: [
-                // 1. Natural Profile Header Card
+                // 1. Identity Card
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                      vertical: 24.0, horizontal: 20.0),
+                  padding: const EdgeInsets.all(24.0),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24.0),
-                    border: Border.all(color: const Color(0xFFF1F5F9)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-                        blurRadius: 20,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
+                    color: AppColors.surfaceContainerLowest,
+                    borderRadius: FoamRadius.allXl,
                   ),
                   child: Column(
                     children: [
@@ -871,82 +718,67 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           clipBehavior: Clip.none,
                           children: [
                             Container(
-                              width: 88,
-                              height: 88,
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryAccentColor,
+                              width: 64,
+                              height: 64,
+                              decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.primaryAccentColor
-                                        .withValues(alpha: 0.22),
-                                    blurRadius: 18,
-                                    offset: const Offset(0, 6),
-                                  ),
-                                ],
+                                gradient: LinearGradient(
+                                  colors: AppColors.primaryGradient,
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
                               ),
                               child: ClipOval(
                                 child: _isUploadingPhoto
                                     ? const Center(
                                         child: SizedBox(
-                                          width: 26,
-                                          height: 26,
+                                          width: 22,
+                                          height: 22,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2.5,
-                                            color: Colors.white,
+                                            color: AppColors.onPrimary,
                                           ),
                                         ),
                                       )
                                     : SafeNetworkImage(
                                         imageUrl: authProvider.avatarUrl,
-                                        width: 88,
-                                        height: 88,
+                                        width: 64,
+                                        height: 64,
                                         fit: BoxFit.cover,
                                         shape: BoxShape.circle,
                                         fallbackBuilder: (_) => Center(
                                           child: Text(
                                             initials,
-                                            style: GoogleFonts.dmSans(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 30,
-                                              letterSpacing: 0.5,
-                                            ),
+                                            style: FoamText.headlineMd(
+                                                color: AppColors.onPrimary),
                                           ),
                                         ),
                                       ),
                               ),
                             ),
                             Positioned(
-                              bottom: 0,
-                              right: 0,
+                              bottom: -4,
+                              right: -4,
                               child: Container(
-                                padding: const EdgeInsets.all(6),
+                                width: 24,
+                                height: 24,
                                 decoration: BoxDecoration(
-                                  color: AppColors.primaryAccentColor,
+                                  color: AppColors.surfaceContainerLowest,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                      color: Colors.white, width: 2.5),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.15),
-                                      blurRadius: 6,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
+                                      color: AppColors.surface, width: 2),
                                 ),
                                 child: const Icon(
-                                  Icons.camera_alt_rounded,
-                                  size: 15,
-                                  color: Colors.white,
+                                  Icons.photo_camera_outlined,
+                                  size: 14,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -954,47 +786,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Flexible(
                             child: Text(
                               displayName,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 21,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF0F172A),
-                                letterSpacing: -0.4,
-                              ),
+                              style: FoamText.titleLg(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 4),
                           InkWell(
                             onTap: () => _showEditProfileModal(authProvider),
-                            borderRadius: BorderRadius.circular(12),
-                            child: Padding(
-                              padding: const EdgeInsets.all(4.0),
+                            borderRadius: FoamRadius.allSm,
+                            child: const Padding(
+                              padding: EdgeInsets.all(4.0),
                               child: Icon(
-                                Icons.edit_rounded,
-                                size: 17,
-                                color: AppColors.primaryAccentColor,
+                                Icons.edit_outlined,
+                                size: 16,
+                                color: AppColors.primary,
                               ),
                             ),
                           ),
                         ],
                       ),
                       if (email.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          email,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 13.5,
-                            color: const Color(0xFF64748B),
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
+                        const SizedBox(height: 2),
+                        Text(email, style: FoamText.bodyMd()),
                       ],
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
                 // If user is also a vendor, show quick switch card
                 if (isVendor) ...[
@@ -1003,81 +823,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Provider.of<VendorProvider>(context, listen: false)
                           .checkAndNavigateToVendor(context);
                     },
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: FoamRadius.allXl,
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+                          colors: AppColors.primaryGradient,
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                const Color(0xFF0F172A).withValues(alpha: 0.15),
-                            blurRadius: 16,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
+                        borderRadius: FoamRadius.allXl,
                       ),
                       child: Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(14),
+                              color:
+                                  AppColors.onPrimary.withValues(alpha: 0.14),
+                              borderRadius: FoamRadius.allMd,
                             ),
                             child: const Icon(Icons.storefront_rounded,
-                                color: Colors.white, size: 22),
+                                color: AppColors.onPrimary, size: 20),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Vendor Dashboard',
-                                  style: GoogleFonts.dmSans(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 15,
-                                  ),
-                                ),
+                                Text('Vendor Dashboard',
+                                    style: FoamText.titleMd(
+                                        color: AppColors.onPrimary)),
                                 const SizedBox(height: 2),
-                                Text(
-                                  'Manage stores, pricing, orders & payouts',
-                                  style: GoogleFonts.dmSans(
-                                    color: const Color(0xFF94A3B8),
-                                    fontSize: 12,
-                                  ),
-                                ),
+                                Text('Manage stores, pricing & payouts',
+                                    style: FoamText.labelSm(
+                                        color: AppColors.primaryTint)),
                               ],
                             ),
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 5),
+                                horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
+                              color:
+                                  AppColors.onPrimary.withValues(alpha: 0.16),
+                              borderRadius: FoamRadius.allMd,
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  'Switch',
-                                  style: GoogleFonts.dmSans(
-                                    color: Colors.white,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                                Text('Switch',
+                                    style: FoamText.labelMd(
+                                        color: AppColors.onPrimary)),
                                 const SizedBox(width: 4),
                                 const Icon(Icons.arrow_forward_ios_rounded,
-                                    color: Colors.white, size: 11),
+                                    color: AppColors.onPrimary, size: 11),
                               ],
                             ),
                           ),
@@ -1085,7 +885,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
                 ],
 
                 // If user is also an approved rider, show rider quick switch card
@@ -1095,81 +895,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Provider.of<RiderProvider>(context, listen: false)
                           .checkAndNavigateToRider(context);
                     },
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: FoamRadius.allXl,
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF064E3B), Color(0xFF047857)],
+                          colors: [
+                            AppColors.secondary,
+                            AppColors.onSecondaryContainer,
+                          ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                const Color(0xFF064E3B).withValues(alpha: 0.15),
-                            blurRadius: 16,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
+                        borderRadius: FoamRadius.allXl,
                       ),
                       child: Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(14),
+                              color:
+                                  AppColors.onPrimary.withValues(alpha: 0.14),
+                              borderRadius: FoamRadius.allMd,
                             ),
                             child: const Icon(Icons.two_wheeler_rounded,
-                                color: Colors.white, size: 22),
+                                color: AppColors.onPrimary, size: 20),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Rider Dashboard',
-                                  style: GoogleFonts.dmSans(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 15,
-                                  ),
-                                ),
+                                Text('Rider Dashboard',
+                                    style: FoamText.titleMd(
+                                        color: AppColors.onPrimary)),
                                 const SizedBox(height: 2),
-                                Text(
-                                  'Accept rides, track dispatches & view wallet',
-                                  style: GoogleFonts.dmSans(
-                                    color: const Color(0xFFA7F3D0),
-                                    fontSize: 12,
-                                  ),
-                                ),
+                                Text('Accept rides & view wallet',
+                                    style: FoamText.labelSm(
+                                        color: AppColors.secondaryContainer)),
                               ],
                             ),
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 5),
+                                horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
+                              color:
+                                  AppColors.onPrimary.withValues(alpha: 0.16),
+                              borderRadius: FoamRadius.allMd,
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  'Switch',
-                                  style: GoogleFonts.dmSans(
-                                    color: Colors.white,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                                Text('Switch',
+                                    style: FoamText.labelMd(
+                                        color: AppColors.onPrimary)),
                                 const SizedBox(width: 4),
                                 const Icon(Icons.arrow_forward_ios_rounded,
-                                    color: Colors.white, size: 11),
+                                    color: AppColors.onPrimary, size: 11),
                               ],
                             ),
                           ),
@@ -1177,7 +960,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
                 ],
 
                 // 2. Personal Information Section
@@ -1205,7 +988,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ]),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
                 // Subscriptions & Plans Section
                 _buildSectionHeader('Subscriptions & Membership'),
@@ -1215,12 +998,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     icon: Icons.card_membership_rounded,
                     title: 'Billing & Subscriptions',
                     value: 'Manage monthly laundry plans & billing history',
+                    valueStyle: FoamText.bodyMd(color: AppColors.onSurface),
                     trailingWidget: _buildThemedPill('Manage'),
                     onTap: () => Navigator.pushNamed(context, BillingScreen.id),
                   ),
                 ]),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
                 // Partner Programs Section
                 _buildSectionHeader('Partner Programs'),
@@ -1230,12 +1014,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     icon: Icons.handshake_outlined,
                     title: 'Partner with Foam',
                     value: 'List your laundry store or deliver with us',
+                    valueStyle: FoamText.bodyMd(color: AppColors.onSurface),
                     trailingWidget: _buildThemedPill('Explore'),
                     onTap: () => PartnerSelectionModal.show(context),
                   ),
                 ]),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
                 // 3. Saved Address Section
                 _buildSectionHeader('Saved Address'),
@@ -1259,7 +1044,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ]),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
                 // 4. Security & Preferences
                 _buildSectionHeader('Security & Preferences'),
@@ -1269,60 +1054,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     icon: Icons.lock_rounded,
                     title: 'Account Password',
                     value: '••••••••••••',
+                    valueStyle: FoamText.monoMd(color: AppColors.onSurface),
                     trailingWidget: _buildThemedPill('Update'),
                     onTap: _showChangePasswordModal,
                   ),
                 ]),
 
-                const SizedBox(height: 28),
+                const SizedBox(height: 32),
 
-                // 5. Account Actions / Logout Button
+                // 5. Isolated Destructive Action
                 Material(
-                  color: Colors.transparent,
+                  color: AppColors.surfaceContainerLowest,
+                  borderRadius: FoamRadius.allXl,
                   child: InkWell(
                     onTap: _showLogoutConfirmation,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: FoamRadius.allXl,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          vertical: 15, horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFFECACA)),
-                      ),
+                          vertical: 16, horizontal: 24),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Icon(Icons.logout_rounded,
-                              color: Color(0xFFEF4444), size: 19),
+                              color: AppColors.error, size: 20),
                           const SizedBox(width: 8),
-                          Text(
-                            'Log Out',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFFEF4444),
-                            ),
-                          ),
+                          Text('Log Out',
+                              style: FoamText.labelLg(color: AppColors.error)),
                         ],
                       ),
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
 
                 Center(
                   child: TextButton(
                     onPressed: _showDeleteAccountConfirmation,
-                    child: Text(
-                      'Delete Account Permanently',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                        color: const Color(0xFF94A3B8),
-                      ),
-                    ),
+                    child: Text('Delete Account Permanently',
+                        style: FoamText.labelMd(
+                            color: AppColors.onSurfaceVariant)),
                   ),
                 ),
 
@@ -1338,35 +1109,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6.0),
-      child: Text(
-        title,
-        style: GoogleFonts.dmSans(
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
-          color: const Color(0xFF475569),
-          letterSpacing: -0.2,
-        ),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+      child: Text(title,
+          style: FoamText.labelMd(color: AppColors.onSurfaceVariant)),
     );
   }
 
   Widget _buildSectionCard(List<Widget> children) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allXl,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: FoamRadius.allXl,
         child: Column(
           children: children,
         ),
@@ -1377,30 +1133,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildCardDivider() {
     return const Divider(
       height: 1,
-      thickness: 0.6,
-      color: Color(0xFFF1F5F9),
-      indent: 62,
+      thickness: 1,
+      color: AppColors.surfaceContainerLow,
+      indent: 64,
       endIndent: 16,
     );
   }
 
   Widget _buildThemedPill(String text) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.primaryAccentColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: AppColors.primaryAccentColor.withValues(alpha: 0.2),
-        ),
+        color: AppColors.primaryTint,
+        borderRadius: FoamRadius.allMd,
       ),
-      child: Text(
-        text,
-        style: GoogleFonts.dmSans(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: AppColors.primaryAccentColor,
-        ),
+      child: Text(text, style: FoamText.labelMd(color: AppColors.primary)),
+    );
+  }
+
+  InputDecoration _fieldDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: FoamText.labelMd(color: AppColors.onSurfaceVariant),
+      filled: true,
+      fillColor: AppColors.surfaceContainerLow,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: FoamRadius.allMd,
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: FoamRadius.allMd,
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: FoamRadius.allMd,
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
       ),
     );
   }
@@ -1411,51 +1179,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
     Color? iconColor,
     required String title,
     required String value,
+    TextStyle? valueStyle,
     VoidCallback? onTap,
     Widget? trailingWidget,
   }) {
-    final bg =
-        iconBgColor ?? AppColors.primaryAccentColor.withValues(alpha: 0.1);
-    final fg = iconColor ?? AppColors.primaryAccentColor;
+    final bg = iconBgColor ?? AppColors.primaryTint;
+    final fg = iconColor ?? AppColors.primary;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(9),
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                   color: bg,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: FoamRadius.allMd,
                 ),
                 child: Icon(icon, color: fg, size: 20),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12,
-                        color: const Color(0xFF64748B),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      value,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0F172A),
-                      ),
-                    ),
+                    Text(title,
+                        style: FoamText.labelMd(
+                            color: AppColors.onSurfaceVariant)),
+                    const SizedBox(height: 4),
+                    Text(value, style: valueStyle ?? FoamText.titleMd()),
                   ],
                 ),
               ),
@@ -1463,9 +1220,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 trailingWidget
               else if (onTap != null)
                 const Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: 13,
-                  color: Color(0xFF94A3B8),
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: AppColors.onSurfaceVariant,
                 ),
             ],
           ),

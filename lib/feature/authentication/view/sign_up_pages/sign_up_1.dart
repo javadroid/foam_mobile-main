@@ -7,9 +7,7 @@ import 'package:foam_mobile/feature/authentication/controller/provider/authprovi
 import 'package:foam_mobile/feature/authentication/model/log_out_model.dart';
 import 'package:foam_mobile/feature/authentication/model/sign_up_model.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:foam_mobile/widgets/gradient_button.dart';
 import 'package:foam_mobile/widgets/message_handler.dart';
-import 'package:foam_mobile/widgets/my_text_field.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
@@ -316,185 +314,191 @@ class _SignUpPage1State extends State<SignUpPage1> {
     super.dispose();
   }
 
+  /// Reusable filled field matching the "Minimalist Calm" design:
+  /// a label above a soft-tinted, borderless input with a leading icon.
+  Widget _buildField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    required IconData icon,
+    FocusNode? focusNode,
+    TextInputAction? textInputAction,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: FoamText.labelMd(color: AppColors.onSurface)),
+        const SizedBox(height: 6),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainerLow,
+            borderRadius: FoamRadius.allMd,
+          ),
+          child: TextField(
+            controller: controller,
+            focusNode: focusNode,
+            textInputAction: textInputAction,
+            style: FoamText.bodyMd(color: AppColors.onSurface),
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 14.0, vertical: 16.0),
+              prefixIcon:
+                  Icon(icon, size: 20, color: AppColors.onSurfaceVariant),
+              hintText: hint,
+              hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ScaffoldMessenger(
       key: _scaffoldKey,
       child: Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                color: Color(0xFF0F172A), size: 20),
-            onPressed: () => Navigator.maybePop(context),
-          ),
-          title: widget.isFromProfile
-              ? Text(
-                  'Pickup Address',
-                  style: GoogleFonts.dmSans(
-                    color: const Color(0xFF0F172A),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                )
-              : null,
-          centerTitle: true,
-          actions: widget.isFromProfile
-              ? null
-              : [
-                  Container(
-                    margin: const EdgeInsets.symmetric(vertical: 12.0),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12.0, vertical: 4.0),
-                    decoration: BoxDecoration(
-                      color: AppColors.fadeBlueAccentColor,
-                      borderRadius: BorderRadius.circular(20.0),
-                    ),
-                    child: Text(
-                      'Step 2 of 2',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primaryAccentColor,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  TextButton(
-                    onPressed: () => LogoutClass.logOut2(context),
-                    child: Text(
-                      'Log Out',
-                      style: GoogleFonts.dmSans(
-                        color: const Color(0xFF94A3B8),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-        ),
+        backgroundColor: AppColors.surfaceContainerLowest,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 6.0, vertical: 8.0),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0, vertical: 20.0),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Progress Bar (100%) - only for signup onboarding
-                    if (!widget.isFromProfile) ...[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4.0),
-                          child: LinearProgressIndicator(
-                            value: 1.0,
-                            backgroundColor: const Color(0xFFE2E8F0),
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.primaryAccentColor,
+                    // ----------------------------------------------------
+                    // Header — back button + step pill + log out
+                    // ----------------------------------------------------
+                    Row(
+                      children: [
+                        Material(
+                          color: AppColors.surfaceContainerLow,
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => Navigator.maybePop(context),
+                            child: const SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: Icon(
+                                Icons.arrow_back_rounded,
+                                size: 20,
+                                color: AppColors.onSurfaceVariant,
+                              ),
                             ),
-                            minHeight: 4,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 20),
-                    ],
-
-                    // Header
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Pickup Address ',
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF0F172A),
-                              fontSize: 26,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.5,
+                        const Spacer(),
+                        if (!widget.isFromProfile) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12.0, vertical: 4.0),
+                            decoration: const BoxDecoration(
+                              color: AppColors.primaryTint,
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(999)),
+                            ),
+                            child: Text(
+                              'Step 2 of 2',
+                              style: FoamText.labelMd(color: AppColors.primary),
                             ),
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Auto-detect your location or type to search below. You can edit any field anytime.',
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              height: 1.4,
+                          const SizedBox(width: 12),
+                          TextButton(
+                            onPressed: () => LogoutClass.logOut2(context),
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size(0, 0),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: Text(
+                              'Log Out',
+                              style: FoamText.labelMd(
+                                  color: AppColors.onSurfaceVariant),
                             ),
                           ),
                         ],
-                      ),
+                      ],
                     ),
 
-                    const SizedBox(height: 16),
+                    // Progress bar (100%) — onboarding only
+                    if (!widget.isFromProfile) ...[
+                      const SizedBox(height: 16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(FoamRadius.sm),
+                        child: Container(
+                          height: 4,
+                          width: double.infinity,
+                          decoration: const BoxDecoration(
+                            gradient:
+                                LinearGradient(colors: AppColors.primaryGradient),
+                            color: AppColors.surfaceContainer,
+                          ),
+                        ),
+                      ),
+                    ],
 
-                    // Compact "Use Current Location" Button
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18.0),
+                    const SizedBox(height: 24),
+
+                    // Headline
+                    Text('Pickup Address', style: FoamText.displayLgMobile()),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Auto-detect your location or type to search below. You can edit any field anytime.',
+                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Use Current Location
+                    SizedBox(
+                      width: double.infinity,
                       child: Material(
-                        color: Colors.transparent,
+                        color: AppColors.primaryTint,
+                        borderRadius: FoamRadius.allMd,
                         child: InkWell(
                           onTap: isDetectingLocation
                               ? null
                               : _handleAutoDetectLocation,
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            height: 44,
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryAccentColor
-                                  .withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: AppColors.primaryAccentColor
-                                    .withValues(alpha: 0.28),
-                                width: 1.2,
-                              ),
-                            ),
+                          borderRadius: FoamRadius.allMd,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16.0, vertical: 14.0),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 if (isDetectingLocation) ...[
-                                  SizedBox(
-                                    width: 14,
-                                    height: 14,
+                                  const SizedBox(
+                                    width: 18,
+                                    height: 18,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
                                       valueColor: AlwaysStoppedAnimation<Color>(
-                                        AppColors.primaryAccentColor,
-                                      ),
+                                          AppColors.primary),
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
-                                ] else ...[
-                                  Icon(
-                                    Icons.my_location_rounded,
-                                    color: AppColors.primaryAccentColor,
-                                    size: 17,
+                                ] else
+                                  const Icon(
+                                    Icons.my_location,
+                                    size: 20,
+                                    color: AppColors.primary,
                                   ),
-                                  const SizedBox(width: 6),
-                                ],
+                                const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
                                     isDetectingLocation
                                         ? 'Detecting location...'
                                         : 'Use Current Location',
                                     overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.dmSans(
-                                      color: AppColors.primaryAccentColor,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13.5,
-                                    ),
+                                    style: FoamText.labelLg(
+                                        color: AppColors.primary),
                                   ),
                                 ),
                               ],
@@ -504,435 +508,424 @@ class _SignUpPage1State extends State<SignUpPage1> {
                       ),
                     ),
 
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 20),
 
                     // Divider
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 22.0),
-                      child: Row(
-                        children: [
-                          const Expanded(
-                              child: Divider(color: Color(0xFFE2E8F0))),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 12.0),
-                            child: Text(
-                              'OR ENTER / SEARCH ADDRESS',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF94A3B8),
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                          const Expanded(
-                              child: Divider(color: Color(0xFFE2E8F0))),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Street Address with Autocomplete
-                    MyTextField(
-                      controller: addressController,
-                      focusNode: addressFocusNode,
-                      labelText: 'Street Address / Search',
-                      hinText: 'Type an address or landmark...',
-                      textInputAction: TextInputAction.next,
-                      obscureText: false,
-                      isPassword: false,
-                      prefixIcon: const Icon(
-                        Icons.search_rounded,
-                        color: Color(0xFF94A3B8),
-                        size: 20,
-                      ),
-                    ),
-
-                    // Live search loading indicator
-                    if (_isSearchingSuggestions) ...[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 22.0, vertical: 4.0),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(2),
-                          child: LinearProgressIndicator(
-                            minHeight: 2,
-                            backgroundColor: const Color(0xFFE2E8F0),
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                                AppColors.primaryAccentColor),
-                          ),
-                        ),
-                      ),
-                    ],
-
-                    // Suggestions Dropdown Card
-                    if (_addressSuggestions.isNotEmpty) ...[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 18.0, vertical: 6.0),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.06),
-                                blurRadius: 14,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14.0, vertical: 10.0),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Suggested Locations',
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: const Color(0xFF64748B),
-                                      ),
-                                    ),
-                                    GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          _addressSuggestions =
-                                              <AddressSuggestion>[];
-                                        });
-                                      },
-                                      child: const Icon(Icons.close_rounded,
-                                          size: 16, color: Color(0xFF94A3B8)),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Divider(
-                                  height: 1, color: Color(0xFFF1F5F9)),
-                              ListView.separated(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: _addressSuggestions.length,
-                                separatorBuilder: (_, __) => const Divider(
-                                    height: 1, color: Color(0xFFF1F5F9)),
-                                itemBuilder: (BuildContext context, int index) {
-                                  final AddressSuggestion suggestion =
-                                      _addressSuggestions[index];
-                                  return ListTile(
-                                    dense: true,
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 14.0, vertical: 2.0),
-                                    leading: Container(
-                                      padding: const EdgeInsets.all(6),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.fadeBlueAccentColor,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.location_on_rounded,
-                                        size: 16,
-                                        color: AppColors.primaryAccentColor,
-                                      ),
-                                    ),
-                                    title: Text(
-                                      suggestion.title,
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: const Color(0xFF0F172A),
-                                      ),
-                                    ),
-                                    subtitle: Text(
-                                      suggestion.subtitle,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 12,
-                                        color: const Color(0xFF64748B),
-                                      ),
-                                    ),
-                                    onTap: () => _selectSuggestion(suggestion),
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-
-                    const SizedBox(height: 12),
-
-                    // City & LGA Row
                     Row(
                       children: [
-                        Expanded(
-                          child: MyTextField(
-                            controller: cityController,
-                            labelText: 'City',
-                            hinText: 'Port Harcourt',
-                            textInputAction: TextInputAction.next,
-                            obscureText: false,
-                            isPassword: false,
-                            padding: const EdgeInsets.only(left: 18, right: 6),
-                            prefixIcon: const Icon(
-                              Icons.location_city_rounded,
-                              color: Color(0xFF94A3B8),
-                              size: 20,
-                            ),
+                        const Expanded(
+                          child: Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: AppColors.outlineVariant,
                           ),
                         ),
-                        Expanded(
-                          child: MyTextField(
-                            controller: lgaController,
-                            labelText: 'LGA',
-                            hinText: 'Obio-Akpor',
-                            textInputAction: TextInputAction.next,
-                            obscureText: false,
-                            isPassword: false,
-                            padding: const EdgeInsets.only(left: 6, right: 18),
-                            prefixIcon: const Icon(
-                              Icons.map_outlined,
-                              color: Color(0xFF94A3B8),
-                              size: 20,
-                            ),
+                        Padding(
+                          padding:
+                              const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: Text(
+                            'or enter / search address',
+                            style: FoamText.labelMd(
+                                color: AppColors.onSurfaceVariant),
+                          ),
+                        ),
+                        const Expanded(
+                          child: Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: AppColors.outlineVariant,
                           ),
                         ),
                       ],
                     ),
 
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 20),
 
-                    // State
-                    MyTextField(
-                      controller: stateController,
-                      labelText: 'State',
-                      hinText: 'Rivers State',
+                    // Street Address / Search
+                    _buildField(
+                      controller: addressController,
+                      focusNode: addressFocusNode,
+                      label: 'Street Address / Search',
+                      hint: 'Type an address or landmark...',
+                      icon: Icons.search,
                       textInputAction: TextInputAction.next,
-                      obscureText: false,
-                      isPassword: false,
-                      prefixIcon: const Icon(
-                        Icons.flag_outlined,
-                        color: Color(0xFF94A3B8),
-                        size: 20,
-                      ),
                     ),
 
-                    const SizedBox(height: 12),
-
-                    // Special Instructions
-                    MyTextField(
-                      controller: instructionController,
-                      labelText: 'Pickup & Delivery Notes (Optional)',
-                      hinText: 'e.g. Leave with gate security, Apartment 4B',
-                      textInputAction: TextInputAction.done,
-                      obscureText: false,
-                      isPassword: false,
-                      prefixIcon: const Icon(
-                        Icons.note_alt_outlined,
-                        color: Color(0xFF94A3B8),
-                        size: 20,
-                      ),
-                    ),
-
-                    // GPS Pin Badge
-                    if (latitude != null && longitude != null) ...[
-                      const SizedBox(height: 12),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12.0, vertical: 8.0),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF0FDF4),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFFBBF7D0)),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.check_circle_rounded,
-                                  size: 16, color: Color(0xFF16A34A)),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'GPS Pin Tagged: (${latitude!.toStringAsFixed(4)}, ${longitude!.toStringAsFixed(4)})',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF15803D),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                    // Live search loading indicator
+                    if (_isSearchingSuggestions) ...[
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: const LinearProgressIndicator(
+                          minHeight: 2,
+                          backgroundColor: AppColors.surfaceContainer,
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(AppColors.primary),
                         ),
                       ),
                     ],
 
-                    const SizedBox(height: 32),
-
-                    // Submit Button
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                      child: GradientButton(
-                        isLoading: loading,
-                        onPressed: () async {
-                          final street = addressController.text.trim();
-                          final city = cityController.text.trim();
-                          final state = stateController.text.trim();
-                          final lga = lgaController.text.trim();
-                          final instructions =
-                              instructionController.text.trim();
-
-                          if (street.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content:
-                                    Text('Please enter your street address'),
-                                backgroundColor: Colors.redAccent,
-                              ),
-                            );
-                            return;
-                          }
-                          if (city.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Please enter your city'),
-                                backgroundColor: Colors.redAccent,
-                              ),
-                            );
-                            return;
-                          }
-
-                          setState(() {
-                            loading = true;
-                          });
-
-                          if (widget.isFromProfile) {
-                            final auth = Provider.of<AuthProvider>(context,
-                                listen: false);
-                            try {
-                              final res = await http.post(
-                                Uri.parse("${Constants.url}/api/user/address"),
-                                headers: {
-                                  "Authorization":
-                                      "Bearer ${HiveClass.getToken()}",
-                                  "Accept": "application/json",
-                                  "Content-Type": "application/json",
-                                },
-                                body: jsonEncode({
-                                  "street": street,
-                                  "city": city,
-                                  "state": state.isNotEmpty ? state : null,
-                                  "lga": lga.isNotEmpty ? lga : null,
-                                  "postalCode": instructions,
-                                  "country": "Nigeria",
-                                  "latitude": latitude ?? 0,
-                                  "longitude": longitude ?? 0,
-                                }),
-                              );
-                              final data = json.decode(res.body);
-
-                              if (res.statusCode == 200 ||
-                                  res.statusCode == 201) {
-                                auth.fillAddress(
-                                  street,
-                                  city,
-                                  instructions,
-                                  "Nigeria",
-                                  state: state,
-                                  lga: lga,
-                                  latitude: latitude,
-                                  longitude: longitude,
-                                );
-
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        data["message"] ??
-                                            'Pickup address updated successfully!',
-                                        style: GoogleFonts.dmSans(
-                                            fontWeight: FontWeight.w600),
-                                      ),
-                                      backgroundColor: const Color(0xFF10B981),
-                                      behavior: SnackBarBehavior.floating,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                    ),
-                                  );
-                                  Navigator.pop(context, true);
-                                }
-                              } else {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        data["error"] ??
-                                            'Could not save address. Please try again.',
-                                        style: GoogleFonts.dmSans(
-                                            fontWeight: FontWeight.w600),
-                                      ),
-                                      backgroundColor: const Color(0xFFEF4444),
-                                      behavior: SnackBarBehavior.floating,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                    ),
-                                  );
-                                }
-                              }
-                            } catch (e) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Network error: $e'),
-                                    backgroundColor: const Color(0xFFEF4444),
-                                    behavior: SnackBarBehavior.floating,
+                    // Suggestions dropdown card
+                    if (_addressSuggestions.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLowest,
+                          borderRadius: FoamRadius.allMd,
+                          border: Border.all(color: AppColors.outlineVariant),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.06),
+                              blurRadius: 14,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14.0, vertical: 10.0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Suggested Locations',
+                                    style: FoamText.labelSm(
+                                        color: AppColors.onSurfaceVariant),
                                   ),
+                                  GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        _addressSuggestions =
+                                            <AddressSuggestion>[];
+                                      });
+                                    },
+                                    child: const Icon(
+                                      Icons.close_rounded,
+                                      size: 16,
+                                      color: AppColors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Divider(
+                                height: 1, color: AppColors.outlineVariant),
+                            ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: _addressSuggestions.length,
+                              separatorBuilder: (_, __) => const Divider(
+                                  height: 1, color: AppColors.outlineVariant),
+                              itemBuilder: (BuildContext context, int index) {
+                                final AddressSuggestion suggestion =
+                                    _addressSuggestions[index];
+                                return ListTile(
+                                  dense: true,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 14.0, vertical: 2.0),
+                                  leading: const Icon(
+                                    Icons.location_on_outlined,
+                                    size: 20,
+                                    color: AppColors.primary,
+                                  ),
+                                  title: Text(
+                                    suggestion.title,
+                                    style: FoamText.labelMd(
+                                        color: AppColors.onSurface),
+                                  ),
+                                  subtitle: Text(
+                                    suggestion.subtitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: FoamText.bodyMd(
+                                        color: AppColors.onSurfaceVariant),
+                                  ),
+                                  onTap: () => _selectSuggestion(suggestion),
                                 );
-                              }
-                            } finally {
-                              if (mounted) {
-                                setState(() {
-                                  loading = false;
-                                });
-                              }
-                            }
-                          } else {
-                            await SignUpModel.getInputAddress(
-                              context,
-                              street,
-                              city,
-                              instructionController.text.trim(),
-                              'Nigeria',
-                              _scaffoldKey,
-                              state: stateController.text.trim(),
-                              lga: lgaController.text.trim(),
-                              latitude: latitude ?? 0,
-                              longitude: longitude ?? 0,
-                            );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
 
-                            if (mounted) {
-                              setState(() {
-                                loading = false;
-                              });
-                            }
-                          }
-                        },
-                        text: widget.isFromProfile
-                            ? 'Save Pickup Address'
-                            : 'Complete Registration',
+                    const SizedBox(height: 16),
+
+                    // City & LGA
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _buildField(
+                            controller: cityController,
+                            label: 'City',
+                            hint: 'Port Harcourt',
+                            icon: Icons.location_city,
+                            textInputAction: TextInputAction.next,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildField(
+                            controller: lgaController,
+                            label: 'LGA',
+                            hint: 'Obio-Akpor',
+                            icon: Icons.map_outlined,
+                            textInputAction: TextInputAction.next,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // State
+                    _buildField(
+                      controller: stateController,
+                      label: 'State',
+                      hint: 'Rivers State',
+                      icon: Icons.flag_outlined,
+                      textInputAction: TextInputAction.next,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Pickup & Delivery Notes
+                    _buildField(
+                      controller: instructionController,
+                      label: 'Pickup & Delivery Notes (Optional)',
+                      hint: 'e.g. Leave with gate security, Apartment 4B',
+                      icon: Icons.edit_note,
+                      textInputAction: TextInputAction.done,
+                    ),
+
+                    // GPS Pin Badge
+                    if (latitude != null && longitude != null) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12.0, vertical: 8.0),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTint,
+                          borderRadius: BorderRadius.circular(FoamRadius.base),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.check_circle_rounded,
+                                size: 16, color: AppColors.primary),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'GPS Pin Tagged: (${latitude!.toStringAsFixed(4)}, ${longitude!.toStringAsFixed(4)})',
+                                style: FoamText.labelMd(
+                                    color: AppColors.primary),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+
+                    const SizedBox(height: 28),
+
+                    // Primary CTA
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: InkWell(
+                        onTap: loading
+                            ? null
+                            : () async {
+                                final street = addressController.text.trim();
+                                final city = cityController.text.trim();
+                                final state = stateController.text.trim();
+                                final lga = lgaController.text.trim();
+                                final instructions =
+                                    instructionController.text.trim();
+
+                                if (street.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                          'Please enter your street address'),
+                                      backgroundColor: Colors.redAccent,
+                                    ),
+                                  );
+                                  return;
+                                }
+                                if (city.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Please enter your city'),
+                                      backgroundColor: Colors.redAccent,
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                setState(() {
+                                  loading = true;
+                                });
+
+                                if (widget.isFromProfile) {
+                                  final auth = Provider.of<AuthProvider>(
+                                      context,
+                                      listen: false);
+                                  try {
+                                    final res = await http.post(
+                                      Uri.parse(
+                                          "${Constants.url}/api/user/address"),
+                                      headers: {
+                                        "Authorization":
+                                            "Bearer ${HiveClass.getToken()}",
+                                        "Accept": "application/json",
+                                        "Content-Type": "application/json",
+                                      },
+                                      body: jsonEncode({
+                                        "street": street,
+                                        "city": city,
+                                        "state":
+                                            state.isNotEmpty ? state : null,
+                                        "lga": lga.isNotEmpty ? lga : null,
+                                        "postalCode": instructions,
+                                        "country": "Nigeria",
+                                        "latitude": latitude ?? 0,
+                                        "longitude": longitude ?? 0,
+                                      }),
+                                    );
+                                    final data = json.decode(res.body);
+
+                                    if (res.statusCode == 200 ||
+                                        res.statusCode == 201) {
+                                      auth.fillAddress(
+                                        street,
+                                        city,
+                                        instructions,
+                                        "Nigeria",
+                                        state: state,
+                                        lga: lga,
+                                        latitude: latitude,
+                                        longitude: longitude,
+                                      );
+
+                                      if (context.mounted) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              data["message"] ??
+                                                  'Pickup address updated successfully!',
+                                              style: GoogleFonts.dmSans(
+                                                  fontWeight: FontWeight.w600),
+                                            ),
+                                            backgroundColor:
+                                                const Color(0xFF10B981),
+                                            behavior:
+                                                SnackBarBehavior.floating,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                          ),
+                                        );
+                                        Navigator.pop(context, true);
+                                      }
+                                    } else {
+                                      if (context.mounted) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              data["error"] ??
+                                                  'Could not save address. Please try again.',
+                                              style: GoogleFonts.dmSans(
+                                                  fontWeight: FontWeight.w600),
+                                            ),
+                                            backgroundColor:
+                                                const Color(0xFFEF4444),
+                                            behavior:
+                                                SnackBarBehavior.floating,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    }
+                                  } catch (e) {
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text('Network error: $e'),
+                                          backgroundColor:
+                                              const Color(0xFFEF4444),
+                                          behavior:
+                                              SnackBarBehavior.floating,
+                                        ),
+                                      );
+                                    }
+                                  } finally {
+                                    if (mounted) {
+                                      setState(() {
+                                        loading = false;
+                                      });
+                                    }
+                                  }
+                                } else {
+                                  await SignUpModel.getInputAddress(
+                                    context,
+                                    street,
+                                    city,
+                                    instructionController.text.trim(),
+                                    'Nigeria',
+                                    _scaffoldKey,
+                                    state: stateController.text.trim(),
+                                    lga: lgaController.text.trim(),
+                                    latitude: latitude ?? 0,
+                                    longitude: longitude ?? 0,
+                                  );
+
+                                  if (mounted) {
+                                    setState(() {
+                                      loading = false;
+                                    });
+                                  }
+                                }
+                              },
+                        borderRadius: FoamRadius.allMd,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: FoamRadius.allMd,
+                            gradient: const LinearGradient(
+                              colors: AppColors.primaryGradient,
+                            ),
+                          ),
+                          child: Center(
+                            child: loading
+                                ? const SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                          Colors.white),
+                                    ),
+                                  )
+                                : Text(
+                                    widget.isFromProfile
+                                        ? 'Save Pickup Address'
+                                        : 'Complete Registration',
+                                    style:
+                                        FoamText.labelLg(color: Colors.white),
+                                  ),
+                          ),
+                        ),
                       ),
                     ),
 

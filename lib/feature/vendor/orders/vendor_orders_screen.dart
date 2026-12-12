@@ -400,7 +400,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        order.id,
+                        order.displayId,
                         style: GoogleFonts.dmSans(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
@@ -439,6 +439,29 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.person_outline_rounded,
+                        size: 15,
+                        color: VendorColors.textMuted,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          order.customerName,
+                          style: GoogleFonts.dmSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: VendorColors.textMuted,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

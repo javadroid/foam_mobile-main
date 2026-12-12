@@ -13,7 +13,6 @@ import 'package:foam_mobile/widgets/message_handler.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:foam_mobile/widgets/foam_payment_sheet.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:foam_mobile/core/services/foam_payment_service.dart';
 
 class PickupAddressScreen extends StatefulWidget {
@@ -354,15 +353,17 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
       child: ScaffoldMessenger(
         key: scaffoldKey,
         child: Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.background,
           appBar: AppBar(
-            elevation: 0.5,
-            backgroundColor: Colors.white,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            surfaceTintColor: Colors.transparent,
+            backgroundColor: AppColors.background,
             leading: IconButton(
               icon: const Icon(
                 Icons.arrow_back_ios_new,
-                color: Color(0xFF212828),
-                size: 20,
+                color: AppColors.onSurface,
+                size: 18,
               ),
               onPressed: () {
                 if (Navigator.canPop(context)) {
@@ -374,11 +375,9 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
             ),
           title: Text(
             'Pickup & Delivery Details',
-            style: GoogleFonts.dmSans(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: const Color(0xFF212828),
-            ),
+            style: FoamText.titleLg(
+              color: AppColors.onSurface,
+            ).copyWith(fontSize: 19, letterSpacing: -0.2),
           ),
           centerTitle: false,
         ),
@@ -392,10 +391,8 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                 // 1. Pickup Address Section Header
                 Text(
                   'Pickup & Delivery Address',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF212828),
+                  style: FoamText.titleMd(
+                    color: AppColors.onSurface,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -407,26 +404,31 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF9FAFB),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: const Color(0xFFE4E4E4), width: 0.8),
+                      color: AppColors.surfaceContainerLowest,
+                      borderRadius: FoamRadius.allLg,
+                      border: Border.all(color: AppColors.outlineVariant),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.home_outlined,
-                            color: Color(0xFF00AABC), size: 20),
-                        const SizedBox(width: 10),
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: const BoxDecoration(
+                            color: AppColors.primaryTint,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(Icons.home_outlined,
+                              color: AppColors.primary, size: 20),
+                        ),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'Profile Address',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
-                                  color: const Color(0xFF5E5E5E),
+                                style: FoamText.labelMd(
+                                  color: AppColors.onSurfaceVariant,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -434,10 +436,8 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                                 authProvider.addressStreet,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF212828),
+                                style: FoamText.labelLg(
+                                  color: AppColors.onSurface,
                                 ),
                               ),
                             ],
@@ -455,10 +455,8 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                           },
                           child: Text(
                             'Use',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF00AABC),
+                            style: FoamText.labelLg(
+                              color: AppColors.primary,
                             ),
                           ),
                         ),
@@ -471,17 +469,16 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                 // Auto-Detect Location Button
                 InkWell(
                   onTap: _isDetectingLocation ? null : _handleAutoDetect,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: FoamRadius.all,
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
-                        vertical: 11, horizontal: 14),
+                        vertical: 12, horizontal: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE5F7F8),
-                      borderRadius: BorderRadius.circular(8),
+                      color: AppColors.primaryTint,
+                      borderRadius: FoamRadius.all,
                       border: Border.all(
-                        color: const Color(0xFF00AABC).withValues(alpha: 0.25),
-                        width: 0.8,
+                        color: AppColors.aquaCyan.withValues(alpha: 0.25),
                       ),
                     ),
                     child: Row(
@@ -493,13 +490,13 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                             height: 16,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Color(0xFF00AABC),
+                              color: AppColors.primary,
                             ),
                           )
                         else
                           const Icon(
                             Icons.my_location,
-                            color: Color(0xFF00AABC),
+                            color: AppColors.primary,
                             size: 17,
                           ),
                         const SizedBox(width: 8),
@@ -507,10 +504,8 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                           _isDetectingLocation
                               ? 'Detecting current location...'
                               : 'Auto-detect My Location',
-                          style: GoogleFonts.dmSans(
-                            color: const Color(0xFF00AABC),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13.5,
+                          style: FoamText.labelLg(
+                            color: AppColors.primary,
                           ),
                         ),
                       ],
@@ -523,25 +518,24 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                 // Search or Enter Address
                 TextField(
                   controller: _addressController,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 14,
-                    color: const Color(0xFF212828),
+                  style: FoamText.bodyMd(
+                    color: AppColors.onSurface,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Type street or house address...',
-                    hintStyle: GoogleFonts.dmSans(
-                      fontSize: 13.5,
-                      color: const Color(0xFF9E9E9E),
+                    hintStyle: FoamText.bodyMd(
+                      color: AppColors.onSurfaceVariant,
                     ),
                     prefixIcon: const Icon(
                       Icons.search,
                       size: 20,
-                      color: Color(0xFF757575),
+                      color: AppColors.onSurfaceVariant,
                     ),
                     suffixIcon: _addressController.text.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.clear,
-                                size: 18, color: Color(0xFF757575)),
+                                size: 18,
+                                color: AppColors.onSurfaceVariant),
                             onPressed: () {
                               setState(() {
                                 _addressController.clear();
@@ -553,23 +547,23 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                           )
                         : null,
                     filled: true,
-                    fillColor: const Color(0xFFF9FAFB),
+                    fillColor: AppColors.surfaceContainerLowest,
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                          color: Color(0xFFE4E4E4), width: 0.8),
+                      borderRadius: FoamRadius.all,
+                      borderSide:
+                          const BorderSide(color: AppColors.outlineVariant),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                          color: Color(0xFFE4E4E4), width: 0.8),
+                      borderRadius: FoamRadius.all,
+                      borderSide:
+                          const BorderSide(color: AppColors.outlineVariant),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: FoamRadius.all,
                       borderSide: const BorderSide(
-                          color: Color(0xFF00AABC), width: 1.2),
+                          color: AppColors.primary, width: 1.2),
                     ),
                   ),
                 ),
@@ -590,13 +584,12 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                   Container(
                     margin: const EdgeInsets.only(top: 4),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: const Color(0xFFE4E4E4), width: 0.8),
+                      color: AppColors.surfaceContainerLowest,
+                      borderRadius: FoamRadius.all,
+                      border: Border.all(color: AppColors.outlineVariant),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
+                          color: Colors.black.withValues(alpha: 0.04),
                           blurRadius: 8,
                           offset: const Offset(0, 3),
                         ),
@@ -613,10 +606,8 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                             children: [
                               Text(
                                 'Suggested Addresses',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF757575),
+                                style: FoamText.labelMd(
+                                  color: AppColors.onSurfaceVariant,
                                 ),
                               ),
                               GestureDetector(
@@ -626,18 +617,20 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                                   });
                                 },
                                 child: const Icon(Icons.close,
-                                    size: 16, color: Color(0xFF757575)),
+                                    size: 16,
+                                    color: AppColors.onSurfaceVariant),
                               ),
                             ],
                           ),
                         ),
-                        const Divider(height: 1, color: Color(0xFFE4E4E4)),
+                        const Divider(
+                            height: 1, color: AppColors.outlineVariant),
                         ListView.separated(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: _addressSuggestions.length,
                           separatorBuilder: (_, __) => const Divider(
-                              height: 1, color: Color(0xFFE4E4E4)),
+                              height: 1, color: AppColors.outlineVariant),
                           itemBuilder: (context, index) {
                             final suggestion = _addressSuggestions[index];
                             return ListTile(
@@ -647,30 +640,27 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                               leading: Container(
                                 padding: const EdgeInsets.all(5),
                                 decoration: const BoxDecoration(
-                                  color: Color(0xFFE5F7F8),
+                                  color: AppColors.primaryTint,
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(
                                   Icons.location_on_outlined,
                                   size: 16,
-                                  color: Color(0xFF00AABC),
+                                  color: AppColors.primary,
                                 ),
                               ),
                               title: Text(
                                 suggestion.title,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF212828),
+                                style: FoamText.labelLg(
+                                  color: AppColors.onSurface,
                                 ),
                               ),
                               subtitle: Text(
                                 suggestion.subtitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 11,
-                                  color: const Color(0xFF757575),
+                                style: FoamText.labelMd(
+                                  color: AppColors.onSurfaceVariant,
                                 ),
                               ),
                               onTap: () => _selectSuggestion(suggestion),
@@ -687,10 +677,8 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                 // 2. Schedule Section
                 Text(
                   'Pickup Schedule',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF212828),
+                  style: FoamText.titleMd(
+                    color: AppColors.onSurface,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -698,29 +686,29 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                 // Pickup Date Picker Card
                 InkWell(
                   onTap: () => _selectDate(context),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: FoamRadius.allLg,
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: const Color(0xFFE4E4E4), width: 0.8),
+                      color: AppColors.surfaceContainerLowest,
+                      borderRadius: FoamRadius.allLg,
+                      border: Border.all(color: AppColors.outlineVariant),
                     ),
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(7),
+                          width: 40,
+                          height: 40,
                           decoration: const BoxDecoration(
-                            color: Color(0xFFE5F7F8),
+                            color: AppColors.primaryTint,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.calendar_today_rounded,
-                            size: 16,
-                            color: Color(0xFF00AABC),
+                            size: 18,
+                            color: AppColors.primary,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -731,24 +719,21 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                               Text(
                                 DateFormat('EEEE, MMMM d, yyyy')
                                     .format(selectedDate),
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF212828),
+                                style: FoamText.labelLg(
+                                  color: AppColors.onSurface,
                                 ),
                               ),
                               Text(
                                 'Tap to choose pickup day',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 11.5,
-                                  color: const Color(0xFF757575),
+                                style: FoamText.labelMd(
+                                  color: AppColors.onSurfaceVariant,
                                 ),
                               ),
                             ],
                           ),
                         ),
                         const Icon(Icons.arrow_forward_ios_rounded,
-                            size: 13, color: Color(0xFF9E9E9E)),
+                            size: 13, color: AppColors.onSurfaceVariant),
                       ],
                     ),
                   ),
@@ -759,10 +744,8 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                 // Pickup Time Window
                 Text(
                   'Pickup Time Window (optional)',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF5E5E5E),
+                  style: FoamText.labelMd(
+                    color: AppColors.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -771,32 +754,30 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                     Expanded(
                       child: InkWell(
                         onTap: () => _selectTime(context, true),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: FoamRadius.all,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 11),
+                              horizontal: 12, vertical: 12),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
+                            color: AppColors.surfaceContainerLowest,
+                            borderRadius: FoamRadius.all,
                             border: Border.all(
-                                color: const Color(0xFFE4E4E4), width: 0.8),
+                                color: AppColors.outlineVariant),
                           ),
                           child: Row(
                             children: [
                               const Icon(Icons.access_time_rounded,
-                                  size: 16, color: Color(0xFF00AABC)),
+                                  size: 16, color: AppColors.primary),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   fromTime != null
                                       ? fromTime!.format(context)
                                       : 'Start Time',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                                  style: FoamText.labelLg(
                                     color: fromTime != null
-                                        ? const Color(0xFF212828)
-                                        : const Color(0xFF9E9E9E),
+                                        ? AppColors.onSurface
+                                        : AppColors.onSurfaceVariant,
                                   ),
                                 ),
                               ),
@@ -809,32 +790,30 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                     Expanded(
                       child: InkWell(
                         onTap: () => _selectTime(context, false),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: FoamRadius.all,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 11),
+                              horizontal: 12, vertical: 12),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
+                            color: AppColors.surfaceContainerLowest,
+                            borderRadius: FoamRadius.all,
                             border: Border.all(
-                                color: const Color(0xFFE4E4E4), width: 0.8),
+                                color: AppColors.outlineVariant),
                           ),
                           child: Row(
                             children: [
                               const Icon(Icons.access_time_filled_rounded,
-                                  size: 16, color: Color(0xFF00AABC)),
+                                  size: 16, color: AppColors.primary),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   toTime != null
                                       ? toTime!.format(context)
                                       : 'End Time',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                                  style: FoamText.labelLg(
                                     color: toTime != null
-                                        ? const Color(0xFF212828)
-                                        : const Color(0xFF9E9E9E),
+                                        ? AppColors.onSurface
+                                        : AppColors.onSurfaceVariant,
                                   ),
                                 ),
                               ),
@@ -851,38 +830,36 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                 // Delivery Date (Optional)
                 Text(
                   'Estimated Delivery Date',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF5E5E5E),
+                  style: FoamText.labelMd(
+                    color: AppColors.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 6),
                 InkWell(
                   onTap: () => _selectDeliveryDate(context),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: FoamRadius.allLg,
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: const Color(0xFFE4E4E4), width: 0.8),
+                      color: AppColors.surfaceContainerLowest,
+                      borderRadius: FoamRadius.allLg,
+                      border: Border.all(color: AppColors.outlineVariant),
                     ),
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(7),
+                          width: 40,
+                          height: 40,
                           decoration: const BoxDecoration(
-                            color: Color(0xFFDCFCE7),
+                            color: Color(0xFFE8F8EE),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.local_shipping_outlined,
-                            size: 16,
-                            color: Color(0xFF15803D),
+                            size: 18,
+                            color: Color(0xFF16A34A),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -895,28 +872,25 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                                     ? DateFormat('EEEE, MMMM d, yyyy')
                                         .format(deliveryDate!)
                                     : 'Select estimated delivery date',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                                style: FoamText.labelLg(
                                   color: deliveryDate != null
-                                      ? const Color(0xFF212828)
-                                      : const Color(0xFF9E9E9E),
+                                      ? AppColors.onSurface
+                                      : AppColors.onSurfaceVariant,
                                 ),
                               ),
                               Text(
                                 deliveryDate != null
                                     ? 'Tap to change delivery date'
                                     : 'Optional standard 2-day return',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 11.5,
-                                  color: const Color(0xFF757575),
+                                style: FoamText.labelMd(
+                                  color: AppColors.onSurfaceVariant,
                                 ),
                               ),
                             ],
                           ),
                         ),
                         const Icon(Icons.arrow_forward_ios_rounded,
-                            size: 13, color: Color(0xFF9E9E9E)),
+                            size: 13, color: AppColors.onSurfaceVariant),
                       ],
                     ),
                   ),
@@ -929,10 +903,9 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border:
-                        Border.all(color: const Color(0xFFE4E4E4), width: 0.8),
+                    color: AppColors.surfaceContainerLowest,
+                    borderRadius: FoamRadius.allLg,
+                    border: Border.all(color: AppColors.outlineVariant),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -942,10 +915,8 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                         children: [
                           Text(
                             'Total to Pay',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 13,
-                              color: const Color(0xFF5E5E5E),
-                              fontWeight: FontWeight.w500,
+                            style: FoamText.labelLg(
+                              color: AppColors.onSurface,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -953,44 +924,34 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                             widget.noFolding
                                 ? 'No Folding'
                                 : 'Standard Care Included',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 11.5,
-                              color: const Color(0xFF9E9E9E),
+                            style: FoamText.labelMd(
+                              color: AppColors.onSurfaceVariant,
                             ),
                           ),
                         ],
                       ),
                       Text(
                         '₦${currencyFormatter.format(effectiveAmount)}',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF00AABC),
-                        ),
+                        style: FoamText.titleLg(
+                          color: AppColors.primary,
+                        ).copyWith(fontWeight: FontWeight.w800),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 26),
 
-                // Modern Pay Button (Foam gradient theme)
-                Container(
+                // Pay Button
+                SizedBox(
                   width: double.infinity,
                   height: 53,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF00AABC), Color(0xFFC5EFF3)],
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      shadowColor: Colors.transparent,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: FoamRadius.all,
                       ),
                     ),
                     onPressed: isLoading ? null : _handlePayment,
@@ -999,17 +960,14 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                             width: 24,
                             height: 24,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: AppColors.onPrimary,
                               strokeWidth: 2,
                             ),
                           )
                         : Text(
                             'Pay ₦${currencyFormatter.format(effectiveAmount)}',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                              letterSpacing: 0.6,
+                            style: FoamText.titleMd(
+                              color: AppColors.onPrimary,
                             ),
                           ),
                   ),

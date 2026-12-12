@@ -26,6 +26,7 @@ import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
 import 'package:foam_mobile/feature/rider/models/rider_models.dart';
 import 'package:foam_mobile/feature/rider/views/rider_dashboard_screen.dart';
 import 'package:foam_mobile/feature/authentication/view/verify_pages/verification_screen.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_main_screen.dart';
 
 class LoginClass {
   static Future<void> login(BuildContext context, String email, String password,
@@ -220,6 +221,15 @@ class LoginClass {
             (Route<dynamic> route) => false,
           );
         }
+        return;
+      }
+
+      if (user["role"] == 'SERVICE_PROVIDER' || authProvider.isServiceProvider) {
+        AppFullScreenLoader.hide(context);
+        Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(
+          SPMainScreen.id,
+          (Route<dynamic> route) => false,
+        );
         return;
       }
 

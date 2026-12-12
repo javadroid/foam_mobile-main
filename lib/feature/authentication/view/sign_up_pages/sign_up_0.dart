@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:foam_mobile/feature/authentication/controller/social_auth_service.dart';
 import 'package:foam_mobile/feature/authentication/model/sign_up_model.dart';
 import 'package:foam_mobile/feature/authentication/view/auth_pages/login_or_register_page.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:foam_mobile/widgets/gradient_button.dart';
-import 'package:foam_mobile/widgets/login_with_button.dart';
-import 'package:foam_mobile/widgets/my_text_field.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class SignUpPage0 extends StatefulWidget {
@@ -36,6 +34,9 @@ class _SignUpPage0State extends State<SignUpPage0> {
   bool _loading = false;
   bool _isGoogleLoading = false;
   bool _isAppleLoading = false;
+
+  bool _obscurePassword = true;
+  bool _obscureConfirm = true;
 
   @override
   void dispose() {
@@ -152,352 +153,289 @@ class _SignUpPage0State extends State<SignUpPage0> {
     return ScaffoldMessenger(
       key: _scaffoldKey,
       child: Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFF0F172A), size: 20),
-            onPressed: () {
-              if (Navigator.canPop(context)) {
-                Navigator.pop(context);
-              } else {
-                _navigateToLogin();
-              }
-            },
-          ),
-          actions: [
-            Container(
-              margin: const EdgeInsets.only(right: 18.0, top: 12.0, bottom: 12.0),
-              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-              decoration: BoxDecoration(
-                color: AppColors.fadeBlueAccentColor,
-                borderRadius: BorderRadius.circular(20.0),
-              ),
-              child: Text(
-                'Step 1 of 2',
-                style: GoogleFonts.dmSans(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryAccentColor,
-                ),
-              ),
-            ),
-          ],
-        ),
+        backgroundColor: AppColors.surfaceContainerLowest,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 8.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24.0,
+                vertical: 20.0,
+              ),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
+                constraints: const BoxConstraints(maxWidth: 440),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Progress Bar
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(4.0),
-                        child: LinearProgressIndicator(
-                          value: 0.5,
-                          backgroundColor: const Color(0xFFE2E8F0),
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            AppColors.primaryAccentColor,
-                          ),
-                          minHeight: 4,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    // Headline
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Create Account ✨',
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF0F172A),
-                              fontSize: 26,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Join Foam for fast, premium laundry pickup & delivery.',
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Name Row (First + Last Name)
+                    // Top Navigation & Step Pill
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Expanded(
-                          child: MyTextField(
-                            controller: _firstNameController,
-                            labelText: 'First Name',
-                            hinText: 'e.g. John',
-                            textInputAction: TextInputAction.next,
-                            obscureText: false,
-                            isPassword: false,
-                            prefixIcon: const Icon(
-                              Icons.person_outline_rounded,
-                              color: Color(0xFF94A3B8),
-                              size: 20,
-                            ),
+                        _buildBackButton(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12.0,
+                            vertical: 4.0,
                           ),
-                        ),
-                        Expanded(
-                          child: MyTextField(
-                            controller: _lastNameController,
-                            labelText: 'Last Name',
-                            hinText: 'e.g. Doe',
-                            textInputAction: TextInputAction.next,
-                            obscureText: false,
-                            isPassword: false,
-                            prefixIcon: const Icon(
-                              Icons.person_outline_rounded,
-                              color: Color(0xFF94A3B8),
-                              size: 20,
-                            ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryTint,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            'Step 1 of 2',
+                            style: FoamText.labelMd(color: AppColors.primary),
                           ),
                         ),
                       ],
                     ),
 
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
 
-                    // Phone Number
-                    MyTextField(
-                      controller: _phoneNumberController,
-                      labelText: 'Phone Number',
-                      hinText: '08012345678',
-                      keyboardType: TextInputType.phone,
-                      textInputAction: TextInputAction.next,
-                      obscureText: false,
-                      isPassword: false,
-                      prefixIcon: const Icon(
-                        Icons.phone_outlined,
-                        color: Color(0xFF94A3B8),
-                        size: 20,
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Email Address
-                    MyTextField(
-                      controller: _emailController,
-                      labelText: 'Email Address',
-                      hinText: 'name@example.com',
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      obscureText: false,
-                      isPassword: false,
-                      prefixIcon: const Icon(
-                        Icons.mail_outline_rounded,
-                        color: Color(0xFF94A3B8),
-                        size: 20,
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Password
-                    MyTextField(
-                      controller: _passwordController,
-                      labelText: 'Password',
-                      hinText: 'At least 8 characters',
-                      textInputAction: TextInputAction.next,
-                      obscureText: true,
-                      isPassword: true,
-                      prefixIcon: const Icon(
-                        Icons.lock_outline_rounded,
-                        color: Color(0xFF94A3B8),
-                        size: 20,
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Confirm Password
-                    MyTextField(
-                      controller: _confirmPasswordController,
-                      labelText: 'Confirm Password',
-                      hinText: 'Re-enter your password',
-                      textInputAction: TextInputAction.done,
-                      obscureText: true,
-                      isPassword: true,
-                      prefixIcon: const Icon(
-                        Icons.lock_outline_rounded,
-                        color: Color(0xFF94A3B8),
-                        size: 20,
-                      ),
-                    ),
-
-                    const SizedBox(height: 28),
-
-                    // Next Button
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                      child: GradientButton(
-                        text: 'Continue to Address',
-                        isLoading: _loading,
-                        onPressed: _handleSignUp,
+                    // Progress Bar (50%)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: Container(
+                        height: 4,
+                        width: double.infinity,
+                        color: AppColors.surfaceContainer,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FractionallySizedBox(
+                            widthFactor: 0.5,
+                            heightFactor: 1,
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: AppColors.primaryGradient,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
 
                     const SizedBox(height: 24),
 
-                    // "OR SIGN UP WITH" Divider
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 22.0),
-                      child: Row(
-                        children: [
-                          const Expanded(
-                            child: Divider(
-                              color: Color(0xFFE2E8F0),
-                              thickness: 1,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                            child: Text(
-                              'or sign up with',
-                              style: GoogleFonts.dmSans(
-                                color: const Color(0xFF94A3B8),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          const Expanded(
-                            child: Divider(
-                              color: Color(0xFFE2E8F0),
-                              thickness: 1,
-                            ),
-                          ),
-                        ],
-                      ),
+                    // Headline
+                    Text(
+                      'Create Account',
+                      style: FoamText.displayLgMobile(color: AppColors.onSurface),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Join Foam for fast, premium laundry pickup & delivery.',
+                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                     ),
 
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
 
-                    // Social Buttons in a Row
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: LoginWithButton(
-                              text: 'Google',
-                              shortLabel: true,
-                              isLoading: _isGoogleLoading,
-                              onTap: () async {
-                                setState(() {
-                                  _isGoogleLoading = true;
-                                });
-                                await SocialAuthService.handleGoogleSignIn(
-                                  context,
-                                  _scaffoldKey,
-                                );
-                                if (mounted) {
-                                  setState(() {
-                                    _isGoogleLoading = false;
-                                  });
-                                }
-                              },
-                            ),
+                    // First & Last Name
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _buildField(
+                            controller: _firstNameController,
+                            label: 'First Name',
+                            hint: 'e.g. Ada',
+                            icon: Icons.person_outline,
+                            textInputAction: TextInputAction.next,
                           ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: LoginWithButton(
-                              text: 'Apple',
-                              shortLabel: true,
-                              isLoading: _isAppleLoading,
-                              onTap: () async {
-                                setState(() {
-                                  _isAppleLoading = true;
-                                });
-                                await SocialAuthService.handleAppleSignIn(
-                                  context,
-                                  _scaffoldKey,
-                                );
-                                if (mounted) {
-                                  setState(() {
-                                    _isAppleLoading = false;
-                                  });
-                                }
-                              },
-                            ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildField(
+                            controller: _lastNameController,
+                            label: 'Last Name',
+                            hint: 'e.g. Okafor',
+                            icon: Icons.person_outline,
+                            textInputAction: TextInputAction.next,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
 
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 16),
 
-                    // Already have an account? Log In
-                    Center(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Already have an account? ',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 14,
-                              color: const Color(0xFF64748B),
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: _navigateToLogin,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4.0),
-                              child: Text(
-                                'Log In',
-                                style: GoogleFonts.dmSans(
-                                  color: AppColors.primaryAccentColor,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                    // Phone Number
+                    _buildField(
+                      controller: _phoneNumberController,
+                      label: 'Phone Number',
+                      hint: '08012345678',
+                      icon: Icons.call_outlined,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
                     ),
 
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
 
-                    // Terms & Privacy Note
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                      child: Text(
-                        'By continuing, you agree to our Terms of Service and Privacy Policy.',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12,
-                          color: const Color(0xFF94A3B8),
-                          height: 1.4,
+                    // Email Address
+                    _buildField(
+                      controller: _emailController,
+                      label: 'Email Address',
+                      hint: 'name@email.com',
+                      icon: Icons.mail_outline_rounded,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Password
+                    _buildField(
+                      controller: _passwordController,
+                      label: 'Password',
+                      hint: 'At least 8 characters',
+                      icon: Icons.lock_outline_rounded,
+                      obscure: _obscurePassword,
+                      isPassword: true,
+                      textInputAction: TextInputAction.next,
+                      onToggleVisibility: () {
+                        setState(() {
+                          _obscurePassword = !_obscurePassword;
+                        });
+                      },
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Confirm Password
+                    _buildField(
+                      controller: _confirmPasswordController,
+                      label: 'Confirm Password',
+                      hint: 'Re-enter your password',
+                      icon: Icons.lock_outline_rounded,
+                      obscure: _obscureConfirm,
+                      isPassword: true,
+                      textInputAction: TextInputAction.done,
+                      onToggleVisibility: () {
+                        setState(() {
+                          _obscureConfirm = !_obscureConfirm;
+                        });
+                      },
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Primary CTA
+                    Container(
+                      width: double.infinity,
+                      height: 54,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: AppColors.primaryGradient,
+                        ),
+                        borderRadius: FoamRadius.allMd,
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: FoamRadius.allMd,
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: _loading ? null : _handleSignUp,
+                          child: Center(
+                            child: _loading
+                                ? const SizedBox(
+                                    height: 22,
+                                    width: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.4,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        Colors.white,
+                                      ),
+                                    ),
+                                  )
+                                : Text(
+                                    'Continue',
+                                    style: FoamText.labelLg(color: Colors.white),
+                                  ),
+                          ),
                         ),
                       ),
                     ),
 
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
+
+                    // Social Section
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Divider(
+                            color: AppColors.outlineVariant,
+                            thickness: 1,
+                            height: 1,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Text(
+                          'or sign up with',
+                          style: FoamText.labelMd(
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        const Expanded(
+                          child: Divider(
+                            color: AppColors.outlineVariant,
+                            thickness: 1,
+                            height: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildSocialButton(
+                            label: 'Google',
+                            asset: 'assets/images/google.svg',
+                            isLoading: _isGoogleLoading,
+                            onTap: () async {
+                              setState(() {
+                                _isGoogleLoading = true;
+                              });
+                              await SocialAuthService.handleGoogleSignIn(
+                                context,
+                                _scaffoldKey,
+                              );
+                              if (mounted) {
+                                setState(() {
+                                  _isGoogleLoading = false;
+                                });
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildSocialButton(
+                            label: 'Apple',
+                            asset: 'assets/images/apple.svg',
+                            isLoading: _isAppleLoading,
+                            onTap: () async {
+                              setState(() {
+                                _isAppleLoading = true;
+                              });
+                              await SocialAuthService.handleAppleSignIn(
+                                context,
+                                _scaffoldKey,
+                              );
+                              if (mounted) {
+                                setState(() {
+                                  _isAppleLoading = false;
+                                });
+                              }
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 8),
                   ],
                 ),
               ),
@@ -507,5 +445,129 @@ class _SignUpPage0State extends State<SignUpPage0> {
       ),
     );
   }
-}
 
+  Widget _buildBackButton() {
+    return IconButton(
+      onPressed: () {
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        } else {
+          _navigateToLogin();
+        }
+      },
+      icon: const Icon(
+        Icons.arrow_back,
+        color: AppColors.onSurfaceVariant,
+        size: 20,
+      ),
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.surfaceContainerLow,
+        shape: const CircleBorder(),
+      ),
+      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+      padding: EdgeInsets.zero,
+    );
+  }
+
+  Widget _buildField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    required IconData icon,
+    TextInputType? keyboardType,
+    TextInputAction? textInputAction,
+    bool obscure = false,
+    bool isPassword = false,
+    VoidCallback? onToggleVisibility,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: FoamText.labelMd(color: AppColors.onSurface)),
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainerLow,
+            borderRadius: FoamRadius.allMd,
+          ),
+          child: TextField(
+            controller: controller,
+            obscureText: obscure,
+            keyboardType: keyboardType,
+            textInputAction: textInputAction,
+            style: FoamText.bodyMd(color: AppColors.onSurface),
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 14.0,
+              ),
+              prefixIcon: Icon(
+                icon,
+                color: AppColors.onSurfaceVariant,
+                size: 20,
+              ),
+              suffixIcon: isPassword
+                  ? IconButton(
+                      onPressed: onToggleVisibility,
+                      icon: Icon(
+                        obscure
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        color: AppColors.onSurfaceVariant,
+                        size: 20,
+                      ),
+                    )
+                  : null,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSocialButton({
+    required String label,
+    required String asset,
+    required bool isLoading,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: AppColors.surfaceContainerLow,
+      borderRadius: FoamRadius.allMd,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: isLoading ? null : onTap,
+        child: SizedBox(
+          height: 52,
+          child: Center(
+            child: isLoading
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.primary,
+                      ),
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SvgPicture.asset(asset, height: 20, width: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        label,
+                        style: FoamText.labelLg(color: AppColors.onSurface),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}

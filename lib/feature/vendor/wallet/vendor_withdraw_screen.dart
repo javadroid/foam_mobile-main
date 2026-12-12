@@ -31,6 +31,14 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
     _amountController.addListener(() {
       setState(() {});
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final provider = Provider.of<VendorProvider>(context, listen: false);
+      provider.fetchVendorWallet();
+      if (provider.kycStatus.bankName.isEmpty) {
+        provider.fetchVendorProfile();
+      }
+    });
   }
 
   @override

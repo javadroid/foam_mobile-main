@@ -289,7 +289,7 @@ class VendorProvider extends ChangeNotifier {
 
   // Wallet
   double _availableBalance = 0.0;
-  final double _onHoldBalance = 0.0;
+  double _onHoldBalance = 0.0;
   final List<VendorTransactionItem> _transactions = [];
 
   String? _vendorAvatarUrl;
@@ -323,6 +323,7 @@ class VendorProvider extends ChangeNotifier {
     _selectedStoreId = _stores.isNotEmpty ? _stores.first.id : null;
     _startCountdownTimer();
     fetchStores();
+    fetchVendorWallet();
   }
 
   void _startCountdownTimer() {
@@ -360,6 +361,36 @@ class VendorProvider extends ChangeNotifier {
   double get availableBalance => _availableBalance;
   double get onHoldBalance => _onHoldBalance;
   List<VendorTransactionItem> get transactions => _transactions;
+
+  /// Fetch the vendor's real wallet balance from the backend so the wallet and
+  /// withdrawal screens reflect funded/adjusted balances (not just local state).
+  Future<void> fetchVendorWallet() async {
+    try {
+      final token = HiveClass.getToken();
+      if (token.isEmpty) return;
+
+      final res = await http.get(
+        Uri.parse('${Constants.url}/api/wallet'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 6));
+
+      if (res.statusCode == 200 && res.body.trim().isNotEmpty) {
+        final data = jsonDecode(res.body);
+        if (data is Map) {
+          _availableBalance =
+              (data['balance'] as num?)?.toDouble() ?? _availableBalance;
+          _onHoldBalance =
+              (data['pendingBalance'] as num?)?.toDouble() ?? _onHoldBalance;
+          notifyListeners();
+        }
+      }
+    } catch (e) {
+      debugPrint('Error fetching vendor wallet: $e');
+    }
+  }
 
   VendorStore get currentStore {
     if (_stores.isEmpty) {

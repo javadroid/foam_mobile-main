@@ -6,8 +6,9 @@ import 'package:foam_mobile/feature/authentication/controller/provider/authprovi
 import 'package:foam_mobile/feature/schedule_pickup/controller/schedule_pickup_provider.dart';
 import 'package:foam_mobile/feature/schedule_pickup/views/02_tiers_screen.dart';
 import 'package:foam_mobile/feature/schedule_pickup/views/03_nearby_stores_screen.dart';
+import 'package:foam_mobile/feature/cleaning/views/01_cleaning_providers_screen.dart';
 import 'package:foam_mobile/widgets/store_out_of_range_dialog.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class HowToChooseScreen extends StatefulWidget {
@@ -49,40 +50,42 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
     final isFoamChoose = provider.selectedMethod == ScheduleMethod.letFoamChoose;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: AppColors.background,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF212828), size: 18),
+          icon: const Icon(Icons.arrow_back_ios_new,
+              color: AppColors.onSurface, size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'Schedule pickup',
-          style: GoogleFonts.dmSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF212828),
-          ),
+          style: FoamText.titleLg(color: AppColors.onSurface)
+              .copyWith(fontSize: 18, letterSpacing: -0.2),
         ),
         centerTitle: false,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Address banner - Tappable to open location picker modal
               InkWell(
                 onTap: () => _showLocationPickerModal(context, provider),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: FoamRadius.allLg,
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F3F3),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.surfaceContainerLowest,
+                    borderRadius: FoamRadius.allLg,
+                    border: Border.all(color: AppColors.outlineVariant),
                   ),
                   child: Row(
                     children: [
@@ -90,30 +93,26 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                         width: 10,
                         height: 10,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF00AABC),
+                          color: AppColors.aquaCyan,
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Pickup from',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: const Color(0xFF5E5E5E),
+                              style: FoamText.labelMd(
+                                color: AppColors.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               provider.pickupAddress,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFF212828),
+                              style: FoamText.labelLg(
+                                color: AppColors.onSurface,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -124,7 +123,7 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                       const SizedBox(width: 8),
                       const Icon(
                         Icons.keyboard_arrow_down,
-                        color: Color(0xFF5E5E5E),
+                        color: AppColors.onSurfaceVariant,
                         size: 22,
                       ),
                     ],
@@ -136,28 +135,29 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
 
               Text(
                 'Who should clean your clothes?',
-                style: GoogleFonts.dmSans(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF212828),
-                ),
+                style: FoamText.headlineMd(color: AppColors.onSurface)
+                    .copyWith(fontSize: 20),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
               // Option 1: Let Foam choose
               InkWell(
                 onTap: () => provider.selectMethod(ScheduleMethod.letFoamChoose),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: FoamRadius.allLg,
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isFoamChoose ? const Color(0xFFE5F7F8) : Colors.white,
-                    borderRadius: BorderRadius.circular(12),
+                    color: isFoamChoose
+                        ? AppColors.primaryTint
+                        : AppColors.surfaceContainerLowest,
+                    borderRadius: FoamRadius.allLg,
                     border: Border.all(
-                      color: isFoamChoose ? const Color(0xFF00AABC) : const Color(0xFFE4E4E4),
-                      width: isFoamChoose ? 1.4 : 0.8,
+                      color: isFoamChoose
+                          ? AppColors.primary
+                          : AppColors.outlineVariant,
+                      width: isFoamChoose ? 2 : 1,
                     ),
                   ),
                   child: Column(
@@ -171,40 +171,36 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                               'Let Foam choose',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFF212828),
+                              style: FoamText.titleMd(
+                                color: AppColors.onSurface,
                               ),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 3),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF00AABC),
-                              borderRadius: BorderRadius.circular(6),
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(100),
                             ),
                             child: Text(
                               'EASIEST',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 11.5,
+                              style: FoamText.labelSm(
+                                color: AppColors.onPrimary,
+                              ).copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: Colors.white,
                                 letterSpacing: 0.5,
                               ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Text(
                         "Pick a price level with Foam's turnaround guarantee. We'll match you with the best store nearby.",
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w400,
-                          color: const Color(0xFF5E5E5E),
-                          height: 1.4,
+                        style: FoamText.bodyMd(
+                          color: AppColors.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -212,21 +208,25 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                 ),
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
               // Option 2: Pick a store
               InkWell(
                 onTap: () => provider.selectMethod(ScheduleMethod.pickStore),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: FoamRadius.allLg,
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: !isFoamChoose ? const Color(0xFFE5F7F8) : Colors.white,
-                    borderRadius: BorderRadius.circular(12),
+                    color: !isFoamChoose
+                        ? AppColors.primaryTint
+                        : AppColors.surfaceContainerLowest,
+                    borderRadius: FoamRadius.allLg,
                     border: Border.all(
-                      color: !isFoamChoose ? const Color(0xFF00AABC) : const Color(0xFFE4E4E4),
-                      width: !isFoamChoose ? 1.4 : 0.8,
+                      color: !isFoamChoose
+                          ? AppColors.primary
+                          : AppColors.outlineVariant,
+                      width: !isFoamChoose ? 2 : 1,
                     ),
                   ),
                   child: Column(
@@ -234,20 +234,104 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                     children: [
                       Text(
                         'Pick a store',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: const Color(0xFF212828),
+                        style: FoamText.titleMd(
+                          color: AppColors.onSurface,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Text(
                         'Browse stores near you by distance, rating and turnaround.',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w400,
-                          color: const Color(0xFF5E5E5E),
-                          height: 1.4,
+                        style: FoamText.bodyMd(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 14),
+
+              // Option 3: Book House / Deep Cleaning Service Provider
+              InkWell(
+                onTap: () => Navigator.pushNamed(context, CleaningProvidersScreen.id),
+                borderRadius: FoamRadius.allLg,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerLowest,
+                    borderRadius: FoamRadius.allLg,
+                    border: Border.all(color: AppColors.outlineVariant),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTint,
+                          borderRadius: FoamRadius.all,
+                        ),
+                        child: const Icon(
+                          Icons.cleaning_services_rounded,
+                          color: AppColors.primary,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'House & Deep Cleaning',
+                                    style: FoamText.titleMd(
+                                      color: AppColors.onSurface,
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryTint,
+                                    borderRadius: BorderRadius.circular(100),
+                                    border: Border.all(
+                                      color: AppColors.primary
+                                          .withValues(alpha: 0.2),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'NEW',
+                                    style: FoamText.labelSm(
+                                      color: AppColors.primary,
+                                    ).copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.6,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  size: 14,
+                                  color: AppColors.primary,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Find vetted cleaners in your area. Request custom quotes for home, office or post-construction.',
+                              style: FoamText.bodyMd(
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -257,24 +341,17 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
 
               const SizedBox(height: 24),
 
-              // Gradient Continue button
-              Container(
+              // Continue button
+              SizedBox(
                 width: double.infinity,
-                height: 53,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF00AABC), Color(0xFFC5EFF3)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                height: 52,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.onPrimary,
+                    elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: FoamRadius.all,
                     ),
                   ),
                   onPressed: () {
@@ -297,12 +374,7 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                   },
                   child: Text(
                     'Continue',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                      letterSpacing: 0.6,
-                    ),
+                    style: FoamText.labelLg(color: AppColors.onPrimary),
                   ),
                 ),
               ),
@@ -314,23 +386,22 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                   height: 48,
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF00AABC)),
+                      side: BorderSide(
+                        color: AppColors.primary.withValues(alpha: 0.5),
+                      ),
+                      backgroundColor: AppColors.surfaceContainerLowest,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: FoamRadius.all,
                       ),
                     ),
                     onPressed: () {
                       Navigator.pushNamed(context, ServicesScreen.id);
                     },
                     icon: const Icon(Icons.cleaning_services_rounded,
-                        color: Color(0xFF00AABC), size: 18),
+                        color: AppColors.primary, size: 18),
                     label: Text(
                       'Explore All Services',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF00AABC),
-                      ),
+                      style: FoamText.labelLg(color: AppColors.primary),
                     ),
                   ),
                 ),
@@ -448,8 +519,10 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
         bottom: MediaQuery.of(context).viewInsets.bottom + 16,
       ),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(FoamRadius.sheet),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -459,14 +532,11 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
             children: [
               Text(
                 'Select pickup location',
-                style: GoogleFonts.dmSans(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF212828),
-                ),
+                style: FoamText.titleLg(color: AppColors.onSurface),
               ),
               IconButton(
-                icon: const Icon(Icons.close, color: Color(0xFF5E5E5E)),
+                icon: const Icon(Icons.close,
+                    color: AppColors.onSurfaceVariant, size: 20),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -497,15 +567,16 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
                     );
                     Navigator.pop(context);
                   },
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: FoamRadius.all,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF0FDF4),
-                      borderRadius: BorderRadius.circular(10),
+                      color: const Color(0xFFE8F8EE),
+                      borderRadius: FoamRadius.all,
                       border: Border.all(
-                          color: const Color(0xFF86EFAC), width: 1.0),
+                          color: const Color(0xFF16A34A)
+                              .withValues(alpha: 0.25)),
                     ),
                     child: Row(
                       children: [
@@ -518,18 +589,15 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
                             children: [
                               Text(
                                 'Use Saved Pickup Address',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF15803D),
+                                style: FoamText.labelLg(
+                                  color: AppColors.onSurface,
                                 ),
                               ),
                               const SizedBox(height: 1),
                               Text(
                                 savedText,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 12,
-                                  color: const Color(0xFF166534),
+                                style: FoamText.labelMd(
+                                  color: AppColors.onSurfaceVariant,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -547,18 +615,19 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
           // Auto-detect tile
           InkWell(
             onTap: (_isDetecting || _isResolving) ? null : _handleAutoDetect,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: FoamRadius.all,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFFE5F7F8),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF00AABC), width: 1.0),
+                color: AppColors.primaryTint,
+                borderRadius: FoamRadius.all,
+                border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.25)),
               ),
               child: Row(
                 children: [
                   const Icon(Icons.my_location,
-                      color: Color(0xFF00AABC), size: 22),
+                      color: AppColors.primary, size: 22),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -566,18 +635,14 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
                       children: [
                         Text(
                           'Auto-detect current location',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF001C1F),
+                          style: FoamText.labelLg(
+                            color: AppColors.onSurface,
                           ),
                         ),
                         Text(
                           'Use device GPS coordinates',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: const Color(0xFF5E5E5E),
+                          style: FoamText.labelMd(
+                            color: AppColors.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -589,7 +654,7 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Color(0xFF00AABC),
+                        color: AppColors.primary,
                       ),
                     ),
                 ],
@@ -601,11 +666,13 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
           TextField(
             controller: _searchController,
             onChanged: _onSearchChanged,
+            style: FoamText.bodyMd(color: AppColors.onSurface),
             decoration: InputDecoration(
               hintText: 'Search address or landmark...',
-              hintStyle: GoogleFonts.dmSans(
-                  fontSize: 14, color: const Color(0xFF9E9E9E)),
-              prefixIcon: const Icon(Icons.search, color: Color(0xFF00AABC)),
+              hintStyle: FoamText.bodyMd(
+                color: AppColors.onSurfaceVariant,
+              ),
+              prefixIcon: const Icon(Icons.search, color: AppColors.primary),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.clear, size: 18),
@@ -618,10 +685,18 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               filled: true,
-              fillColor: const Color(0xFFF5F7F7),
+              fillColor: AppColors.background,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: FoamRadius.all,
+                borderSide: const BorderSide(color: AppColors.outlineVariant),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: FoamRadius.all,
+                borderSide: const BorderSide(color: AppColors.primary),
+              ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide.none,
+                borderRadius: FoamRadius.all,
+                borderSide: const BorderSide(color: AppColors.outlineVariant),
               ),
             ),
           ),
@@ -630,7 +705,7 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 20),
               child: Center(
-                child: CircularProgressIndicator(color: Color(0xFF00AABC)),
+                child: CircularProgressIndicator(color: AppColors.primary),
               ),
             )
           else
@@ -640,41 +715,43 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
                       ? Center(
                           child: Text(
                             'No addresses found for "${_searchController.text}"',
-                            style: GoogleFonts.dmSans(
-                                fontSize: 13, color: const Color(0xFF5E5E5E)),
+                            style: FoamText.labelMd(
+                              color: AppColors.onSurfaceVariant,
+                            ),
                           ),
                         )
                       : Center(
                           child: Text(
                             'Type to search Nigeria addresses via Google Places',
-                            style: GoogleFonts.dmSans(
-                                fontSize: 13, color: const Color(0xFF9E9E9E)),
+                            style: FoamText.labelMd(
+                              color: AppColors.onSurfaceVariant,
+                            ),
                           ),
                         ))
                   : ListView.separated(
                       itemCount: _suggestions.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, __) =>
+                          const Divider(height: 1, color: AppColors.outlineVariant),
                       itemBuilder: (context, index) {
                         final item = _suggestions[index];
                         return ListTile(
                           contentPadding: const EdgeInsets.symmetric(
                               horizontal: 4, vertical: 2),
                           leading: const Icon(Icons.location_on_outlined,
-                              color: Color(0xFF00AABC)),
+                              color: AppColors.primary),
                           title: Text(
                             item.title,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF212828),
+                            style: FoamText.labelLg(
+                              color: AppColors.onSurface,
                             ),
                           ),
                           subtitle: Text(
                             item.subtitle.isNotEmpty
                                 ? item.subtitle
                                 : item.fullAddress,
-                            style: GoogleFonts.dmSans(
-                                fontSize: 12, color: const Color(0xFF5E5E5E)),
+                            style: FoamText.labelMd(
+                              color: AppColors.onSurfaceVariant,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),

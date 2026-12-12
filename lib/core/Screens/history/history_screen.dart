@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:foam_mobile/core/Screens/main_screen.dart';
 import 'package:foam_mobile/core/Screens/home/services_screen/controllers/remote_services.dart';
 import 'package:foam_mobile/core/Screens/history/model/order.dart';
@@ -62,7 +61,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
           final isCompleted =
               s == "COMPLETED" || s == "DELIVERED" || vs == "COMPLETED";
           final isCancelled = s == "CANCELLED" || vs == "DECLINED";
-          // Include all active orders (including PENDING, NEW, ACCEPTED, IN_PROGRESS, ONGOING, etc.)
           return !isCompleted && !isCancelled;
         }).toList();
       case "Completed":
@@ -82,6 +80,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
+  void _goBack() {
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else if (widget.toHome != null) {
+      widget.toHome!();
+    } else {
+      Navigator.pushReplacementNamed(context, MainScreen.id);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final filteredOrders = getFilteredOrders();
@@ -90,162 +98,146 @@ class _HistoryScreenState extends State<HistoryScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        if (Navigator.of(context).canPop()) {
-          Navigator.of(context).pop();
-        } else if (widget.toHome != null) {
-          widget.toHome!();
-        } else {
-          Navigator.pushReplacementNamed(context, MainScreen.id);
-        }
+        _goBack();
       },
       child: ScaffoldMessenger(
         key: scaffoldKey,
         child: Scaffold(
-          backgroundColor: const Color(0xFFFAFAFC),
-          appBar: AppBar(
-            elevation: 0,
-            backgroundColor: Colors.white,
-            leading: IconButton(
-              icon: Icon(
-                Icons.arrow_back_ios_new,
-                color: AppColors.blackAccentColor,
-              ),
-              onPressed: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else if (widget.toHome != null) {
-                  widget.toHome!();
-                } else {
-                  Navigator.pushReplacementNamed(context, MainScreen.id);
-                }
-              },
-            ),
-            title: Text(
-              'Order History',
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.dmSans(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF0F172A),
-              ),
-            ),
-            centerTitle: true,
-          ),
-        body: SafeArea(
-          child: RefreshIndicator(
-            color: AppColors.primaryAccentColor,
-            onRefresh: fetchOrders,
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Segmented Category Tabs
-                  Center(
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14.0),
-                        color: const Color(0xFFF1F5F9),
+          backgroundColor: AppColors.background,
+          body: SafeArea(
+            child: Column(
+              children: [
+                // Header
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 24, vertical: 16),
+                  child: Row(
+                    children: [
+                      Material(
+                        color: AppColors.surfaceContainerLow,
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: _goBack,
+                          child: const SizedBox(
+                            width: 32,
+                            height: 32,
+                            child: Icon(Icons.arrow_back_rounded,
+                                size: 20, color: AppColors.onSurface),
+                          ),
+                        ),
                       ),
-                      child: Row(
+                      const SizedBox(width: 12),
+                      Text('Order History', style: FoamText.headlineMd()),
+                    ],
+                  ),
+                ),
+
+                Expanded(
+                  child: RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: fetchOrders,
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          for (String history in differentHistory)
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    selectedHistory = history;
-                                  });
-                                },
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 180),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: history == selectedHistory
-                                        ? Colors.white
-                                        : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10.0),
-                                    boxShadow: history == selectedHistory
-                                        ? [
-                                            BoxShadow(
-                                              color: Colors.black
-                                                  .withValues(alpha: 0.05),
-                                              blurRadius: 4,
-                                              offset: const Offset(0, 2),
-                                            )
-                                          ]
-                                        : [],
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      history,
-                                      style: GoogleFonts.dmSans(
-                                        color: history == selectedHistory
-                                            ? AppColors.primaryAccentColor
-                                            : const Color(0xFF64748B),
-                                        fontWeight: history == selectedHistory
-                                            ? FontWeight.w700
-                                            : FontWeight.w600,
-                                        fontSize: 13.5,
+                          // Segmented tabs
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceContainerLow,
+                              borderRadius: FoamRadius.allXl,
+                            ),
+                            child: Row(
+                              children: [
+                                for (String history in differentHistory)
+                                  Expanded(
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          selectedHistory = history;
+                                        });
+                                      },
+                                      child: AnimatedContainer(
+                                        duration:
+                                            const Duration(milliseconds: 180),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 12),
+                                        decoration: BoxDecoration(
+                                          color: history == selectedHistory
+                                              ? AppColors
+                                                  .surfaceContainerLowest
+                                              : Colors.transparent,
+                                          borderRadius: FoamRadius.allMd,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            history,
+                                            style: FoamText.labelMd(
+                                              color: history == selectedHistory
+                                                  ? AppColors.primary
+                                                  : AppColors.onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ),
+                              ],
                             ),
+                          ),
+                          const SizedBox(height: 20),
+
+                          if (isLoading)
+                            AppSkeletonLoader.list(
+                              count: 4,
+                              padding: EdgeInsets.zero,
+                              itemBuilder: (_, __) =>
+                                  AppSkeletonLoader.orderCard(),
+                            )
+                          else if (filteredOrders.isEmpty)
+                            _buildEmptyState(context)
+                          else
+                            Column(
+                              children: filteredOrders.map((order) {
+                                return HistoryWidget(
+                                  order: order,
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            OrderDetailsScreen(order: order),
+                                      ),
+                                    ).then((_) => fetchOrders());
+                                  },
+                                  onTrack: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            ScheduleTrackingScreen(
+                                                orderId: order.id),
+                                      ),
+                                    );
+                                  },
+                                );
+                              }).toList(),
+                            ),
+                          const SizedBox(height: 40),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 18),
-
-                  if (isLoading)
-                    AppSkeletonLoader.list(
-                      count: 4,
-                      padding: EdgeInsets.zero,
-                      itemBuilder: (_, __) => AppSkeletonLoader.orderCard(),
-                    )
-                  else if (filteredOrders.isEmpty)
-                    _buildEmptyState(context)
-                  else
-                    Column(
-                      children: filteredOrders.map((order) {
-                        return HistoryWidget(
-                          order: order,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    OrderDetailsScreen(order: order),
-                              ),
-                            ).then((_) => fetchOrders());
-                          },
-                          onTrack: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    ScheduleTrackingScreen(orderId: order.id),
-                              ),
-                            );
-                          },
-                        );
-                      }).toList(),
-                    ),
-                  const SizedBox(height: 40),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
   }
 
   Widget _buildEmptyState(BuildContext context) {
@@ -278,58 +270,37 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Container(
             width: 80,
             height: 80,
-            decoration: BoxDecoration(
-              color: AppColors.primaryAccentColor.withValues(alpha: 0.08),
+            decoration: const BoxDecoration(
+              color: AppColors.primaryTint,
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              icon,
-              color: AppColors.primaryAccentColor,
-              size: 40,
-            ),
+            child: Icon(icon, color: AppColors.primary, size: 36),
           ),
           const SizedBox(height: 16),
-          Text(
-            message,
-            style: GoogleFonts.dmSans(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF0F172A),
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
+          Text(message, style: FoamText.titleLg(), textAlign: TextAlign.center),
+          const SizedBox(height: 8),
           Text(
             submessage,
-            style: GoogleFonts.dmSans(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w400,
-              color: const Color(0xFF64748B),
-              height: 1.4,
-            ),
+            style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
           if (selectedHistory == 'Ongoing') ...[
             const SizedBox(height: 24),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryAccentColor,
-                elevation: 0,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              onPressed: () {
-                Navigator.pushReplacementNamed(context, MainScreen.id);
-              },
-              child: Text(
-                'Schedule Pickup',
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                  color: Colors.white,
+            Material(
+              color: AppColors.primaryTint,
+              borderRadius: FoamRadius.allMd,
+              child: InkWell(
+                borderRadius: FoamRadius.allMd,
+                onTap: () {
+                  Navigator.pushReplacementNamed(context, MainScreen.id);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 24, vertical: 12),
+                  child: Text(
+                    'Schedule Pickup',
+                    style: FoamText.labelLg(color: AppColors.primary),
+                  ),
                 ),
               ),
             ),

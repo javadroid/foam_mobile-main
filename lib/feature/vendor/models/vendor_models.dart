@@ -244,6 +244,18 @@ class VendorOrder {
         'DELIVERED'
       ].contains(status);
 
+  /// Human-readable order reference mirroring the backend `formatOrderNumber`
+  /// util: a long UUID like 'b0a88344-b10b-41cf-...' becomes 'FOAM-B0A88344'.
+  String get displayId {
+    final clean = id.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '');
+    if (clean.isEmpty) return 'FOAM-0000';
+    if (RegExp(r'^\d+$').hasMatch(clean) && clean.length <= 6) {
+      return 'FOAM-${clean.padLeft(4, '0')}';
+    }
+    final head = clean.length > 8 ? clean.substring(0, 8) : clean;
+    return 'FOAM-${head.toUpperCase()}';
+  }
+
   String get formattedCountdown {
     final mins = secondsRemaining ~/ 60;
     final secs = secondsRemaining % 60;

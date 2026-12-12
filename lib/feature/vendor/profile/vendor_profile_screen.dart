@@ -13,9 +13,8 @@ import 'package:foam_mobile/feature/vendor/onboarding/vendor_documents_screen.da
 import 'package:foam_mobile/feature/vendor/profile/vendor_bank_settings_screen.dart';
 import 'package:foam_mobile/feature/vendor/stores/vendor_stores_list_screen.dart';
 import 'package:foam_mobile/feature/vendor/wallet/vendor_wallet_screen.dart';
-import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/safe_network_image.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -36,8 +35,9 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
   void _showPhotoOptions() {
     showModalBottomSheet(
       context: context,
+      backgroundColor: AppColors.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -51,11 +51,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                     const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
                 child: Text(
                   'Update Profile / Brand Photo',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: VendorColors.textMain,
-                  ),
+                  style: FoamText.titleLg(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -63,18 +59,15 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.primaryTint,
+                    borderRadius: FoamRadius.all,
                   ),
                   child: const Icon(Icons.photo_library_outlined,
-                      color: VendorColors.primary),
+                      color: AppColors.primary),
                 ),
                 title: Text(
                   'Choose from Gallery',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                  ),
+                  style: FoamText.labelLg(),
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -85,18 +78,15 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.primaryTint,
+                    borderRadius: FoamRadius.all,
                   ),
                   child: const Icon(Icons.camera_alt_outlined,
-                      color: VendorColors.primary),
+                      color: AppColors.primary),
                 ),
                 title: Text(
                   'Take Photo',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                  ),
+                  style: FoamText.labelLg(),
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -136,12 +126,12 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
             SnackBar(
               content: Text(
                 'Profile photo updated successfully!',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+                style: FoamText.bodyMd(color: AppColors.onError),
               ),
               backgroundColor: const Color(0xFF10B981),
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                  borderRadius: FoamRadius.all),
             ),
           );
         }
@@ -151,12 +141,12 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
             SnackBar(
               content: Text(
                 'Failed to upload photo. Please try again.',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+                style: FoamText.bodyMd(color: AppColors.onError),
               ),
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: AppColors.error,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                  borderRadius: FoamRadius.all),
             ),
           );
         }
@@ -168,12 +158,11 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
           SnackBar(
             content: Text(
               'Error selecting photo: $e',
-              style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+              style: FoamText.bodyMd(color: AppColors.onError),
             ),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(borderRadius: FoamRadius.all),
           ),
         );
       }
@@ -194,41 +183,30 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          backgroundColor: AppColors.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(borderRadius: FoamRadius.allXl),
           title: Text(
             'Log Out',
-            style: GoogleFonts.dmSans(
-              fontWeight: FontWeight.w700,
-              fontSize: 18,
-              color: VendorColors.textMain,
-            ),
+            style: FoamText.titleLg(),
           ),
           content: Text(
             'Are you sure you want to log out of your vendor account?',
-            style: GoogleFonts.dmSans(
-              color: const Color(0xFF64748B),
-              fontSize: 14,
-            ),
+            style: FoamText.bodyMd(),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: Text(
                 'Cancel',
-                style: GoogleFonts.dmSans(
-                  color: const Color(0xFF64748B),
-                  fontWeight: FontWeight.w600,
-                ),
+                style: FoamText.labelLg(color: AppColors.onSurfaceVariant),
               ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEF4444),
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.error,
+                foregroundColor: AppColors.onError,
                 elevation: 0,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
               ),
               onPressed: () async {
                 final authProvider =
@@ -251,7 +229,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
               },
               child: Text(
                 'Log Out',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w700),
+                style: FoamText.labelLg(color: AppColors.onError),
               ),
             ),
           ],
@@ -292,50 +270,33 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
     return ScaffoldMessenger(
       key: _scaffoldKey,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.background,
           elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+          titleSpacing: 24,
           title: Text(
-            'Vendor Profile',
-            style: GoogleFonts.dmSans(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: VendorColors.textMain,
-            ),
+            'Profile & Settings',
+            style: FoamText.headlineMd(),
           ),
-          centerTitle: true,
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444)),
-              tooltip: 'Log Out',
-              onPressed: _showLogoutDialog,
-            ),
-          ],
         ),
         body: SafeArea(
           child: ListView(
             physics: const BouncingScrollPhysics(),
-            padding:
-                const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
             children: [
-              // 1. Business Profile Card
+              // 1. Identity Card
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(20.0),
+                padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24.0),
-                  border: Border.all(color: const Color(0xFFF1F5F9)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: VendorColors.primary.withValues(alpha: 0.05),
-                      blurRadius: 20,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  color: AppColors.surfaceContainerLowest,
+                  borderRadius: FoamRadius.allXl,
                 ),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     GestureDetector(
                       onTap: _isUploadingPhoto ? null : _showPhotoOptions,
@@ -345,17 +306,13 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                           Container(
                             width: 64,
                             height: 64,
-                            decoration: BoxDecoration(
-                              color: VendorColors.primary,
+                            decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: VendorColors.primary
-                                      .withValues(alpha: 0.25),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                              gradient: LinearGradient(
+                                colors: AppColors.primaryGradient,
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
                             ),
                             child: ClipOval(
                               child: _isUploadingPhoto
@@ -365,7 +322,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                                         height: 24,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2.5,
-                                          color: Colors.white,
+                                          color: AppColors.onPrimary,
                                         ),
                                       ),
                                     )
@@ -378,101 +335,106 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                                       fallbackBuilder: (_) => Center(
                                         child: Text(
                                           initials,
-                                          style: GoogleFonts.dmSans(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 22,
-                                            letterSpacing: 0.5,
-                                          ),
+                                          style: FoamText.headlineMd(
+                                              color: AppColors.onPrimary),
                                         ),
                                       ),
                                     ),
                             ),
                           ),
                           Positioned(
-                            bottom: 0,
-                            right: 0,
+                            bottom: -4,
+                            right: -4,
                             child: Container(
                               padding: const EdgeInsets.all(5),
                               decoration: BoxDecoration(
-                                color: VendorColors.primary,
+                                color: AppColors.surfaceContainerLowest,
                                 shape: BoxShape.circle,
-                                border:
-                                    Border.all(color: Colors.white, width: 2),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.15),
-                                    blurRadius: 4,
-                                  ),
-                                ],
+                                border: Border.all(
+                                    color: AppColors.surface, width: 2),
                               ),
                               child: const Icon(
-                                Icons.camera_alt_rounded,
-                                size: 12,
-                                color: Colors.white,
+                                Icons.photo_camera_outlined,
+                                size: 14,
+                                color: AppColors.primary,
                               ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  businessName,
-                                  style: GoogleFonts.dmSans(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 18,
-                                    color: VendorColors.textMain,
-                                    letterSpacing: -0.3,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              _buildVerifiedPartnerBadge(),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            email,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 13,
-                              color: VendorColors.textMuted,
-                            ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            businessName,
+                            style: FoamText.titleLg(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            phone,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 12.5,
-                              color: VendorColors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(width: 6),
+                        _buildVerifiedPartnerBadge(),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      email,
+                      style: FoamText.bodyMd(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      phone,
+                      style: FoamText.bodyMd(),
+                      textAlign: TextAlign.center,
                     ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
+
+              // 2. Personal Details
+              _buildSectionHeader('Personal Details'),
+              const SizedBox(height: 8),
+              _buildMenuCard([
+                _buildInfoRow(
+                  icon: Icons.person_outline_rounded,
+                  label: 'Full Name',
+                  value: businessName,
+                  showChevron: true,
+                ),
+                _buildCardDivider(),
+                _buildInfoRow(
+                  icon: Icons.call_outlined,
+                  label: 'Phone Number',
+                  value: phone,
+                  showChevron: true,
+                ),
+                _buildCardDivider(),
+                _buildInfoRow(
+                  icon: Icons.mail_outline_rounded,
+                  label: 'Email Address',
+                  value: email,
+                ),
+              ]),
+
+              const SizedBox(height: 24),
+
+              // 3. Manage Branches
               _buildSectionHeader('Manage Branches'),
               const SizedBox(height: 8),
               _buildMenuCard([
                 _buildMenuItem(
                   icon: Icons.storefront_rounded,
-                  iconBgColor: VendorColors.primary.withValues(alpha: 0.1),
-                  iconColor: VendorColors.primary,
+                  iconBgColor: AppColors.primaryTint,
+                  iconColor: AppColors.primary,
                   title: 'Manage All Branches (${vendor.stores.length})',
                   subtitle: 'Switch, edit profiles, locations & catalog',
                   onTap: () {
@@ -484,18 +446,18 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                     );
                   },
                 ),
-                _buildCardDivider(),
               ]),
-              const SizedBox(height: 20),
-              // 2. Payouts & Finance Section
+
+              const SizedBox(height: 24),
+
+              // 4. Payouts & Finance
               _buildSectionHeader('Payouts & Finance'),
               const SizedBox(height: 8),
-
               _buildMenuCard([
                 _buildMenuItem(
                   icon: Icons.account_balance_rounded,
-                  iconBgColor: VendorColors.primary.withValues(alpha: 0.1),
-                  iconColor: VendorColors.primary,
+                  iconBgColor: AppColors.primaryTint,
+                  iconColor: AppColors.primary,
                   title: 'Payout Bank Account',
                   subtitle: hasBank
                       ? '${kyc.bankName} •••• ${kyc.accountNumber.length >= 4 ? kyc.accountNumber.substring(kyc.accountNumber.length - 4) : kyc.accountNumber}'
@@ -513,8 +475,8 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 _buildCardDivider(),
                 _buildMenuItem(
                   icon: Icons.account_balance_wallet_rounded,
-                  iconBgColor: VendorColors.primary.withValues(alpha: 0.1),
-                  iconColor: VendorColors.primary,
+                  iconBgColor: AppColors.primaryTint,
+                  iconColor: AppColors.primary,
                   title: 'Wallet & Withdrawals',
                   subtitle:
                       'Available: ₦${vendor.availableBalance.toInt().toString()}',
@@ -530,8 +492,8 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 _buildCardDivider(),
                 _buildMenuItem(
                   icon: Icons.description_rounded,
-                  iconBgColor: VendorColors.primary.withValues(alpha: 0.1),
-                  iconColor: VendorColors.primary,
+                  iconBgColor: AppColors.primaryTint,
+                  iconColor: AppColors.primary,
                   title: 'Business KYC Documents',
                   subtitle: 'CAC registration & identity documents',
                   onTap: () {
@@ -545,17 +507,16 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 ),
               ]),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
 
-              // 3. Mode Switch & Account
+              // 5. App Mode & Preferences
               _buildSectionHeader('App Mode & Preferences'),
               const SizedBox(height: 8),
-
               _buildMenuCard([
                 _buildMenuItem(
                   icon: Icons.swap_horiz_rounded,
-                  iconBgColor: VendorColors.primary.withValues(alpha: 0.1),
-                  iconColor: VendorColors.primary,
+                  iconBgColor: AppColors.primaryTint,
+                  iconColor: AppColors.primary,
                   title: 'Switch to Customer App',
                   subtitle: 'Browse laundry services as a customer',
                   onTap: () {
@@ -564,35 +525,31 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 ),
               ]),
 
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
 
-              // 4. Logout Button
+              // 6. Logout Button
               Material(
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: _showLogoutDialog,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: FoamRadius.allXl,
                   child: Container(
+                    width: double.infinity,
                     padding: const EdgeInsets.symmetric(
-                        vertical: 15, horizontal: 20),
+                        vertical: 16, horizontal: 24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFFECACA)),
+                      color: AppColors.surfaceContainerLowest,
+                      borderRadius: FoamRadius.allXl,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Icon(Icons.logout_rounded,
-                            color: Color(0xFFEF4444), size: 19),
+                            color: AppColors.error, size: 20),
                         const SizedBox(width: 8),
                         Text(
                           'Log Out',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFFEF4444),
-                          ),
+                          style: FoamText.labelLg(color: AppColors.error),
                         ),
                       ],
                     ),
@@ -610,19 +567,14 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
 
   Widget _buildSectionHeader(String title, {String? actionText}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6.0),
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
             child: Text(
               title,
-              style: GoogleFonts.dmSans(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF475569),
-                letterSpacing: -0.2,
-              ),
+              style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -631,11 +583,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
             const SizedBox(width: 8),
             Text(
               actionText,
-              style: GoogleFonts.dmSans(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: VendorColors.primary,
-              ),
+              style: FoamText.labelMd(color: AppColors.primary),
             ),
           ],
         ],
@@ -646,19 +594,11 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
   Widget _buildMenuCard(List<Widget> children) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allXl,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: FoamRadius.allXl,
         child: Column(
           children: children,
         ),
@@ -669,10 +609,63 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
   Widget _buildCardDivider() {
     return const Divider(
       height: 1,
-      thickness: 0.6,
-      color: Color(0xFFF1F5F9),
-      indent: 62,
+      thickness: 1,
+      color: AppColors.outlineVariant,
+      indent: 16,
       endIndent: 16,
+    );
+  }
+
+  Widget _buildInfoRow({
+    required IconData icon,
+    required String label,
+    required String value,
+    bool showChevron = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.primaryTint,
+              borderRadius: FoamRadius.allMd,
+            ),
+            child: Icon(
+              icon,
+              color: AppColors.primary,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: FoamText.titleMd(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          if (showChevron)
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 22,
+              color: AppColors.onSurfaceVariant,
+            ),
+        ],
+      ),
     );
   }
 
@@ -694,10 +687,11 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(9),
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: iconBgColor,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: FoamRadius.allMd,
                 ),
                 child: Icon(
                   icon,
@@ -705,26 +699,19 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                   size: 20,
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: VendorColors.textMain,
-                      ),
+                      style: FoamText.titleMd(),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12,
-                        color: VendorColors.textMuted,
-                      ),
+                      style: FoamText.bodyMd(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -732,29 +719,26 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 ),
               ),
               if (trailingText != null) ...[
+                const SizedBox(width: 8),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: VendorColors.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    color: AppColors.primaryTint,
+                    borderRadius: FoamRadius.allMd,
                   ),
                   child: Text(
                     trailingText,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: VendorColors.primary,
-                    ),
+                    style: FoamText.labelMd(color: AppColors.primary),
                   ),
                 ),
-                const SizedBox(width: 6),
+              ] else ...[
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 22,
+                  color: AppColors.onSurfaceVariant,
+                ),
               ],
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 13,
-                color: Color(0xFF94A3B8),
-              ),
             ],
           ),
         ),

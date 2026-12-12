@@ -14,6 +14,8 @@ import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/schedule_pickup/controller/schedule_pickup_provider.dart';
 import 'package:foam_mobile/feature/wallet/controller/wallet_provider.dart';
 import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
+import 'package:foam_mobile/feature/cleaning/controller/cleaning_customer_provider.dart';
+import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
 import 'package:foam_mobile/theme/theme_main_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -71,6 +73,12 @@ void main() async {
         ),
         ChangeNotifierProvider(
           create: (_) => RiderProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => CleaningCustomerProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ServiceProviderProvider(),
         ),
       ],
       child: const MyApp(),

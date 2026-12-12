@@ -8,7 +8,6 @@ import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 import 'package:foam_mobile/core/hive/hive.dart';
 import 'package:foam_mobile/core/provider/basket_provider.dart';
-import 'package:ultimate_bottom_navbar/ultimate_bottom_navbar.dart';
 
 class MainScreen extends StatefulWidget {
   final int initialIndex;
@@ -98,6 +97,84 @@ class _MainScreenState extends State<MainScreen> {
     });
   }
 
+  Widget _buildNavItem({
+    required int index,
+    required IconData icon,
+    required IconData activeIcon,
+    required String label,
+    int badge = 0,
+  }) {
+    final bool isActive = currentIndex == index;
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: FoamRadius.allMd,
+          child: InkWell(
+            borderRadius: FoamRadius.allMd,
+            onTap: () => setState(() => currentIndex = index),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: isActive ? AppColors.primaryTint : Colors.transparent,
+                borderRadius: FoamRadius.allMd,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Icon(
+                        isActive ? activeIcon : icon,
+                        size: 22,
+                        color: isActive
+                            ? AppColors.primary
+                            : AppColors.onSurfaceVariant,
+                      ),
+                      if (badge > 0)
+                        Positioned(
+                          top: -4,
+                          right: -8,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 4, vertical: 1),
+                            constraints:
+                                const BoxConstraints(minWidth: 16, minHeight: 16),
+                            decoration: BoxDecoration(
+                              color: AppColors.error,
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: Center(
+                              child: Text(
+                                badge > 99 ? '99+' : '$badge',
+                                style: FoamText.labelSm(color: AppColors.onPrimary),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    style: FoamText.labelSm(
+                      color:
+                          isActive ? AppColors.primary : AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final screens = <Widget>[
@@ -135,105 +212,47 @@ class _MainScreenState extends State<MainScreen> {
             );
 
             final double bottomPadding = MediaQuery.of(context).padding.bottom;
-            final double barHeight = 70.0 + (bottomPadding > 0 ? bottomPadding * 0.4 : 0.0);
 
             return Container(
-              height: barHeight,
               padding: EdgeInsets.only(
-                bottom: bottomPadding > 0 ? bottomPadding * 0.25 : 0.0,
+                left: 16,
+                right: 16,
+                top: 8,
+                bottom: bottomPadding > 0 ? bottomPadding * 0.5 : 8,
               ),
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-                color: AppColors.primaryAccentColor,
-                gradient: LinearGradient(
-                  begin: Alignment.bottomLeft,
-                  end: Alignment.center,
-                  colors: [
-                    ...AppColors.gradientColor,
-                  ],
+              decoration: const BoxDecoration(
+                color: AppColors.surfaceContainerLowest,
+                border: Border(
+                  top: BorderSide(color: AppColors.surfaceContainerHigh),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.12),
-                    blurRadius: 16,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
               ),
-              child: Stack(
-                clipBehavior: Clip.none,
+              child: Row(
                 children: [
-                  UltimateBottomNavBar(
-                    icons: [
-                      currentIndex == 0 ? Icons.home : Icons.home_outlined,
-                      currentIndex == 1
-                          ? Icons.access_time_filled
-                          : Icons.access_time_outlined,
-                      currentIndex == 2
-                          ? Icons.shopping_bag_rounded
-                          : Icons.shopping_bag_outlined,
-                      currentIndex == 3 ? Icons.person : Icons.person_outline,
-                    ],
-                    titles: const [
-                      'Home',
-                      'History',
-                      'Basket',
-                      'Profile',
-                    ],
-                    currentIndex: currentIndex,
-                    onTap: (value) {
-                      setState(() {
-                        currentIndex = value;
-                      });
-                    },
-                    showBackGroundStrokeAllSide: false,
-                    backgroundStrokeBorderColor: Colors.transparent,
-                    showForeGround: false,
-                    animationType: Curves.easeOutCubic,
-                    animationDuration: const Duration(milliseconds: 240),
-                    unselectedIconColor: AppColors.primaryBackgroundColor,
-                    selectedIconColor: AppColors.blackAccentColor,
-                    unselectedTextColor: AppColors.primaryBackgroundColor,
-                    selectedTextColor: AppColors.blackAccentColor,
-                    selectedIconSize: 28,
-                    selectedTextSize: 11.5,
-                    unselectedIconSize: 26,
-                    unselectedTextSize: 11,
+                  _buildNavItem(
+                    index: 0,
+                    icon: Icons.home_outlined,
+                    activeIcon: Icons.home_rounded,
+                    label: 'Home',
                   ),
-                  if (basketCount > 0)
-                    Positioned(
-                      top: 6,
-                      left: (MediaQuery.of(context).size.width * 0.625) + 4,
-                      child: IgnorePointer(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEF4444),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.white, width: 1.5),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.2),
-                                blurRadius: 4,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                          child: Center(
-                            child: Text(
-                              basketCount > 99 ? '99+' : basketCount.toString(),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w800,
-                                height: 1.1,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                  _buildNavItem(
+                    index: 1,
+                    icon: Icons.history_outlined,
+                    activeIcon: Icons.history_rounded,
+                    label: 'History',
+                  ),
+                  _buildNavItem(
+                    index: 2,
+                    icon: Icons.shopping_bag_outlined,
+                    activeIcon: Icons.shopping_bag_rounded,
+                    label: 'Basket',
+                    badge: basketCount,
+                  ),
+                  _buildNavItem(
+                    index: 3,
+                    icon: Icons.person_outline,
+                    activeIcon: Icons.person_rounded,
+                    label: 'Profile',
+                  ),
                 ],
               ),
             );

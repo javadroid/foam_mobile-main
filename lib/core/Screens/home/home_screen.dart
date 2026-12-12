@@ -1,10 +1,10 @@
 import 'package:foam_mobile/feature/schedule_pickup/views/01_how_to_choose_screen.dart';
+import 'package:foam_mobile/feature/cleaning/views/01_cleaning_providers_screen.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:http/http.dart' as http;
 import 'package:foam_mobile/core/Screens/billing/billing_screen.dart';
 import 'package:foam_mobile/core/Screens/billing/payment_success_screen.dart';
@@ -16,14 +16,11 @@ import 'package:foam_mobile/feature/authentication/controller/provider/authprovi
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/billing_widget.dart';
 import 'package:foam_mobile/widgets/discount_tile.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:foam_mobile/widgets/foam_payment_sheet.dart';
 import 'package:foam_mobile/widgets/safe_network_image.dart';
 import 'package:foam_mobile/core/services/foam_payment_service.dart';
-import 'package:shimmer/shimmer.dart';
 
 class HomePage extends StatefulWidget {
   final VoidCallback? toProfile;
@@ -49,25 +46,22 @@ class _HomePageState extends State<HomePage> {
 
   final List<Map<String, String>> defaultDiscountDeals = [
     {
-      'title': 'Special Discount',
-      'promoPrefix': 'up to',
-      'promoValue': '30% off',
-      'description': 'all wash & fold laundry services this week!',
-      'imageAsset': 'assets/images/foam_discount.png',
+      'title': 'Save up to 30% this week',
+      'promoPrefix': 'Special Offer',
+      'promoValue': 'Save 30%',
+      'description': 'On all wash & fold laundry services.',
     },
     {
-      'title': 'Express Doorstep Pickup',
-      'promoPrefix': 'from only',
+      'title': 'Express doorstep pickup',
+      'promoPrefix': 'From only',
       'promoValue': '₦800',
-      'description': 'clean clothes delivered right back to your door',
-      'imageAsset': 'assets/images/foam_discount2.png',
+      'description': 'Clean clothes delivered right back to your door.',
     },
     {
-      'title': 'Refer a Friend',
-      'promoPrefix': 'get',
+      'title': 'Refer a friend',
+      'promoPrefix': 'Get',
       'promoValue': '₦1,500',
-      'description': 'credit towards your next dry cleaning order',
-      'imageAsset': 'assets/images/foam_discount3.png',
+      'description': 'Credit towards your next dry cleaning order.',
     },
   ];
 
@@ -175,10 +169,14 @@ class _HomePageState extends State<HomePage> {
         ? '${firstName[0]}${lastName[0]}'.toUpperCase()
         : (firstName.isNotEmpty ? firstName[0].toUpperCase() : 'U');
 
+    final int promoCount = _promotions.isNotEmpty
+        ? _promotions.length
+        : defaultDiscountDeals.length;
+
     return ScaffoldMessenger(
       key: _scaffoldKey,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: AppColors.background,
         drawer: MyDrawer(
           firstName: firstName,
           scaffoldKey: _scaffoldKey,
@@ -186,27 +184,25 @@ class _HomePageState extends State<HomePage> {
         body: SafeArea(
           child: ListView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 36.0),
+            padding: const EdgeInsets.only(bottom: 120.0),
             children: [
-              // 1. Top Header Bar
-              Container(
-                color: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 20.0, vertical: 14.0),
+              // 1. Header
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
                 child: Row(
                   children: [
-                    // Avatar
                     GestureDetector(
                       onTap: widget.toProfile,
                       child: Container(
-                        width: 46,
-                        height: 46,
+                        width: 40,
+                        height: 40,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppColors.secondaryBackgroundColor,
-                          border: Border.all(
-                            color: const Color(0xFFE2E8F0),
-                            width: 1.5,
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [AppColors.aquaCyan, AppColors.primary],
                           ),
                           image: hasValidImg
                               ? DecorationImage(
@@ -219,60 +215,47 @@ class _HomePageState extends State<HomePage> {
                             ? Center(
                                 child: Text(
                                   initials,
-                                  style: GoogleFonts.dmSans(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
+                                  style: FoamText.titleMd(
+                                      color: AppColors.onPrimary),
                                 ),
                               )
                             : null,
                       ),
                     ),
                     const SizedBox(width: 12),
-
-                    // Greeting & Address
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             '${_getGreeting()}, $firstName',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF0F172A),
-                            ),
+                            style: FoamText.titleLg(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 2),
-                          GestureDetector(
+                          InkWell(
                             onTap: widget.toProfile,
                             child: Row(
                               children: [
                                 const Icon(
                                   Icons.location_on,
-                                  size: 13,
-                                  color: Color(0xFF0284C7),
+                                  size: 14,
+                                  color: AppColors.primary,
                                 ),
-                                const SizedBox(width: 3),
+                                const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
                                     addressStreet,
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: const Color(0xFF64748B),
-                                    ),
+                                    style: FoamText.labelSm(
+                                        color: AppColors.onSurfaceVariant),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                                 const Icon(
-                                  Icons.keyboard_arrow_right_rounded,
+                                  Icons.chevron_right,
                                   size: 14,
-                                  color: Color(0xFF94A3B8),
+                                  color: AppColors.onSurfaceVariant,
                                 ),
                               ],
                             ),
@@ -280,92 +263,35 @@ class _HomePageState extends State<HomePage> {
                         ],
                       ),
                     ),
-
-                    // Action Icons: Notifications & Drawer
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        InkWell(
-                          onTap: () => Navigator.of(context)
-                              .pushNamed(NotificationScreen.id),
-                          borderRadius: BorderRadius.circular(20),
-                          child: Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5F9),
-                              shape: BoxShape.circle,
-                              border:
-                                  Border.all(color: const Color(0xFFE2E8F0)),
-                            ),
-                            padding: const EdgeInsets.all(9),
-                            child: SvgPicture.asset(
-                              'assets/images/notification.svg',
-                              colorFilter: const ColorFilter.mode(
-                                Color(0xFF334155),
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Builder(
-                          builder: (ctx) {
-                            return InkWell(
-                              onTap: () => Scaffold.of(ctx).openDrawer(),
-                              borderRadius: BorderRadius.circular(20),
-                              child: Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F5F9),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                      color: const Color(0xFFE2E8F0)),
-                                ),
-                                padding: const EdgeInsets.all(9),
-                                child: SvgPicture.asset(
-                                  'assets/images/menu.svg',
-                                  colorFilter: const ColorFilter.mode(
-                                    Color(0xFF334155),
-                                    BlendMode.srcIn,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
+                    const SizedBox(width: 12),
+                    _buildHeaderIcon(
+                      icon: Icons.notifications_none,
+                      onTap: () =>
+                          Navigator.of(context).pushNamed(NotificationScreen.id),
+                    ),
+                    const SizedBox(width: 8),
+                    Builder(
+                      builder: (ctx) => _buildHeaderIcon(
+                        icon: Icons.menu,
+                        onTap: () => Scaffold.of(ctx).openDrawer(),
+                      ),
                     ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 16),
-
-              // 2. Hero Schedule Pickup Banner (Full Width, High Conversion)
+              // 2. Quick Pickup Hero
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Container(
-                  padding: const EdgeInsets.all(20.0),
+                  padding: const EdgeInsets.all(24.0),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF0F172A), Color(0xFF1E3A8A)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
+                      colors: [AppColors.primary, AppColors.aquaCyan],
                     ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.12),
-                      width: 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF0F172A).withValues(alpha: 0.18),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
+                    borderRadius: FoamRadius.allXl,
                   ),
                   child: Row(
                     children: [
@@ -375,89 +301,77 @@ class _HomePageState extends State<HomePage> {
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
+                                  horizontal: 12, vertical: 4),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF38BDF8)
-                                    .withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(8),
+                                color: AppColors.primaryContainer,
+                                borderRadius: BorderRadius.circular(100),
                               ),
                               child: Text(
                                 'QUICK & RELIABLE',
-                                style: GoogleFonts.dmSans(
-                                  color: const Color(0xFF38BDF8),
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 10.5,
-                                  letterSpacing: 0.5,
-                                ),
+                                style: FoamText.labelSm(
+                                        color: AppColors.onPrimaryContainer)
+                                    .copyWith(letterSpacing: 0.4),
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 12),
                             Text(
                               'Fresh Clothes in 24h',
-                              style: GoogleFonts.dmSans(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 19,
-                              ),
+                              style: FoamText.headlineMd(
+                                  color: AppColors.onPrimary),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               'Doorstep laundry pickup and fast delivery across your city.',
-                              style: GoogleFonts.dmSans(
-                                color: const Color(0xFF94A3B8),
-                                fontSize: 12.5,
-                                height: 1.3,
-                              ),
+                              style: FoamText.bodyMd(
+                                  color: AppColors.onPrimaryContainer),
                             ),
-                            const SizedBox(height: 14),
-                            ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0284C7),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 10),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              onPressed: () {
-                                Navigator.of(context)
-                                    .pushNamed(HowToChooseScreen.id);
-                              },
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Schedule Pickup',
-                                    style: GoogleFonts.dmSans(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13,
-                                    ),
+                            const SizedBox(height: 12),
+                            Material(
+                              color: AppColors.surfaceContainerLowest,
+                              borderRadius: FoamRadius.allMd,
+                              child: InkWell(
+                                borderRadius: FoamRadius.allMd,
+                                onTap: () {
+                                  Navigator.of(context)
+                                      .pushNamed(HowToChooseScreen.id);
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 12),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'Schedule Pickup',
+                                        style: FoamText.labelLg(
+                                            color: AppColors.primary),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      const Icon(
+                                        Icons.arrow_forward,
+                                        size: 18,
+                                        color: AppColors.primary,
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(width: 6),
-                                  const Icon(Icons.arrow_forward_rounded,
-                                      size: 14),
-                                ],
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 16),
                       Container(
-                        width: 76,
-                        height: 76,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
+                        width: 64,
+                        height: 64,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primaryContainer,
                           shape: BoxShape.circle,
                         ),
-                        child: Center(
-                          child: Image.asset(
-                            'assets/images/washing-machine.png',
-                            width: 52,
-                            height: 52,
-                          ),
+                        child: const Icon(
+                          Icons.local_laundry_service,
+                          size: 32,
+                          color: AppColors.aquaMist,
                         ),
                       ),
                     ],
@@ -465,16 +379,14 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
 
-              // 3. Discount Deals & Promotions Carousel
+              // 3. Promo Carousel
               SizedBox(
-                height: 200,
+                height: 150,
                 child: PageView.builder(
                   controller: _discountController,
-                  itemCount: _promotions.isNotEmpty
-                      ? _promotions.length
-                      : defaultDiscountDeals.length,
+                  itemCount: promoCount,
                   onPageChanged: (idx) {
                     setState(() => _currentDiscountIndex = idx);
                   },
@@ -482,94 +394,89 @@ class _HomePageState extends State<HomePage> {
                     if (_promotions.isNotEmpty) {
                       final promo = _promotions[idx];
                       final isAd = promo['type'] == 'SPONSORED_AD';
-                      return DiscountSlider(
-                        onPressed: () {
-                          final target = promo['targetAction'] ?? '';
-                          if (target == 'SERVICE_DRY_CLEANING') {
-                            Navigator.of(context).pushNamed(
-                              ServicesScreen.id,
-                              arguments: 'dry cleaning',
-                            );
-                          } else if (target == 'SUBSCRIPTION_PLANS') {
-                            Navigator.of(context).pushNamed(BillingScreen.id);
-                          } else {
-                            Navigator.of(context).pushNamed(
-                              ServicesScreen.id,
-                              arguments: 'laundry',
-                            );
-                          }
-                        },
-                        isLoading: false,
-                        imageAsset: promo['imageUrl'] ??
-                            'assets/images/foam_discount.png',
-                        title: promo['title'] ?? 'Special Offer',
-                        promoPrefix: isAd ? 'Sponsored' : 'Special Offer',
-                        promoValue: promo['badgeText'] ?? '',
-                        description: promo['subtitle'] ?? '',
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                        child: DiscountSlider(
+                          onPressed: () {
+                            final target = promo['targetAction'] ?? '';
+                            if (target == 'SERVICE_DRY_CLEANING') {
+                              Navigator.of(context).pushNamed(
+                                ServicesScreen.id,
+                                arguments: 'dry cleaning',
+                              );
+                            } else if (target == 'SUBSCRIPTION_PLANS') {
+                              Navigator.of(context).pushNamed(BillingScreen.id);
+                            } else {
+                              Navigator.of(context).pushNamed(
+                                ServicesScreen.id,
+                                arguments: 'laundry',
+                              );
+                            }
+                          },
+                          isLoading: false,
+                          title: promo['title'] ?? 'Special Offer',
+                          promoPrefix: isAd ? 'Sponsored' : 'Special Offer',
+                          promoValue: promo['badgeText'] ?? '',
+                          description: promo['subtitle'] ?? '',
+                        ),
                       );
                     }
 
                     final deal = defaultDiscountDeals[idx];
-                    return DiscountSlider(
-                      onPressed: () {
-                        Navigator.of(context).pushNamed(
-                          ServicesScreen.id,
-                          arguments: 'laundry',
-                        );
-                      },
-                      isLoading: false,
-                      imageAsset: deal['imageAsset']!,
-                      title: deal['title']!,
-                      promoPrefix: deal['promoPrefix']!,
-                      promoValue: deal['promoValue']!,
-                      description: deal['description']!,
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      child: DiscountSlider(
+                        onPressed: () {
+                          Navigator.of(context).pushNamed(
+                            ServicesScreen.id,
+                            arguments: 'laundry',
+                          );
+                        },
+                        isLoading: false,
+                        title: deal['title']!,
+                        promoPrefix: deal['promoPrefix']!,
+                        promoValue: deal['promoValue']!,
+                        description: deal['description']!,
+                      ),
                     );
                   },
                 ),
               ),
-              const SizedBox(height: 8),
-              Center(
-                child: SmoothPageIndicator(
-                  controller: _discountController,
-                  count: _promotions.isNotEmpty
-                      ? _promotions.length
-                      : defaultDiscountDeals.length,
-                  effect: const ExpandingDotsEffect(
-                    dotWidth: 7,
-                    dotHeight: 7,
-                    spacing: 5,
-                    dotColor: Color(0xFFCBD5E1),
-                    activeDotColor: Color(0xFF0284C7),
-                  ),
-                ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(promoCount, (i) {
+                  final active = i == _currentDiscountIndex;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    width: active ? 20 : 8,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: active
+                          ? AppColors.primary
+                          : AppColors.surfaceVariant,
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                  );
+                }),
               ),
 
               const SizedBox(height: 24),
 
-              // 4. Choose a Service (Hero Image Cards)
+              // 4. Choose a Service
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Choose a Service',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF0F172A),
-                      ),
-                    ),
+                    Text('Choose a Service', style: FoamText.headlineMd()),
                     InkWell(
                       onTap: () =>
                           Navigator.of(context).pushNamed(ServicesScreen.id),
                       child: Text(
                         'See All',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF475569),
-                        ),
+                        style: FoamText.labelMd(color: AppColors.primary),
                       ),
                     ),
                   ],
@@ -577,39 +484,53 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 4),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Text(
                   'Pick a service to get started — pickup and delivery included.',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13,
-                    color: const Color(0xFF64748B),
-                  ),
+                  style: FoamText.bodyMd(),
                 ),
               ),
               const SizedBox(height: 16),
-
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Column(
                   children: [
-                    _buildServiceHeroCard(
+                    _buildWideServiceCard(
                       title: 'Laundry',
-                      subtitle: 'Wash, iron & fold — ready to wear.',
+                      subtitle: 'Everyday wash, iron & fold with doorstep pickup.',
                       imageUrl: 'https://foamlaundryapp.com/service1.png',
                       onTap: () => Navigator.of(context).pushNamed(
                         ServicesScreen.id,
                         arguments: 'laundry',
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    _buildServiceHeroCard(
-                      title: 'Dry Cleaning',
-                      subtitle: 'Delicate care for your finest garments.',
-                      imageUrl: 'https://foamlaundryapp.com/service3.png',
-                      onTap: () => Navigator.of(context).pushNamed(
-                        ServicesScreen.id,
-                        arguments: 'dry cleaning',
-                      ),
+                    const SizedBox(height: 12),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _buildHalfServiceCard(
+                            title: 'Dry Cleaning',
+                            subtitle: 'Delicate care for fine garments.',
+                            imageUrl: 'https://foamlaundryapp.com/service3.png',
+                            onTap: () => Navigator.of(context).pushNamed(
+                              ServicesScreen.id,
+                              arguments: 'dry cleaning',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildHalfServiceCard(
+                            title: 'House Cleaning',
+                            subtitle: 'Home, office & deep sanitation.',
+                            imageUrl: 'https://foamlaundryapp.com/service2.png',
+                            onTap: () => Navigator.of(context).pushNamed(
+                              CleaningProvidersScreen.id,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -617,30 +538,19 @@ class _HomePageState extends State<HomePage> {
 
               const SizedBox(height: 24),
 
-              // 5. Subscriptions Section (1 Grid)
+              // 5. Subscriptions
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Subscriptions',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF0F172A),
-                      ),
-                    ),
+                    Text('Subscriptions', style: FoamText.headlineMd()),
                     InkWell(
                       onTap: () =>
                           Navigator.of(context).pushNamed(BillingScreen.id),
                       child: Text(
                         'View Plans',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF475569),
-                        ),
+                        style: FoamText.labelMd(color: AppColors.primary),
                       ),
                     ),
                   ],
@@ -648,36 +558,24 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 4),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Text(
-                  'Get access to more streamlined service with a plan built around how often you wash.',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13,
-                    color: const Color(0xFF64748B),
-                    height: 1.35,
-                  ),
+                  'Get access to streamlined service with a plan built around how often you wash.',
+                  style: FoamText.bodyMd(),
                 ),
               ),
               const SizedBox(height: 16),
-
-              // 1 Grid Layout (Full width cards, 1 per row)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Column(
                   children: _subscriptionPlans.isNotEmpty
                       ? _subscriptionPlans.map((plan) {
                           final price =
                               NumberFormat('#,###').format(plan['price'] ?? 0);
-                          final colorHex =
-                              plan['colorHex'] as String? ?? '#0098A6';
-                          final colorInt = int.tryParse(
-                                  colorHex.replaceFirst('#', '0xFF')) ??
-                              0xFF0098A6;
                           return _buildPlanCard(
                             title: plan['name'] ?? 'Plan',
                             price: price,
                             subtitle: plan['subtitle'] ?? '',
-                            color: Color(colorInt),
                             isPopular: plan['isPopular'] ?? false,
                             features: List<String>.from(plan['features'] ?? []),
                             onGetStarted: () async {
@@ -734,44 +632,42 @@ class _HomePageState extends State<HomePage> {
                           _buildPlanCard(
                             title: 'Standard Plan (Pro)',
                             price: '74,000',
-                            subtitle: 'Complete all-in-one laundry care',
-                            color: const Color(0xFF0098A6),
+                            subtitle:
+                                'Complete all-in-one recurring laundry care',
                             isPopular: true,
                             features: const [
-                              '100 items per month',
-                              'Wash & fold + crisp ironing',
-                              'Priority 2-day turnaround',
-                              '2 free pickups & deliveries monthly',
-                            ],
-                          ),
-                          _buildPlanCard(
-                            title: 'Basic Plan A (Heavy)',
-                            price: '54,000',
-                            subtitle: 'Twice monthly regular pickups',
-                            color: const Color(0xFF1E3A8A),
-                            features: const [
-                              '35 items per month',
-                              'Standard wash, iron & fold',
-                              '3–4 days turnaround',
-                              '1 free pickup & return monthly',
+                              '80 items monthly limit',
+                              'Wash, iron, fold & dry cleaning',
+                              '48 hours express turnaround',
+                              'Priority pickup & delivery',
                             ],
                           ),
                           _buildPlanCard(
                             title: 'Basic Plan B (Light)',
                             price: '44,000',
-                            subtitle: 'Flexible care for essential items',
-                            color: const Color(0xFF0D9488),
+                            subtitle:
+                                'Flexible care for essential clothing items',
                             features: const [
                               '50 items monthly limit',
                               'Standard wash, iron & fold',
                               '3–4 days turnaround',
-                              '10% off extra items',
+                              '10% discount on overflow laundry',
+                            ],
+                          ),
+                          _buildPlanCard(
+                            title: 'Basic Plan A (Heavy)',
+                            price: '54,000',
+                            subtitle: 'Twice monthly regular laundry pickups',
+                            features: const [
+                              '35 items per month',
+                              'Standard wash, iron & fold',
+                              '1 free pickup & return monthly',
+                              '10% discount on overflow laundry',
                             ],
                           ),
                         ],
                 ),
               ),
-              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -779,137 +675,204 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildServiceHeroCard({
+  Widget _buildHeaderIcon({required IconData icon, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceContainerLowest,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 20, color: AppColors.onSurfaceVariant),
+      ),
+    );
+  }
+
+  Widget _buildGradientCta({
+    required VoidCallback onTap,
+    bool expanded = false,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: FoamRadius.allMd,
+      child: Ink(
+        decoration: BoxDecoration(
+          borderRadius: FoamRadius.allMd,
+          gradient: const LinearGradient(colors: AppColors.primaryGradient),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: FoamRadius.allMd,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Get Started',
+                  style: FoamText.labelMd(color: AppColors.onPrimary),
+                ),
+                const SizedBox(width: 4),
+                const Icon(Icons.arrow_forward,
+                    size: 16, color: AppColors.onPrimary),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWideServiceCard({
     required String title,
     required String subtitle,
     required String imageUrl,
     required VoidCallback onTap,
   }) {
-    return Container(
-      height: 195,
+    return SizedBox(
+      height: 168,
       width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: FoamRadius.allXl,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Background Image
             SafeNetworkImage(
               imageUrl: imageUrl,
               fit: BoxFit.cover,
               fallbackBuilder: (_) => Container(
-                color: const Color(0xFF1E293B),
+                color: AppColors.inverseSurface,
                 child: const Center(
                   child: Icon(Icons.local_laundry_service,
                       color: Colors.white54, size: 40),
                 ),
               ),
-              placeholder: Shimmer.fromColors(
-                baseColor: const Color(0xFFE2E8F0),
-                highlightColor: const Color(0xFFF1F5F9),
-                child: Container(color: Colors.white),
-              ),
+              placeholder: Container(color: AppColors.surfaceContainerHigh),
             ),
-
-            // Gradient Overlay
             Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                   colors: [
-                    Colors.black.withValues(alpha: 0.82),
-                    Colors.black.withValues(alpha: 0.45),
-                    Colors.black.withValues(alpha: 0.05),
+                    AppColors.inverseSurface.withValues(alpha: 0.9),
+                    AppColors.inverseSurface.withValues(alpha: 0.7),
+                    AppColors.inverseSurface.withValues(alpha: 0.25),
                   ],
-                  stops: const [0.0, 0.60, 1.0],
                 ),
               ),
             ),
-
-            // Text & Action Overlay
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 22.0, vertical: 20.0),
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 240),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: FoamText.headlineMd(
+                              color: AppColors.onPrimary),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          subtitle,
+                          style: FoamText.bodyMd(
+                              color: AppColors.inverseOnSurface),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _buildGradientCta(onTap: onTap),
+                ],
+              ),
+            ),
+            Positioned.fill(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(onTap: onTap),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHalfServiceCard({
+    required String title,
+    required String subtitle,
+    required String imageUrl,
+    required VoidCallback onTap,
+  }) {
+    return SizedBox(
+      height: 210,
+      child: ClipRRect(
+        borderRadius: FoamRadius.allXl,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeNetworkImage(
+              imageUrl: imageUrl,
+              fit: BoxFit.cover,
+              fallbackBuilder: (_) => Container(
+                color: AppColors.inverseSurface,
+                child: const Center(
+                  child: Icon(Icons.cleaning_services,
+                      color: Colors.white54, size: 36),
+                ),
+              ),
+              placeholder: Container(color: AppColors.surfaceContainerHigh),
+            ),
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [
+                    AppColors.inverseSurface.withValues(alpha: 0.95),
+                    AppColors.inverseSurface.withValues(alpha: 0.75),
+                    AppColors.inverseSurface.withValues(alpha: 0.2),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: -0.3,
-                    ),
+                    style: FoamText.titleMd(color: AppColors.onPrimary),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white.withValues(alpha: 0.92),
-                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        FoamText.bodyMd(color: AppColors.inverseOnSurface),
                   ),
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 9),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0098A6),
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF0098A6).withValues(alpha: 0.4),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Get Started',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 14,
-                          color: Colors.white,
-                        ),
-                      ],
-                    ),
-                  ),
+                  const SizedBox(height: 12),
+                  _buildGradientCta(onTap: onTap, expanded: true),
                 ],
               ),
             ),
-
-            // Clickable layer
             Positioned.fill(
               child: Material(
                 color: Colors.transparent,
-                child: InkWell(
-                  onTap: onTap,
-                  borderRadius: BorderRadius.circular(20),
-                ),
+                child: InkWell(onTap: onTap),
               ),
             ),
           ],
@@ -922,25 +885,19 @@ class _HomePageState extends State<HomePage> {
     required String title,
     required String price,
     required String subtitle,
-    required Color color,
     required List<String> features,
     bool isPopular = false,
     VoidCallback? onGetStarted,
   }) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 16.0),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16.0),
       child: BillingWidget(
-        backgroundColor: Colors.white,
-        titleColor: color,
         title: title,
         subtitle: subtitle,
         price: price,
         services: features,
         isPopular: isPopular,
-        additionalBenefits: const [
-          '10% discount on overflow laundry beyond quota',
-        ],
+        additionalBenefits: const [],
         isComingSoon: false,
         onGetStarted: onGetStarted ??
             () => Navigator.of(context).pushNamed(BillingScreen.id),

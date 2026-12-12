@@ -1,11 +1,10 @@
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
 import 'package:foam_mobile/feature/rider/models/rider_models.dart';
 import 'package:foam_mobile/feature/rider/views/rider_wallet_screen.dart';
 import 'package:foam_mobile/feature/rider/widgets/rider_coverage_map_widget.dart';
-import 'package:foam_mobile/feature/schedule_pickup/models/rate_model.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -42,8 +41,8 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
           children: [
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                color: AppColors.surfaceContainerLowest,
+                borderRadius: FoamRadius.allLg,
               ),
               padding: const EdgeInsets.all(12),
               child: Column(
@@ -54,30 +53,27 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                     children: [
                       Text(
                         title,
-                        style: GoogleFonts.dmSans(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: const Color(0xFF212828),
-                        ),
+                        style: FoamText.titleMd(),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const Icon(Icons.close_rounded,
+                            color: AppColors.onSurfaceVariant),
                         onPressed: () => Navigator.pop(ctx),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: FoamRadius.all,
                     child: Image.network(
                       imageUrl,
                       fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => Container(
                         height: 200,
-                        color: const Color(0xFFF3F4F6),
+                        color: AppColors.surfaceContainerLow,
                         child: const Center(
                           child: Icon(Icons.broken_image,
-                              size: 48, color: Colors.grey),
+                              size: 48, color: AppColors.onSurfaceVariant),
                         ),
                       ),
                     ),
@@ -103,101 +99,128 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      barrierColor: AppColors.onSurface.withValues(alpha: 0.4),
       builder: (modalCtx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Adjust Coverage Zone',
-                    style: GoogleFonts.dmSans(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(modalCtx),
-                  ),
-                ],
+        builder: (ctx, setModalState) {
+          final bottomInset = MediaQuery.viewInsetsOf(ctx).bottom;
+          return Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: Container(
+              decoration: const BoxDecoration(
+                color: AppColors.surfaceContainerLowest,
+                borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(FoamRadius.sheet)),
               ),
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox(
-                  height: 280,
-                  child: RiderCoverageMapWidget(
-                    initialCenter: LatLng(tempLat, tempLng),
-                    initialRadiusKm: tempRadius,
-                    height: 280,
-                    showHeader: true,
-                    onCoverageChanged: ({
-                      required double latitude,
-                      required double longitude,
-                      required double radiusKm,
-                      required String routeDescription,
-                    }) {
-                      tempLat = latitude;
-                      tempLng = longitude;
-                      tempRadius = radiusKm;
-                      tempRoute = routeDescription;
-                    },
+              child: SafeArea(
+                top: false,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(ctx).height * 0.92,
                   ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00AABC),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  onPressed: isSaving
-                      ? null
-                      : () async {
-                          setModalState(() => isSaving = true);
-                          await provider.updateCoverage(
-                            latitude: tempLat,
-                            longitude: tempLng,
-                            radiusKm: tempRadius,
-                            routeDescription: tempRoute,
-                          );
-                          if (!mounted) return;
-                          Navigator.pop(modalCtx);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content:
-                                  Text('Coverage zone updated successfully!'),
-                              backgroundColor: Color(0xFF10B981),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Drag handle
+                        Center(
+                          child: Container(
+                            width: 40,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceVariant,
+                              borderRadius: BorderRadius.circular(999),
                             ),
-                          );
-                        },
-                  child: isSaving
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : Text(
-                          'Save Coverage Zone',
-                          style: GoogleFonts.dmSans(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
                           ),
                         ),
+                        const SizedBox(height: 16),
+
+                        // Coverage map, search, radius controls & hub summary
+                        RiderCoverageMapWidget(
+                          initialCenter: LatLng(tempLat, tempLng),
+                          initialRadiusKm: tempRadius,
+                          height: 224,
+                          showHeader: true,
+                          showSaveButton: false,
+                          onCoverageChanged: ({
+                            required double latitude,
+                            required double longitude,
+                            required double radiusKm,
+                            required String routeDescription,
+                          }) {
+                            tempLat = latitude;
+                            tempLng = longitude;
+                            tempRadius = radiusKm;
+                            tempRoute = routeDescription;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Primary action
+                        SizedBox(
+                          height: 54,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Ink(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                    colors: AppColors.primaryGradient),
+                                borderRadius: BorderRadius.all(
+                                    Radius.circular(FoamRadius.md)),
+                              ),
+                              child: InkWell(
+                                borderRadius: FoamRadius.allMd,
+                                onTap: isSaving
+                                    ? null
+                                    : () async {
+                                        setModalState(() => isSaving = true);
+                                        final messenger =
+                                            ScaffoldMessenger.of(context);
+                                        await provider.updateCoverage(
+                                          latitude: tempLat,
+                                          longitude: tempLng,
+                                          radiusKm: tempRadius,
+                                          routeDescription: tempRoute,
+                                        );
+                                        if (!modalCtx.mounted) return;
+                                        Navigator.pop(modalCtx);
+                                        messenger.showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                                'Coverage zone updated successfully!'),
+                                            backgroundColor: AppColors.primary,
+                                          ),
+                                        );
+                                      },
+                                child: Center(
+                                  child: isSaving
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.4,
+                                            color: AppColors.onPrimary,
+                                          ),
+                                        )
+                                      : Text(
+                                          'Save Coverage Area',
+                                          style: FoamText.labelLg(
+                                              color: AppColors.onPrimary),
+                                        ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -210,61 +233,71 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
     final isOnline = provider.isOnline;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFB),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Color(0xFF212828), size: 20),
-          onPressed: () => Navigator.pop(context),
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleSpacing: 4,
+        leadingWidth: 76,
+        leading: Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 24),
+            child: _buildCircleIconButton(
+              icon: Icons.arrow_back_rounded,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
         ),
         title: Text(
           'Rider Profile',
-          style: GoogleFonts.dmSans(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-            color: const Color(0xFF212828),
-          ),
+          style: FoamText.titleLg(),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Color(0xFF00AABC)),
-            onPressed: () async {
-              await provider.fetchRiderProfile();
-              await provider.fetchRiderReviews();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Profile refreshed'),
-                    duration: Duration(seconds: 1),
-                  ),
-                );
-              }
-            },
+          Padding(
+            padding: const EdgeInsets.only(right: 24, left: 8),
+            child: Center(
+              child: _buildCircleIconButton(
+                icon: Icons.refresh_rounded,
+                iconColor: AppColors.primary,
+                onPressed: () async {
+                  await provider.fetchRiderProfile();
+                  await provider.fetchRiderReviews();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Profile refreshed'),
+                        duration: Duration(seconds: 1),
+                      ),
+                    );
+                  }
+                },
+              ),
+            ),
           ),
         ],
       ),
       body: rider == null
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFF00AABC)),
+              child: CircularProgressIndicator(color: AppColors.primary),
             )
           : RefreshIndicator(
-              color: const Color(0xFF00AABC),
+              color: AppColors.primary,
               onRefresh: () async {
                 await provider.fetchRiderProfile();
                 await provider.fetchRiderReviews();
               },
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16.0, vertical: 20.0),
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 1. Header Card (Avatar, Name, Badges)
                     _buildHeaderCard(rider, isApproved, isOnline),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
 
                     // 2. Account Details Card
                     _buildSectionCard(
@@ -275,17 +308,17 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                         _buildInfoRow('Phone', rider.phone),
                         if (rider.email != null)
                           _buildInfoRow('Email', rider.email!),
-                        _buildInfoRow('Rider ID', rider.id),
+                        _buildInfoRow('Rider ID', rider.id, mono: true),
                         _buildInfoRow(
                           'Verification',
                           rider.approvalStatus.toUpperCase(),
                           valueColor: isApproved
-                              ? const Color(0xFF10B981)
-                              : const Color(0xFFFFA000),
+                              ? AppColors.primary
+                              : AppColors.tertiary,
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
 
                     // 3. Vehicle & Documents Card
                     _buildSectionCard(
@@ -295,12 +328,14 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                         _buildInfoRow('Vehicle Type', rider.vehicleType),
                         if (rider.vehiclePlate != null &&
                             rider.vehiclePlate!.isNotEmpty)
-                          _buildInfoRow('Plate Number', rider.vehiclePlate!),
+                          _buildInfoRow('Plate Number', rider.vehiclePlate!,
+                              mono: true),
                         if (rider.licenseNumber != null &&
                             rider.licenseNumber!.isNotEmpty)
                           _buildInfoRow(
-                              'Driver\'s License No.', rider.licenseNumber!),
-                        const SizedBox(height: 8),
+                              'Driver\'s License No.', rider.licenseNumber!,
+                              mono: true),
+                        const SizedBox(height: 12),
 
                         // Document preview thumbnails
                         Row(
@@ -308,92 +343,20 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                             if (rider.driverLicenseUrl != null &&
                                 rider.driverLicenseUrl!.isNotEmpty)
                               Expanded(
-                                child: InkWell(
-                                  onTap: () => _showImageDialog(
-                                      context,
-                                      rider.driverLicenseUrl!,
-                                      'Driver\'s License'),
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Container(
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF3F4F6),
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(
-                                          color: const Color(0xFFE5E7EB)),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(
-                                            Icons.credit_card_outlined,
-                                            size: 22,
-                                            color: Color(0xFF00AABC)),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(
-                                            'Driver\'s License',
-                                            style: GoogleFonts.dmSans(
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: const Color(0xFF212828),
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        const Icon(
-                                            Icons.visibility_outlined,
-                                            size: 16,
-                                            color: Colors.grey),
-                                      ],
-                                    ),
-                                  ),
+                                child: _buildDocButton(
+                                  context,
+                                  rider.driverLicenseUrl!,
+                                  'Driver\'s License',
                                 ),
                               ),
                             if (rider.profileImageUrl != null &&
                                 rider.profileImageUrl!.isNotEmpty) ...[
-                              const SizedBox(width: 10),
+                              const SizedBox(width: 12),
                               Expanded(
-                                child: InkWell(
-                                  onTap: () => _showImageDialog(
-                                      context,
-                                      rider.profileImageUrl!,
-                                      'Profile Photo'),
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Container(
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF3F4F6),
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(
-                                          color: const Color(0xFFE5E7EB)),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(
-                                            Icons.photo_camera_outlined,
-                                            size: 22,
-                                            color: Color(0xFF00AABC)),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(
-                                            'Profile Photo',
-                                            style: GoogleFonts.dmSans(
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: const Color(0xFF212828),
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        const Icon(
-                                            Icons.visibility_outlined,
-                                            size: 16,
-                                            color: Colors.grey),
-                                      ],
-                                    ),
-                                  ),
+                                child: _buildDocButton(
+                                  context,
+                                  rider.profileImageUrl!,
+                                  'Profile Photo',
                                 ),
                               ),
                             ],
@@ -401,7 +364,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
 
                     // 4. Operations & Coverage Card
                     _buildSectionCard(
@@ -412,11 +375,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                             _openCoverageModal(context, rider, provider),
                         child: Text(
                           'Adjust',
-                          style: GoogleFonts.dmSans(
-                            color: const Color(0xFF00AABC),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
+                          style: FoamText.labelMd(color: AppColors.primary),
                         ),
                       ),
                       children: [
@@ -427,36 +386,50 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                         _buildInfoRow(
                           'Wallet Balance',
                           '₦${currencyFormatter.format(rider.walletBalance)}',
-                          valueColor: const Color(0xFF00AABC),
+                          valueColor: AppColors.primary,
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 12),
                         SizedBox(
                           width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => const RiderWalletScreen()),
-                              );
-                            },
-                            icon: const Icon(
-                                Icons.account_balance_wallet_outlined,
-                                size: 18),
-                            label: const Text('Open Wallet & Withdrawals'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF00AABC),
-                              side: const BorderSide(color: Color(0xFF00AABC)),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 10),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8)),
+                          child: Material(
+                            color: AppColors.primaryTint,
+                            borderRadius: FoamRadius.allMd,
+                            child: InkWell(
+                              borderRadius: FoamRadius.allMd,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (_) =>
+                                          const RiderWalletScreen()),
+                                );
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 14),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.account_balance_wallet_outlined,
+                                      size: 18,
+                                      color: AppColors.primary,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Open Wallet & Withdrawals',
+                                      style: FoamText.labelLg(
+                                          color: AppColors.primary),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
 
                     // 5. Customer Ratings & Reviews Card
                     _buildReviewsCard(provider),
@@ -465,16 +438,28 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                     // 6. Sign Out Button
                     SizedBox(
                       width: double.infinity,
-                      child: TextButton.icon(
-                        onPressed: () => _confirmSignOut(context),
-                        icon: const Icon(Icons.logout_rounded,
-                            color: Color(0xFFEF4444), size: 18),
-                        label: Text(
-                          'Sign Out',
-                          style: GoogleFonts.dmSans(
-                            color: const Color(0xFFEF4444),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                      child: Material(
+                        color: AppColors.surfaceContainerLowest,
+                        borderRadius: FoamRadius.allXl,
+                        child: InkWell(
+                          borderRadius: FoamRadius.allXl,
+                          onTap: () => _confirmSignOut(context),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 24, vertical: 18),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.logout_rounded,
+                                    color: AppColors.error, size: 20),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Sign Out',
+                                  style: FoamText.labelLg(
+                                      color: AppColors.error),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -487,61 +472,92 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
     );
   }
 
+  Widget _buildCircleIconButton({
+    required IconData icon,
+    required VoidCallback onPressed,
+    Color? iconColor,
+  }) {
+    return SizedBox(
+      width: 40,
+      height: 40,
+      child: Material(
+        color: AppColors.surfaceContainerLow,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: Center(
+            child: Icon(
+              icon,
+              size: 20,
+              color: iconColor ?? AppColors.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildHeaderCard(
       RiderProfile rider, bool isApproved, bool isOnline) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB), width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allXl,
       ),
       child: Column(
         children: [
           // Avatar circle
           Stack(
             children: [
-              CircleAvatar(
-                radius: 42,
-                backgroundColor: const Color(0xFFE0F2FE),
-                backgroundImage: (rider.profileImageUrl != null &&
+              Container(
+                width: 64,
+                height: 64,
+                alignment: Alignment.center,
+                clipBehavior: Clip.antiAlias,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: AppColors.primaryGradient,
+                  ),
+                ),
+                child: (rider.profileImageUrl != null &&
                         rider.profileImageUrl!.isNotEmpty)
-                    ? NetworkImage(rider.profileImageUrl!)
-                    : null,
-                child: (rider.profileImageUrl == null ||
-                        rider.profileImageUrl!.isEmpty)
-                    ? Text(
+                    ? Image.network(
+                        rider.profileImageUrl!,
+                        width: 64,
+                        height: 64,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Text(
+                          rider.name.isNotEmpty
+                              ? rider.name[0].toUpperCase()
+                              : 'R',
+                          style:
+                              FoamText.headlineMd(color: AppColors.onPrimary),
+                        ),
+                      )
+                    : Text(
                         rider.name.isNotEmpty
                             ? rider.name[0].toUpperCase()
                             : 'R',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF00AABC),
-                        ),
-                      )
-                    : null,
+                        style: FoamText.headlineMd(color: AppColors.onPrimary),
+                      ),
               ),
               Positioned(
                 bottom: 0,
                 right: 0,
                 child: Container(
-                  width: 22,
-                  height: 22,
+                  width: 18,
+                  height: 18,
                   decoration: BoxDecoration(
-                    color: isOnline
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFF9CA3AF),
+                    color: isOnline ? AppColors.primary : AppColors.outline,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2.5),
+                    border: Border.all(
+                        color: AppColors.surfaceContainerLowest, width: 2.5),
                   ),
                 ),
               ),
@@ -551,19 +567,14 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
 
           Text(
             rider.name,
-            style: GoogleFonts.dmSans(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF212828),
-            ),
+            style: FoamText.titleLg(),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 4),
           Text(
             rider.phone,
-            style: GoogleFonts.dmSans(
-              fontSize: 13,
-              color: const Color(0xFF6B7280),
-            ),
+            style: FoamText.bodyMd(),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
 
@@ -576,17 +587,10 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
               // Approval badge
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 decoration: BoxDecoration(
-                  color: isApproved
-                      ? const Color(0xFFECFDF5)
-                      : const Color(0xFFFFFBEB),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: isApproved
-                        ? const Color(0xFF6EE7B7)
-                        : const Color(0xFFFDE68A),
-                  ),
+                  color: AppColors.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(999),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -596,20 +600,12 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                           ? Icons.verified_rounded
                           : Icons.hourglass_top_rounded,
                       size: 14,
-                      color: isApproved
-                          ? const Color(0xFF059669)
-                          : const Color(0xFFD97706),
+                      color: AppColors.tertiary,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       isApproved ? 'Verified Partner' : 'Pending Approval',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: isApproved
-                          ? const Color(0xFF059669)
-                          : const Color(0xFFD97706),
-                      ),
+                      style: FoamText.labelSm(color: AppColors.tertiary),
                     ),
                   ],
                 ),
@@ -618,27 +614,22 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
               // Rating pill (No dummy 5 star!)
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFFBEB),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFFDE68A)),
+                  color: AppColors.primaryTint,
+                  borderRadius: BorderRadius.circular(999),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.star_rounded,
-                        size: 14, color: Color(0xFFF59E0B)),
+                        size: 14, color: AppColors.primary),
                     const SizedBox(width: 3),
                     Text(
                       rider.isNew
                           ? 'New Rider'
                           : '★ ${rider.rating.toStringAsFixed(1)} (${rider.ratingCount})',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFFB45309),
-                      ),
+                      style: FoamText.labelSm(color: AppColors.primary),
                     ),
                   ],
                 ),
@@ -658,11 +649,10 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB), width: 1.0),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allXl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -672,29 +662,59 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
             children: [
               Row(
                 children: [
-                  Icon(icon, color: const Color(0xFF00AABC), size: 20),
+                  Icon(icon, color: AppColors.primary, size: 20),
                   const SizedBox(width: 8),
                   Text(
                     title,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF212828),
-                    ),
+                    style: FoamText.titleMd(),
                   ),
                 ],
               ),
               if (action != null) action,
             ],
           ),
-          const Divider(height: 20, color: Color(0xFFF3F4F6)),
+          const SizedBox(height: 16),
           ...children,
         ],
       ),
     );
   }
 
-  Widget _buildInfoRow(String label, String value, {Color? valueColor}) {
+  Widget _buildDocButton(
+      BuildContext context, String imageUrl, String title) {
+    return Material(
+      color: AppColors.surfaceContainerLow,
+      borderRadius: FoamRadius.allMd,
+      child: InkWell(
+        onTap: () => _showImageDialog(context, imageUrl, title),
+        borderRadius: FoamRadius.allMd,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: FoamText.labelMd(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.visibility_outlined,
+                size: 18,
+                color: AppColors.primary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value,
+      {Color? valueColor, bool mono = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6.0),
       child: Row(
@@ -702,21 +722,16 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
         children: [
           Text(
             label,
-            style: GoogleFonts.dmSans(
-              fontSize: 13,
-              color: const Color(0xFF6B7280),
-              fontWeight: FontWeight.w500,
-            ),
+            style: FoamText.bodyMd(),
           ),
+          const SizedBox(width: 12),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: GoogleFonts.dmSans(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: valueColor ?? const Color(0xFF1F2937),
-              ),
+              style: mono
+                  ? FoamText.monoMd(color: valueColor ?? AppColors.onSurface)
+                  : FoamText.titleMd(color: valueColor ?? AppColors.onSurface),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -731,11 +746,10 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB), width: 1.0),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allXl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -743,44 +757,33 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
           Row(
             children: [
               const Icon(Icons.star_rate_rounded,
-                  color: Color(0xFFF59E0B), size: 20),
+                  color: AppColors.tertiary, size: 20),
               const SizedBox(width: 8),
               Text(
                 'Customer Ratings & Reviews',
-                style: GoogleFonts.dmSans(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF212828),
-                ),
+                style: FoamText.titleMd(),
               ),
             ],
           ),
-          const Divider(height: 20, color: Color(0xFFF3F4F6)),
+          const SizedBox(height: 16),
 
           if (summary.isNew && reviews.isEmpty) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12.0),
+              padding: const EdgeInsets.symmetric(vertical: 16.0),
               child: Center(
                 child: Column(
                   children: [
                     const Icon(Icons.rate_review_outlined,
-                        size: 36, color: Color(0xFF9CA3AF)),
+                        size: 28, color: AppColors.onSurfaceVariant),
                     const SizedBox(height: 8),
                     Text(
                       'No reviews yet',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF4B5563),
-                      ),
+                      style: FoamText.titleMd(),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Complete scheduled customer pickups to earn real 5-star ratings!',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12,
-                        color: const Color(0xFF9CA3AF),
-                      ),
+                      style: FoamText.bodyMd(),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -793,11 +796,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
               children: [
                 Text(
                   summary.averageRating.toStringAsFixed(1),
-                  style: GoogleFonts.dmSans(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF212828),
-                  ),
+                  style: FoamText.headlineLg(),
                 ),
                 const SizedBox(width: 8),
                 Column(
@@ -811,16 +810,13 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                               ? Icons.star_rounded
                               : Icons.star_outline_rounded,
                           size: 16,
-                          color: const Color(0xFFF59E0B),
+                          color: AppColors.tertiary,
                         ),
                       ),
                     ),
                     Text(
                       'Based on ${summary.ratingCount} customer rating${summary.ratingCount == 1 ? '' : 's'}',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 11.5,
-                        color: const Color(0xFF6B7280),
-                      ),
+                      style: FoamText.labelSm(),
                     ),
                   ],
                 ),
@@ -831,11 +827,10 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
             // Review comments
             ...reviews.take(5).map((r) => Container(
                   margin: const EdgeInsets.only(top: 8),
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9FAFB),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                    color: AppColors.surfaceContainerLow,
+                    borderRadius: FoamRadius.allMd,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -843,24 +838,21 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            r.customerName ?? 'Verified Customer',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF212828),
+                          Flexible(
+                            child: Text(
+                              r.customerName ?? 'Verified Customer',
+                              style: FoamText.labelMd(),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           Row(
                             children: [
                               const Icon(Icons.star_rounded,
-                                  size: 14, color: Color(0xFFF59E0B)),
+                                  size: 14, color: AppColors.tertiary),
+                              const SizedBox(width: 2),
                               Text(
-                                '${r.rating.toStringAsFixed(1)}',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                r.rating.toStringAsFixed(1),
+                                style: FoamText.labelMd(),
                               ),
                             ],
                           ),
@@ -870,10 +862,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                         const SizedBox(height: 4),
                         Text(
                           r.comment!,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 12,
-                            color: const Color(0xFF4B5563),
-                          ),
+                          style: FoamText.bodyMd(),
                         ),
                       ],
                     ],
@@ -889,19 +878,21 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        backgroundColor: AppColors.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
         title: Text(
           'Sign Out',
-          style: GoogleFonts.dmSans(fontWeight: FontWeight.bold),
+          style: FoamText.titleMd(),
         ),
         content: Text(
           'Are you sure you want to sign out of your rider account?',
-          style: GoogleFonts.dmSans(fontSize: 14),
+          style: FoamText.bodyMd(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: GoogleFonts.dmSans()),
+            child: Text('Cancel',
+                style: FoamText.labelMd(color: AppColors.primary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -913,10 +904,13 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.onError,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
             ),
-            child: Text('Sign Out', style: GoogleFonts.dmSans()),
+            child: Text('Sign Out',
+                style: FoamText.labelMd(color: AppColors.onError)),
           ),
         ],
       ),

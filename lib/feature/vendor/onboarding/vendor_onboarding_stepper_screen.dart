@@ -10,7 +10,6 @@ import 'package:foam_mobile/feature/vendor/models/vendor_models.dart';
 import 'package:foam_mobile/feature/vendor/onboarding/vendor_pending_verification_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/app_fullscreen_loader.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -261,19 +260,14 @@ class _VendorOnboardingStepperScreenState
             Expanded(
               child: Text(
                 msg,
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13.5,
-                  color: Colors.white,
-                ),
+                style: FoamText.labelMd(color: Colors.white),
               ),
             ),
           ],
         ),
-        backgroundColor:
-            isError ? const Color(0xFFDC2626) : const Color(0xFF00AABC),
+        backgroundColor: isError ? AppColors.error : AppColors.primary,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
         margin: const EdgeInsets.all(16),
         duration: const Duration(seconds: 4),
       ),
@@ -285,32 +279,27 @@ class _VendorOnboardingStepperScreenState
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFEF2F2),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFFCA5A5)),
+        color: AppColors.errorContainer,
+        borderRadius: FoamRadius.allMd,
+        border: Border.all(color: AppColors.error),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(Icons.error_outline_rounded,
-              size: 20, color: Color(0xFFDC2626)),
+              size: 20, color: AppColors.error),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: GoogleFonts.dmSans(
-                fontSize: 13,
-                color: const Color(0xFF991B1B),
-                fontWeight: FontWeight.w500,
-                height: 1.3,
-              ),
+              style: FoamText.labelMd(color: AppColors.onErrorContainer),
             ),
           ),
           const SizedBox(width: 6),
           GestureDetector(
             onTap: () => setState(() => _stepError = null),
             child: const Icon(Icons.close_rounded,
-                size: 18, color: Color(0xFF991B1B)),
+                size: 18, color: AppColors.onErrorContainer),
           ),
         ],
       ),
@@ -736,7 +725,7 @@ class _VendorOnboardingStepperScreenState
       child: ScaffoldMessenger(
         key: _scaffoldKey,
         child: Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.surfaceContainerLowest,
           body: SafeArea(
             child: Column(
               children: [
@@ -748,7 +737,7 @@ class _VendorOnboardingStepperScreenState
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0, vertical: 12.0),
+                        horizontal: 24.0, vertical: 20.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -779,13 +768,8 @@ class _VendorOnboardingStepperScreenState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          IconButton(
-            icon: const Icon(
-              Icons.arrow_back_ios_new,
-              color: Color(0xFF212828),
-              size: 20,
-            ),
-            onPressed: () {
+          GestureDetector(
+            onTap: () {
               if (_currentStep > 0) {
                 setState(() {
                   _stepError = null;
@@ -795,16 +779,31 @@ class _VendorOnboardingStepperScreenState
                 _saveDraftAndExit();
               }
             },
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(
+                color: AppColors.surfaceContainerLow,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.arrow_back,
+                size: 20,
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
           ),
           TextButton(
             onPressed: _isSavingDraft ? null : _saveDraftAndExit,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              foregroundColor: AppColors.primary,
+            ),
             child: Text(
               'Save Draft',
-              style: GoogleFonts.dmSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF00AABC),
-              ),
+              style: FoamText.labelMd(color: AppColors.primary),
             ),
           ),
         ],
@@ -822,7 +821,7 @@ class _VendorOnboardingStepperScreenState
           child: Container(
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFF00AABC),
+              color: AppColors.primary,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -833,8 +832,8 @@ class _VendorOnboardingStepperScreenState
             height: 4,
             decoration: BoxDecoration(
               color: activeStep >= 2
-                  ? const Color(0xFF00AABC)
-                  : const Color(0xFFE4E4E4),
+                  ? AppColors.primary
+                  : AppColors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -853,24 +852,16 @@ class _VendorOnboardingStepperScreenState
         // Brand tag
         Text(
           'FOAM FOR BUSINESS',
-          style: GoogleFonts.dmSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF00AABC),
-            letterSpacing: 1.12,
-          ),
+          style: FoamText.labelMd(
+            color: AppColors.primary,
+          ).copyWith(letterSpacing: 1.2),
         ),
         const SizedBox(height: 8),
 
         // Title
         Text(
           'Create vendor account',
-          style: GoogleFonts.dmSans(
-            fontSize: 31,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF212828),
-            height: 1.2,
-          ),
+          style: FoamText.displayLgMobile(color: AppColors.onSurface),
         ),
         const SizedBox(height: 8),
 
@@ -879,12 +870,7 @@ class _VendorOnboardingStepperScreenState
           _isLoggedIn
               ? 'Run your laundry stores on Foam. Update your business information below to continue.'
               : "Run your laundry stores on Foam. We'll verify your business before you go live.",
-          style: GoogleFonts.dmSans(
-            fontSize: 15,
-            fontWeight: FontWeight.normal,
-            color: const Color(0xFF5E5E5E),
-            height: 1.4,
-          ),
+          style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
         ),
         const SizedBox(height: 24),
 
@@ -910,7 +896,7 @@ class _VendorOnboardingStepperScreenState
               ? const Tooltip(
                   message: 'Email locked to current account',
                   child: Icon(Icons.lock_outline,
-                      size: 20, color: Color(0xFF5E5E5E)),
+                      size: 20, color: AppColors.onSurfaceVariant),
                 )
               : null,
         ),
@@ -931,7 +917,7 @@ class _VendorOnboardingStepperScreenState
                 _obscurePassword
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined,
-                color: const Color(0xFF5E5E5E),
+                color: AppColors.onSurfaceVariant,
                 size: 20,
               ),
               onPressed: () =>
@@ -943,22 +929,18 @@ class _VendorOnboardingStepperScreenState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFE5F7F8),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.primaryTint,
+              borderRadius: FoamRadius.allMd,
             ),
             child: Row(
               children: [
                 const Icon(Icons.check_circle_rounded,
-                    size: 20, color: Color(0xFF00AABC)),
+                    size: 20, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Logged in with verified Foam account.',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      color: const Color(0xFF212828),
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: FoamText.bodyMd(color: AppColors.onSurface),
                   ),
                 ),
               ],
@@ -984,18 +966,12 @@ class _VendorOnboardingStepperScreenState
               onTap: () => Navigator.pushNamed(context, '/log_in'),
               child: RichText(
                 text: TextSpan(
-                  style: GoogleFonts.dmSans(
-                    fontSize: 16,
-                    color: const Color(0xFF212828),
-                  ),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                   children: [
                     const TextSpan(text: 'Already a vendor? '),
                     TextSpan(
                       text: 'Log in',
-                      style: GoogleFonts.dmSans(
-                        color: const Color(0xFF00AABC),
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: FoamText.labelMd(color: AppColors.primary),
                     ),
                   ],
                 ),
@@ -1024,35 +1000,21 @@ class _VendorOnboardingStepperScreenState
         // Step tag
         Text(
           'Step 1 of 2',
-          style: GoogleFonts.dmSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF5E5E5E),
-          ),
+          style: FoamText.labelSm(color: AppColors.onSurfaceVariant),
         ),
         const SizedBox(height: 6),
 
         // Title
         Text(
           'Verify your business',
-          style: GoogleFonts.dmSans(
-            fontSize: 31,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF212828),
-            height: 1.2,
-          ),
+          style: FoamText.displayLgMobile(color: AppColors.onSurface),
         ),
         const SizedBox(height: 8),
 
         // Subtitle
         Text(
           'Upload clear photos or PDFs. Foam reviews every vendor before approval.',
-          style: GoogleFonts.dmSans(
-            fontSize: 15,
-            fontWeight: FontWeight.normal,
-            color: const Color(0xFF5E5E5E),
-            height: 1.4,
-          ),
+          style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
         ),
         const SizedBox(height: 24),
 
@@ -1100,16 +1062,13 @@ class _VendorOnboardingStepperScreenState
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       valueColor:
-                          AlwaysStoppedAnimation<Color>(Color(0xFF00AABC)),
+                          AlwaysStoppedAnimation<Color>(AppColors.primary),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Text(
                     'Uploading document...',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13.5,
-                      color: const Color(0xFF5E5E5E),
-                    ),
+                    style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -1141,35 +1100,21 @@ class _VendorOnboardingStepperScreenState
         // Step tag
         Text(
           'Step 2 of 2',
-          style: GoogleFonts.dmSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF5E5E5E),
-          ),
+          style: FoamText.labelSm(color: AppColors.onSurfaceVariant),
         ),
         const SizedBox(height: 6),
 
         // Title
         Text(
           'Where should we pay you?',
-          style: GoogleFonts.dmSans(
-            fontSize: 31,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF212828),
-            height: 1.2,
-          ),
+          style: FoamText.displayLgMobile(color: AppColors.onSurface),
         ),
         const SizedBox(height: 8),
 
         // Subtitle
         Text(
           "Your earnings are withdrawn to this account. It must be in your business or owner's name.",
-          style: GoogleFonts.dmSans(
-            fontSize: 15,
-            fontWeight: FontWeight.normal,
-            color: const Color(0xFF5E5E5E),
-            height: 1.4,
-          ),
+          style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
         ),
         const SizedBox(height: 24),
 
@@ -1192,13 +1137,12 @@ class _VendorOnboardingStepperScreenState
               _showBankPickerSheet(vendor.paystackBanks);
             }
           },
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: FoamRadius.allMd,
           child: Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: const Color(0xFFE4E4E4),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.surfaceContainerLow,
+              borderRadius: FoamRadius.allMd,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1206,19 +1150,17 @@ class _VendorOnboardingStepperScreenState
                 Expanded(
                   child: Text(
                     _selectedBank?.name ?? 'Select Bank',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 16,
-                      fontWeight: FontWeight.normal,
+                    style: FoamText.bodyMd(
                       color: _selectedBank != null
-                          ? const Color(0xFF212828)
-                          : const Color(0xFF212828).withValues(alpha: 0.8),
+                          ? AppColors.onSurface
+                          : AppColors.onSurfaceVariant,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  color: Color(0xFF212828),
+                  color: AppColors.onSurfaceVariant,
                   size: 24,
                 ),
               ],
@@ -1229,11 +1171,10 @@ class _VendorOnboardingStepperScreenState
 
         // Account Number
         Container(
-          height: 56,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: const Color(0xFFE4E4E4),
-            borderRadius: BorderRadius.circular(10),
+            color: AppColors.surfaceContainerLow,
+            borderRadius: FoamRadius.allMd,
           ),
           alignment: Alignment.center,
           child: TextField(
@@ -1241,18 +1182,10 @@ class _VendorOnboardingStepperScreenState
             keyboardType: TextInputType.number,
             textAlignVertical: TextAlignVertical.center,
             onChanged: _onAccountNumberChanged,
-            style: GoogleFonts.dmSans(
-              fontSize: 16,
-              letterSpacing: 0.96,
-              color: const Color(0xFF212828),
-            ),
+            style: FoamText.monoMd(color: AppColors.onSurface),
             decoration: InputDecoration(
               hintText: '0123 454 821',
-              hintStyle: GoogleFonts.dmSans(
-                fontSize: 16,
-                letterSpacing: 0.96,
-                color: const Color(0xFF212828).withValues(alpha: 0.8),
-              ),
+              hintStyle: FoamText.monoMd(color: AppColors.onSurfaceVariant),
               border: InputBorder.none,
               isDense: true,
               contentPadding: EdgeInsets.zero,
@@ -1264,11 +1197,10 @@ class _VendorOnboardingStepperScreenState
         // Resolution Feedback
         if (_isResolvingAccount)
           Container(
-            height: 52,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: const Color(0xFFE5F7F8),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.primaryTint,
+              borderRadius: FoamRadius.allMd,
             ),
             child: Row(
               children: [
@@ -1278,17 +1210,13 @@ class _VendorOnboardingStepperScreenState
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor:
-                        AlwaysStoppedAnimation<Color>(Color(0xFF00AABC)),
+                        AlwaysStoppedAnimation<Color>(AppColors.primary),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Text(
                   'Verifying account with Paystack...',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF00AABC),
-                  ),
+                  style: FoamText.labelMd(color: AppColors.primary),
                 ),
               ],
             ),
@@ -1297,8 +1225,8 @@ class _VendorOnboardingStepperScreenState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: const Color(0xFFE5F7F8),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.primaryTint,
+              borderRadius: FoamRadius.allMd,
             ),
             child: Row(
               children: [
@@ -1306,13 +1234,13 @@ class _VendorOnboardingStepperScreenState
                   width: 22,
                   height: 22,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF00AABC),
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
                     child: Icon(
                       Icons.check_rounded,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                       size: 14,
                     ),
                   ),
@@ -1321,11 +1249,7 @@ class _VendorOnboardingStepperScreenState
                 Expanded(
                   child: Text(
                     _resolvedAccountName,
-                    style: GoogleFonts.dmSans(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 15,
-                      color: const Color(0xFF212828),
-                    ),
+                    style: FoamText.labelMd(color: AppColors.onSurface),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -1336,24 +1260,19 @@ class _VendorOnboardingStepperScreenState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.redAccent.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(10),
-              border:
-                  Border.all(color: Colors.redAccent.withValues(alpha: 0.3)),
+              color: AppColors.errorContainer,
+              borderRadius: FoamRadius.allMd,
+              border: Border.all(color: AppColors.error),
             ),
             child: Row(
               children: [
                 const Icon(Icons.error_outline_rounded,
-                    color: Colors.redAccent, size: 18),
+                    color: AppColors.error, size: 18),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     _resolveError!,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      color: Colors.redAccent,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: FoamText.labelMd(color: AppColors.error),
                   ),
                 ),
               ],
@@ -1365,7 +1284,7 @@ class _VendorOnboardingStepperScreenState
         // Terms Agreement
         InkWell(
           onTap: () => setState(() => _isAgreed = !_isAgreed),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: FoamRadius.allSm,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4.0),
             child: Row(
@@ -1374,7 +1293,7 @@ class _VendorOnboardingStepperScreenState
                 Checkbox(
                   value: _isAgreed,
                   onChanged: (val) => setState(() => _isAgreed = val ?? false),
-                  activeColor: const Color(0xFF00AABC),
+                  activeColor: AppColors.primary,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 Expanded(
@@ -1382,11 +1301,7 @@ class _VendorOnboardingStepperScreenState
                     padding: const EdgeInsets.only(top: 2.0),
                     child: Text(
                       "By submitting, you agree to Foam's vendor terms, including a 15% commission on item subtotals.",
-                      style: GoogleFonts.dmSans(
-                        fontSize: 13,
-                        color: const Color(0xFF5E5E5E),
-                        height: 1.4,
-                      ),
+                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                     ),
                   ),
                 ),
@@ -1420,12 +1335,11 @@ class _VendorOnboardingStepperScreenState
     ValueChanged<String>? onChanged,
   }) {
     return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: readOnly ? const Color(0xFFF1F3F3) : const Color(0xFFE4E4E4),
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.surfaceContainerLow,
+        borderRadius: FoamRadius.allMd,
       ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -1442,18 +1356,10 @@ class _VendorOnboardingStepperScreenState
                 }
                 onChanged?.call(val);
               },
-              style: GoogleFonts.dmSans(
-                fontSize: 16,
-                color: readOnly
-                    ? const Color(0xFF5E5E5E)
-                    : const Color(0xFF212828),
-              ),
+              style: FoamText.bodyMd(color: AppColors.onSurface),
               decoration: InputDecoration(
                 hintText: hint,
-                hintStyle: GoogleFonts.dmSans(
-                  fontSize: 16,
-                  color: const Color(0xFF212828).withValues(alpha: 0.8),
-                ),
+                hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
@@ -1471,27 +1377,22 @@ class _VendorOnboardingStepperScreenState
 
   Widget _buildFigmaPhoneField() {
     return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFE4E4E4),
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.surfaceContainerLow,
+        borderRadius: FoamRadius.allMd,
       ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         children: [
           Text(
             '+234',
-            style: GoogleFonts.dmSans(
-              fontSize: 16,
-              fontWeight: FontWeight.normal,
-              color: const Color(0xFF212828),
-            ),
+            style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
           ),
           const SizedBox(width: 12),
           Container(
             width: 1,
-            height: 24,
-            color: const Color(0xFF777777).withValues(alpha: 0.6),
+            height: 20,
+            color: AppColors.outlineVariant,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1504,16 +1405,10 @@ class _VendorOnboardingStepperScreenState
                   setState(() => _stepError = null);
                 }
               },
-              style: GoogleFonts.dmSans(
-                fontSize: 16,
-                color: const Color(0xFF212828),
-              ),
+              style: FoamText.bodyMd(color: AppColors.onSurface),
               decoration: InputDecoration(
                 hintText: 'Phone number',
-                hintStyle: GoogleFonts.dmSans(
-                  fontSize: 16,
-                  color: const Color(0xFF212828).withValues(alpha: 0.8),
-                ),
+                hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
@@ -1536,12 +1431,12 @@ class _VendorOnboardingStepperScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
-        color: isUploaded ? const Color(0xFFE5F7F8) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allMd,
         border: Border.all(
           color: isUploaded
-              ? const Color(0xFF00AABC).withValues(alpha: 0.25)
-              : const Color(0xFFE4E4E4),
+              ? AppColors.primary.withValues(alpha: 0.25)
+              : AppColors.outlineVariant,
           width: 1.2,
         ),
       ),
@@ -1551,15 +1446,12 @@ class _VendorOnboardingStepperScreenState
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: isUploaded ? const Color(0xFF00AABC) : Colors.white,
+              color: isUploaded ? AppColors.primary : AppColors.primaryTint,
               shape: BoxShape.circle,
-              border: isUploaded
-                  ? null
-                  : Border.all(color: const Color(0xFF212828), width: 1.5),
             ),
             child: Icon(
               isUploaded ? Icons.check_rounded : Icons.add_rounded,
-              color: isUploaded ? Colors.white : const Color(0xFF212828),
+              color: isUploaded ? AppColors.onPrimary : AppColors.primary,
               size: 22,
             ),
           ),
@@ -1570,21 +1462,14 @@ class _VendorOnboardingStepperScreenState
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15.5,
-                    color: const Color(0xFF212828),
-                  ),
+                  style: FoamText.titleMd(),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   isUploaded && fileName.isNotEmpty
                       ? fileName
                       : (isUploaded ? subtitle : emptySubtitle),
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13,
-                    color: const Color(0xFF5E5E5E),
-                  ),
+                  style: FoamText.bodyMd(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1596,11 +1481,7 @@ class _VendorOnboardingStepperScreenState
             onTap: onUpload,
             child: Text(
               isUploaded ? 'Replace' : 'Upload',
-              style: GoogleFonts.dmSans(
-                fontWeight: FontWeight.w700,
-                fontSize: 14.5,
-                color: const Color(0xFF00AABC),
-              ),
+              style: FoamText.labelMd(color: AppColors.primary),
             ),
           ),
         ],
@@ -1615,27 +1496,18 @@ class _VendorOnboardingStepperScreenState
   }) {
     return Container(
       width: double.infinity,
-      height: 53,
+      height: 54,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF00AABC), Color(0xFFC5EFF3)],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
+          colors: AppColors.primaryGradient,
         ),
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF00AABC).withValues(alpha: 0.2),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: FoamRadius.allMd,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: isLoading ? null : onPressed,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: FoamRadius.allMd,
           child: Center(
             child: isLoading
                 ? const SizedBox(
@@ -1643,17 +1515,14 @@ class _VendorOnboardingStepperScreenState
                     height: 22,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.onPrimary,
+                      ),
                     ),
                   )
                 : Text(
                     text,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      letterSpacing: 1.44,
-                    ),
+                    style: FoamText.labelLg(color: AppColors.onPrimary),
                   ),
           ),
         ),
@@ -1668,15 +1537,11 @@ class _VendorOnboardingStepperScreenState
         icon: const Icon(
           Icons.bookmark_outline_rounded,
           size: 17,
-          color: Color(0xFF5E5E5E),
+          color: AppColors.primary,
         ),
         label: Text(
           'Save as Draft & Finish Later',
-          style: GoogleFonts.dmSans(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF5E5E5E),
-          ),
+          style: FoamText.labelMd(color: AppColors.primary),
         ),
       ),
     );
@@ -1721,8 +1586,9 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
     return Container(
       height: MediaQuery.sizeOf(context).height * 0.75,
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
       ),
       child: Column(
         children: [
@@ -1731,7 +1597,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: AppColors.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -1740,13 +1606,18 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
             child: TextField(
               controller: _searchController,
               onChanged: _onSearch,
+              style: FoamText.bodyMd(color: AppColors.onSurface),
               decoration: InputDecoration(
                 hintText: 'Search Nigerian banks...',
-                prefixIcon: const Icon(Icons.search),
+                hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  color: AppColors.onSurfaceVariant,
+                ),
                 filled: true,
-                fillColor: const Color(0xFFE4E4E4),
+                fillColor: AppColors.surfaceContainerLow,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: FoamRadius.allMd,
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -1755,24 +1626,26 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
           Expanded(
             child: ListView.separated(
               itemCount: _filtered.length,
-              separatorBuilder: (_, __) =>
-                  const Divider(height: 1, indent: 16, endIndent: 16),
+              separatorBuilder: (_, __) => const Divider(
+                height: 1,
+                indent: 16,
+                endIndent: 16,
+                color: AppColors.outlineVariant,
+              ),
               itemBuilder: (context, idx) {
                 final bank = _filtered[idx];
                 final isSelected = widget.selectedBank?.code == bank.code;
                 return ListTile(
                   title: Text(
                     bank.name,
-                    style: GoogleFonts.dmSans(
-                      fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                    style: FoamText.bodyMd(
                       color: isSelected
-                          ? const Color(0xFF00AABC)
-                          : const Color(0xFF212828),
+                          ? AppColors.primary
+                          : AppColors.onSurface,
                     ),
                   ),
                   trailing: isSelected
-                      ? const Icon(Icons.check, color: Color(0xFF00AABC))
+                      ? const Icon(Icons.check, color: AppColors.primary)
                       : null,
                   onTap: () {
                     widget.onBankSelected(bank);

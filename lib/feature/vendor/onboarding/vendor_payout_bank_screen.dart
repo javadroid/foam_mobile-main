@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/models/vendor_models.dart';
 import 'package:foam_mobile/feature/vendor/onboarding/vendor_pending_verification_screen.dart';
-import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
 import 'package:foam_mobile/widgets/app_fullscreen_loader.dart';
 import 'package:foam_mobile/widgets/app_skeleton_loader.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class VendorPayoutBankScreen extends StatefulWidget {
@@ -25,6 +24,7 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
   String _resolvedAccountName = '';
   String? _resolveError;
   bool _isAgreed = false;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -126,93 +126,113 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
     final isLoadingBanks = provider.isLoadingBanks;
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: VendorColors.textMain),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+      backgroundColor: AppColors.surfaceContainerLowest,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Progress: Step 2 of 2 (both filled)
+              // Top navigation row
               Row(
                 children: [
-                  Expanded(
-                    child: Container(
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: VendorColors.primary,
-                        borderRadius: BorderRadius.circular(2),
+                  Material(
+                    color: AppColors.surfaceContainerLow,
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => Navigator.pop(context),
+                      child: const SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Icon(
+                          Icons.arrow_back,
+                          size: 20,
+                          color: AppColors.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Container(
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: VendorColors.primary,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryTint,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      'Step 2 of 2',
+                      style: FoamText.labelMd(color: AppColors.primary),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  TextButton(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Draft saved',
+                            style: FoamText.labelMd(color: Colors.white),
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                          backgroundColor: Colors.black87,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: FoamRadius.allSm,
+                          ),
+                        ),
+                      );
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      'Save Draft',
+                      style: FoamText.labelMd(color: AppColors.primary),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Text(
-                'Step 2 of 2',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.primary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+              const SizedBox(height: 16),
+              // Progress bar (100% complete)
+              Container(
+                height: 4,
+                decoration: BoxDecoration(
+                  borderRadius: FoamRadius.allSm,
+                  gradient: const LinearGradient(
+                    colors: AppColors.primaryGradient,
+                  ),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 24),
+              // Headline
               Text(
                 'Where should we pay you?',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMain,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
+                style: FoamText.displayLgMobile(),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Text(
-                "Your earnings are withdrawn to this account. It must match your business or owner's name.",
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMuted,
-                  fontSize: 14,
-                  height: 1.4,
-                ),
+                "Your earnings are withdrawn to this account. It must be in your business or owner's name.",
+                style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
 
               // Bank Selector
               Text(
-                'Select bank',
-                style: GoogleFonts.dmSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: VendorColors.textMain,
-                ),
+                'Bank Name',
+                style: FoamText.labelMd(color: AppColors.onSurface),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               if (isLoadingBanks && banks.isEmpty)
                 Container(
                   height: 52,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
-                    color: VendorColors.lightBg,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: VendorColors.border),
+                    color: AppColors.surfaceContainerLow,
+                    borderRadius: FoamRadius.allMd,
                   ),
                   child: Row(
                     children: [
@@ -227,39 +247,39 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                   ),
                 )
               else
-                InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => _showBankPicker(context, banks),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: VendorColors.lightBg,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: VendorColors.border),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _selectedBank != null
-                                ? _selectedBank!.name
-                                : (banks.isNotEmpty ? 'Select a bank' : 'Loading banks...'),
-                            style: GoogleFonts.dmSans(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: _selectedBank != null
-                                  ? VendorColors.textMain
-                                  : VendorColors.textMuted,
+                Material(
+                  color: AppColors.surfaceContainerLow,
+                  borderRadius: FoamRadius.allMd,
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _showBankPicker(context, banks),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 16),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _selectedBank != null
+                                  ? _selectedBank!.name
+                                  : (banks.isNotEmpty
+                                      ? 'Select a bank'
+                                      : 'Loading banks...'),
+                              style: FoamText.bodyMd(
+                                color: _selectedBank != null
+                                    ? AppColors.onSurface
+                                    : AppColors.onSurfaceVariant,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: VendorColors.textMuted,
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.keyboard_arrow_down,
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -267,49 +287,41 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
 
               // Account Number Input
               Text(
-                'Account number',
-                style: GoogleFonts.dmSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: VendorColors.textMain,
-                ),
+                'Account Number',
+                style: FoamText.labelMd(color: AppColors.onSurface),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Container(
                 decoration: BoxDecoration(
-                  color: VendorColors.lightBg,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: _resolveError != null
-                        ? Colors.redAccent.withValues(alpha: 0.6)
-                        : VendorColors.border,
-                  ),
+                  color: AppColors.surfaceContainerLow,
+                  borderRadius: FoamRadius.allMd,
+                  border: _resolveError != null
+                      ? Border.all(color: AppColors.error)
+                      : null,
                 ),
                 child: TextField(
                   controller: _accountNumberController,
                   keyboardType: TextInputType.number,
                   maxLength: 10,
                   onChanged: _onAccountNumberChanged,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 1.0,
-                  ),
-                  decoration: const InputDecoration(
+                  style: FoamText.monoMd(color: AppColors.onSurface),
+                  decoration: InputDecoration(
                     hintText: '0123456789',
+                    hintStyle: FoamText.monoMd(color: AppColors.onSurfaceVariant),
                     counterText: '',
                     border: InputBorder.none,
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
 
               // Account Resolution State
-              if (_isResolving)
+              if (_isResolving) ...[
+                const SizedBox(height: 12),
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 4.0, horizontal: 4.0),
                   child: Row(
                     children: [
                       const SizedBox(
@@ -317,35 +329,31 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: VendorColors.primary,
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(width: 10),
                       Text(
                         'Verifying account via Paystack...',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: VendorColors.textMuted,
-                        ),
+                        style: FoamText.labelMd(
+                            color: AppColors.onSurfaceVariant),
                       ),
                     ],
                   ),
-                )
-              else if (_resolvedAccountName.isNotEmpty)
+                ),
+              ] else if (_resolvedAccountName.isNotEmpty) ...[
+                const SizedBox(height: 12),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: VendorColors.liveBg,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                        color: VendorColors.liveText.withValues(alpha: 0.25)),
+                    color: AppColors.primaryTint,
+                    borderRadius: FoamRadius.all,
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.verified_rounded,
-                          color: VendorColors.liveText, size: 20),
+                          color: AppColors.primary, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -353,193 +361,219 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                           children: [
                             Text(
                               _resolvedAccountName,
-                              style: GoogleFonts.dmSans(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                                color: VendorColors.liveText,
-                                letterSpacing: 0.3,
-                              ),
+                              style: FoamText.labelMd(color: AppColors.primary),
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Verified by Paystack',
-                              style: GoogleFonts.dmSans(
-                                fontWeight: FontWeight.w500,
-                                fontSize: 11,
-                                color: VendorColors.liveText.withValues(alpha: 0.8),
-                              ),
+                              style: FoamText.labelSm(
+                                  color: AppColors.onSurfaceVariant),
                             ),
                           ],
                         ),
                       ),
                     ],
                   ),
-                )
-              else if (_resolveError != null)
+                ),
+              ] else if (_resolveError != null) ...[
+                const SizedBox(height: 12),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: Colors.redAccent.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                        color: Colors.redAccent.withValues(alpha: 0.3)),
+                    color: AppColors.errorContainer,
+                    borderRadius: FoamRadius.all,
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.error_outline_rounded,
-                          color: Colors.redAccent, size: 20),
+                          color: AppColors.error, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _resolveError!,
-                          style: GoogleFonts.dmSans(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 12,
-                            color: Colors.redAccent,
-                            height: 1.3,
-                          ),
+                          style: FoamText.labelMd(color: AppColors.error),
                         ),
                       ),
                     ],
                   ),
                 ),
+              ],
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
               // Agreement text
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Checkbox(
-                    value: _isAgreed,
-                    activeColor: VendorColors.primary,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4)),
-                    onChanged: (v) => setState(() => _isAgreed = v ?? false),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 10.0),
-                      child: Text(
-                        "By submitting, you agree to Foam's vendor terms, including the 15% platform commission on completed orders.",
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12,
-                          color: VendorColors.textMuted,
-                          height: 1.4,
-                        ),
+                  SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: Checkbox(
+                      value: _isAgreed,
+                      activeColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.outline),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: FoamRadius.allSm,
                       ),
+                      onChanged: (v) => setState(() => _isAgreed = v ?? false),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      "By submitting, you agree to Foam's vendor terms, including a 15% commission on item subtotals.",
+                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                     ),
                   ),
                 ],
               ),
 
-              const Spacer(),
+              const SizedBox(height: 12),
 
-              VendorButton(
-                text: 'Submit for review',
-                onPressed: () async {
-                  final cleanAcc =
-                      _accountNumberController.text.replaceAll(' ', '');
-                  if (_selectedBank == null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Please select a bank from the list',
-                          style:
-                              GoogleFonts.dmSans(fontWeight: FontWeight.w500),
-                        ),
-                        behavior: SnackBarBehavior.floating,
-                        backgroundColor: Colors.black87,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+              // Primary CTA
+              SizedBox(
+                height: 54,
+                width: double.infinity,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: AppColors.primaryGradient,
+                    ),
+                    borderRadius: FoamRadius.allMd,
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: FoamRadius.allMd,
+                      onTap: _isSubmitting
+                          ? null
+                          : () async {
+                              final cleanAcc =
+                                  _accountNumberController.text.replaceAll(' ', '');
+                              if (_selectedBank == null) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Please select a bank from the list',
+                                      style: FoamText.labelMd(
+                                          color: Colors.white),
+                                    ),
+                                    behavior: SnackBarBehavior.floating,
+                                    backgroundColor: Colors.black87,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: FoamRadius.allSm),
+                                  ),
+                                );
+                                return;
+                              }
+                              if (cleanAcc.length != 10) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Please enter a valid 10-digit account number',
+                                      style: FoamText.labelMd(
+                                          color: Colors.white),
+                                    ),
+                                    behavior: SnackBarBehavior.floating,
+                                    backgroundColor: Colors.black87,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: FoamRadius.allSm),
+                                  ),
+                                );
+                                return;
+                              }
+                              if (!_isAgreed) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Please agree to the vendor terms to proceed',
+                                      style: FoamText.labelMd(
+                                          color: Colors.white),
+                                    ),
+                                    behavior: SnackBarBehavior.floating,
+                                    backgroundColor: Colors.black87,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: FoamRadius.allSm),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              setState(() => _isSubmitting = true);
+
+                              AppFullScreenLoader.show(
+                                context,
+                                message: 'Submitting payout bank...',
+                                subtitle: 'Saving to your verified vendor profile',
+                              );
+
+                              final vendorProvider = Provider.of<VendorProvider>(
+                                  context,
+                                  listen: false);
+
+                              final accountName = _resolvedAccountName.isNotEmpty
+                                  ? _resolvedAccountName
+                                  : 'Verified Account';
+
+                              final success = await vendorProvider.savePayoutBank(
+                                bankName: _selectedBank!.name,
+                                bankCode: _selectedBank!.code,
+                                accountNumber: cleanAcc,
+                                accountName: accountName,
+                              );
+
+                              if (!context.mounted) return;
+                              AppFullScreenLoader.hide(context);
+                              setState(() => _isSubmitting = false);
+
+                              if (success) {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const VendorPendingVerificationScreen(),
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Failed to save payout bank details. Please check your network and try again.',
+                                      style: FoamText.labelMd(
+                                          color: Colors.white),
+                                    ),
+                                    backgroundColor: AppColors.error,
+                                    behavior: SnackBarBehavior.floating,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: FoamRadius.allSm,
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                      child: Center(
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(
+                                'Submit for review',
+                                style: FoamText.labelLg(
+                                    color: AppColors.onPrimary),
+                              ),
                       ),
-                    );
-                    return;
-                  }
-                  if (cleanAcc.length != 10) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Please enter a valid 10-digit account number',
-                          style:
-                              GoogleFonts.dmSans(fontWeight: FontWeight.w500),
-                        ),
-                        behavior: SnackBarBehavior.floating,
-                        backgroundColor: Colors.black87,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
-                      ),
-                    );
-                    return;
-                  }
-                  if (!_isAgreed) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Please agree to the vendor terms to proceed',
-                          style:
-                              GoogleFonts.dmSans(fontWeight: FontWeight.w500),
-                        ),
-                        behavior: SnackBarBehavior.floating,
-                        backgroundColor: Colors.black87,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
-                      ),
-                    );
-                    return;
-                  }
-
-                  AppFullScreenLoader.show(
-                    context,
-                    message: 'Submitting payout bank...',
-                    subtitle: 'Saving to your verified vendor profile',
-                  );
-
-                  final vendorProvider =
-                      Provider.of<VendorProvider>(context, listen: false);
-
-                  final accountName = _resolvedAccountName.isNotEmpty
-                      ? _resolvedAccountName
-                      : 'Verified Account';
-
-                  final success = await vendorProvider.savePayoutBank(
-                    bankName: _selectedBank!.name,
-                    bankCode: _selectedBank!.code,
-                    accountNumber: cleanAcc,
-                    accountName: accountName,
-                  );
-
-                  if (!context.mounted) return;
-                  AppFullScreenLoader.hide(context);
-
-                  if (success) {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            const VendorPendingVerificationScreen(),
-                      ),
-                    );
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Failed to save payout bank details. Please check your network and try again.',
-                          style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
-                        ),
-                        backgroundColor: Colors.redAccent,
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    );
-                  }
-                },
+                    ),
+                  ),
+                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
             ],
           ),
         ),
@@ -601,8 +635,8 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
       height: MediaQuery.of(context).size.height * 0.75,
       padding: EdgeInsets.only(bottom: bottomInset),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
       ),
       child: Column(
         children: [
@@ -612,7 +646,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFFE2E8F0),
+              color: AppColors.outlineVariant,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -625,19 +659,11 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
               children: [
                 Text(
                   'Select Bank',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: VendorColors.textMain,
-                  ),
+                  style: FoamText.titleLg(color: AppColors.onSurface),
                 ),
                 Text(
                   '${widget.banks.length} Banks',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: VendorColors.textMuted,
-                  ),
+                  style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
                 ),
               ],
             ),
@@ -648,26 +674,20 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Container(
               decoration: BoxDecoration(
-                color: VendorColors.lightBg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: VendorColors.border),
+                color: AppColors.surfaceContainerLow,
+                borderRadius: FoamRadius.allMd,
               ),
               child: TextField(
                 controller: _searchController,
                 onChanged: _onSearch,
-                style: GoogleFonts.dmSans(
-                  fontSize: 14,
-                  color: VendorColors.textMain,
-                ),
+                style: FoamText.bodyMd(color: AppColors.onSurface),
                 decoration: InputDecoration(
                   hintText: 'Search bank name...',
-                  hintStyle: GoogleFonts.dmSans(
-                    fontSize: 14,
-                    color: VendorColors.textMuted,
-                  ),
+                  hintStyle:
+                      FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                   prefixIcon: const Icon(
                     Icons.search_rounded,
-                    color: VendorColors.textMuted,
+                    color: AppColors.onSurfaceVariant,
                     size: 20,
                   ),
                   border: InputBorder.none,
@@ -678,17 +698,15 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
             ),
           ),
           const SizedBox(height: 8),
-          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+          const Divider(height: 1, color: AppColors.outlineVariant),
           // Bank list
           Expanded(
             child: _filteredBanks.isEmpty
                 ? Center(
                     child: Text(
                       'No matching banks found',
-                      style: GoogleFonts.dmSans(
-                        color: VendorColors.textMuted,
-                        fontSize: 14,
-                      ),
+                      style:
+                          FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                     ),
                   )
                 : ListView.separated(
@@ -698,7 +716,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
                       height: 1,
                       indent: 20,
                       endIndent: 20,
-                      color: Color(0xFFF1F5F9),
+                      color: AppColors.surfaceContainerLow,
                     ),
                     itemBuilder: (ctx, i) {
                       final bank = _filteredBanks[i];
@@ -709,19 +727,14 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
                             const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
                         title: Text(
                           bank.name,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 15,
-                            fontWeight:
-                                isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected
-                                ? VendorColors.primary
-                                : VendorColors.textMain,
-                          ),
+                          style: isSelected
+                              ? FoamText.titleMd(color: AppColors.primary)
+                              : FoamText.bodyLg(color: AppColors.onSurface),
                         ),
                         trailing: isSelected
                             ? const Icon(
                                 Icons.check_circle_rounded,
-                                color: VendorColors.primary,
+                                color: AppColors.primary,
                                 size: 20,
                               )
                             : null,

@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/core/Screens/main_screen.dart';
 import 'package:foam_mobile/feature/schedule_pickup/controller/schedule_pickup_provider.dart';
 import 'package:foam_mobile/feature/schedule_pickup/models/customer_schedule_models.dart';
-import 'package:foam_mobile/feature/schedule_pickup/views/09_at_store_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -90,9 +89,9 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
 
     if (provider.isLoading && tracking == null) {
       return const Scaffold(
-        backgroundColor: Color(0xFFF9FAFB),
+        backgroundColor: AppColors.background,
         body: Center(
-          child: CircularProgressIndicator(color: Color(0xFF00AABC)),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
       );
     }
@@ -110,7 +109,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF9FAFB),
+        backgroundColor: AppColors.background,
         body: isUnlocked
             ? _buildLiveMapView(context, provider, tracking)
             : _buildGatedLockedView(context, provider, tracking),
@@ -143,16 +142,21 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
         children: [
           // Top Header Bar
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CircleAvatar(
-                  backgroundColor: Colors.white,
-                  radius: 20,
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerLowest,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.outlineVariant),
+                  ),
                   child: IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new,
-                        color: Color(0xFF212828), size: 18),
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                        color: AppColors.onSurface, size: 18),
                     onPressed: () {
                       if (Navigator.canPop(context)) {
                         Navigator.pop(context);
@@ -164,25 +168,15 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                 ),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x0F000000),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
+                    color: AppColors.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(100),
+                    border: Border.all(color: AppColors.outlineVariant),
                   ),
                   child: Text(
                     'Order #$orderNum',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF212828),
-                    ),
+                    style: FoamText.labelMd(),
                   ),
                 ),
               ],
@@ -192,93 +186,68 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
           // Scrollable Body
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Informative Order Status Card with Lock Badge
                   Container(
                     key: const Key('gated_locked_card'),
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x0D000000),
-                          blurRadius: 16,
-                          offset: Offset(0, 4),
-                        ),
-                      ],
+                      color: AppColors.surfaceContainerLowest,
+                      borderRadius: FoamRadius.all,
+                      border: Border.all(color: AppColors.outlineVariant),
                     ),
                     child: Column(
                       children: [
                         Container(
-                          width: 56,
-                          height: 56,
+                          width: 64,
+                          height: 64,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3F4F6),
+                            color: AppColors.surfaceContainerLow,
                             shape: BoxShape.circle,
                             border: Border.all(
-                                color: const Color(0xFFE5E7EB), width: 1.5),
+                                color: AppColors.outlineVariant, width: 1),
                           ),
                           child: const Center(
                             child: Icon(Icons.lock_outline_rounded,
-                                color: Color(0xFF4B5563), size: 28),
+                                color: AppColors.onSurfaceVariant, size: 28),
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
                         Text(
                           'Live Tracking Locked',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF1F2937),
-                          ),
+                          style: FoamText.titleLg(),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '🔒 Live GPS tracking will unlock automatically once your laundry is marked \'Out for Delivery\'.',
+                          'Live GPS tracking will unlock automatically once your laundry is marked \'Out for Delivery\'.',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 13.5,
-                            height: 1.4,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF4B5563),
-                          ),
+                          style: FoamText.bodyMd().copyWith(height: 1.5),
                         ),
                       ],
                     ),
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
 
                   // Progress Stepper: Order Placed -> Picked Up -> At Store / Washing -> Out for Delivery
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x0D000000),
-                          blurRadius: 16,
-                          offset: Offset(0, 4),
-                        ),
-                      ],
+                      color: AppColors.surfaceContainerLowest,
+                      borderRadius: FoamRadius.all,
+                      border: Border.all(color: AppColors.outlineVariant),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Order Progression',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF1F2937),
-                          ),
+                          style: FoamText.titleMd(),
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 20),
                         _buildStepperStep(
                           title: 'Order Placed',
                           subtitle: 'Order confirmed and registered',
@@ -334,15 +303,9 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x0D000000),
-                          blurRadius: 16,
-                          offset: Offset(0, 4),
-                        ),
-                      ],
+                      color: AppColors.surfaceContainerLowest,
+                      borderRadius: FoamRadius.all,
+                      border: Border.all(color: AppColors.outlineVariant),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -350,13 +313,14 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(10),
+                              width: 48,
+                              height: 48,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE5F7F8),
-                                borderRadius: BorderRadius.circular(10),
+                                color: AppColors.primaryTint,
+                                borderRadius: FoamRadius.allMd,
                               ),
                               child: const Icon(Icons.storefront_rounded,
-                                  color: Color(0xFF00AABC), size: 22),
+                                  color: AppColors.primary, size: 22),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -365,18 +329,13 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                                 children: [
                                   Text(
                                     'Laundry Partner Store',
-                                    style: GoogleFonts.dmSans(
-                                        fontSize: 12,
-                                        color: const Color(0xFF6B7280)),
+                                    style: FoamText.labelSm(
+                                        color: AppColors.onSurfaceVariant),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     storeName,
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF1F2937),
-                                    ),
+                                    style: FoamText.titleMd(),
                                   ),
                                 ],
                               ),
@@ -386,11 +345,11 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                         const SizedBox(height: 14),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
+                              horizontal: 12, vertical: 10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF9FAFB),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFFE5E7EB)),
+                            color: AppColors.background,
+                            borderRadius: FoamRadius.allSm,
+                            border: Border.all(color: AppColors.outlineVariant),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -398,29 +357,29 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                               Row(
                                 children: [
                                   const Icon(Icons.timer_outlined,
-                                      size: 16, color: Color(0xFF00AABC)),
+                                      size: 16, color: AppColors.primary),
                                   const SizedBox(width: 6),
                                   Text(
                                     'Turnaround Speed:',
-                                    style: GoogleFonts.dmSans(
-                                        fontSize: 12.5,
-                                        color: const Color(0xFF4B5563)),
+                                    style: FoamText.labelMd(
+                                        color: AppColors.onSurfaceVariant),
                                   ),
                                 ],
                               ),
-                              Text(
-                                '$turnaroundName (${turnaroundOpt?.days ?? provider.currentStore.turnaroundDays}d)',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF001C1F),
+                              Flexible(
+                                child: Text(
+                                  '$turnaroundName (${turnaroundOpt?.days ?? provider.currentStore.turnaroundDays}d)',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: FoamText.labelMd()
+                                      .copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 16),
-                        const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                        const Divider(
+                            height: 1, color: AppColors.outlineVariant),
                         const SizedBox(height: 16),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -430,19 +389,17 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                               children: [
                                 Text(
                                   'Pickup PIN',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                    color: const Color(0xFF6B7280),
-                                  ),
+                                  style: FoamText.labelMd(
+                                      color: AppColors.onSurfaceVariant),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   pickupPin.isNotEmpty ? pickupPin : '••••',
-                                  style: GoogleFonts.dmSans(
+                                  style: FoamText.monoMd(
+                                          color: AppColors.primary)
+                                      .copyWith(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF00AABC),
                                     letterSpacing: 4,
                                   ),
                                 ),
@@ -452,16 +409,13 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE0F7FA),
-                                borderRadius: BorderRadius.circular(8),
+                                color: AppColors.primaryTint,
+                                borderRadius: FoamRadius.allSm,
                               ),
                               child: Text(
                                 'Give to Rider at Pickup',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF00AABC),
-                                ),
+                                style: FoamText.labelSm(
+                                    color: AppColors.primary),
                               ),
                             ),
                           ],
@@ -491,18 +445,17 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00AABC),
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                          borderRadius: FoamRadius.all),
                       elevation: 0,
                     ),
                     icon: const Icon(Icons.refresh_rounded, size: 20),
                     label: Text(
                       'Refresh Status',
-                      style: GoogleFonts.dmSans(
-                          fontSize: 15, fontWeight: FontWeight.w700),
+                      style: FoamText.labelLg(color: AppColors.onPrimary),
                     ),
                   ),
                 ],
@@ -523,24 +476,29 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
   }) {
     Color iconBg;
     Color iconColor;
+    Color borderColor;
     IconData icon;
 
     if (isDone) {
-      iconBg = const Color(0xFF00AABC);
-      iconColor = Colors.white;
+      iconBg = AppColors.primary;
+      iconColor = AppColors.onPrimary;
+      borderColor = AppColors.primary;
       icon = Icons.check_rounded;
     } else if (isActive) {
-      iconBg = const Color(0xFFE5F7F8);
-      iconColor = const Color(0xFF00AABC);
-      icon = Icons.radio_button_checked_rounded;
+      iconBg = AppColors.surfaceContainerLowest;
+      iconColor = AppColors.primary;
+      borderColor = AppColors.primary;
+      icon = Icons.circle;
     } else if (isGatedLock) {
-      iconBg = const Color(0xFFF3F4F6);
-      iconColor = const Color(0xFF9CA3AF);
+      iconBg = AppColors.surfaceContainerLow;
+      iconColor = AppColors.onSurfaceVariant;
+      borderColor = AppColors.outlineVariant;
       icon = Icons.lock_outline_rounded;
     } else {
-      iconBg = const Color(0xFFF3F4F6);
-      iconColor = const Color(0xFF9CA3AF);
-      icon = Icons.radio_button_unchecked_rounded;
+      iconBg = AppColors.surfaceContainerLow;
+      iconColor = AppColors.onSurfaceVariant;
+      borderColor = AppColors.outlineVariant;
+      icon = Icons.circle_outlined;
     }
 
     return Row(
@@ -552,39 +510,39 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
           decoration: BoxDecoration(
             color: iconBg,
             shape: BoxShape.circle,
-            border: isActive
-                ? Border.all(color: const Color(0xFF00AABC), width: 2)
-                : null,
+            border: Border.all(
+              color: borderColor,
+              width: isActive ? 2 : 1,
+            ),
           ),
           child: Center(
-            child: Icon(icon, color: iconColor, size: 18),
+            child: Icon(icon,
+                color: iconColor, size: isActive ? 10 : (isDone ? 18 : 16)),
           ),
         ),
         const SizedBox(width: 14),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: GoogleFonts.dmSans(
-                  fontSize: 14,
-                  fontWeight:
-                      (isDone || isActive) ? FontWeight.w700 : FontWeight.w500,
-                  color: (isDone || isActive)
-                      ? const Color(0xFF1F2937)
-                      : const Color(0xFF9CA3AF),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: FoamText.labelLg(
+                    color: (isDone || isActive)
+                        ? AppColors.onSurface
+                        : AppColors.onSurfaceVariant,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: GoogleFonts.dmSans(
-                  fontSize: 12,
-                  color: const Color(0xFF6B7280),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: FoamText.labelMd(
+                      color: AppColors.onSurfaceVariant),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
@@ -597,7 +555,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
       child: Container(
         width: 2,
         height: 20,
-        color: isDone ? const Color(0xFF00AABC) : const Color(0xFFE5E7EB),
+        color: isDone ? AppColors.primary : AppColors.outlineVariant,
       ),
     );
   }
@@ -652,7 +610,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
       Polyline(
         polylineId: const PolylineId('route'),
         points: [storePos, riderPos, customerPos],
-        color: const Color(0xFF00AABC),
+        color: AppColors.primary,
         width: 4,
         patterns: [PatternItem.dash(16), PatternItem.gap(8)],
       ),
@@ -687,12 +645,17 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CircleAvatar(
-                  backgroundColor: Colors.white,
-                  radius: 20,
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerLowest,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.outlineVariant),
+                  ),
                   child: IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new,
-                        color: Color(0xFF212828), size: 18),
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                        color: AppColors.onSurface, size: 18),
                     onPressed: () {
                       if (Navigator.canPop(context)) {
                         Navigator.pop(context);
@@ -704,25 +667,15 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                 ),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x14000000),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
+                    color: AppColors.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(100),
+                    border: Border.all(color: AppColors.outlineVariant),
                   ),
                   child: Text(
                     'Order #$orderNum',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF212828),
-                    ),
+                    style: FoamText.labelMd(),
                   ),
                 ),
               ],
@@ -735,17 +688,11 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
             right: 0,
             bottom: 0,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x14000000),
-                    blurRadius: 16,
-                    offset: Offset(0, -4),
-                  ),
-                ],
+                color: AppColors.surfaceContainerLowest,
+                borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(FoamRadius.sheet)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -757,7 +704,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE4E4E4),
+                        color: AppColors.surfaceVariant,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -767,23 +714,16 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                   // Subtitle & Header
                   Text(
                     'DELIVERY · ${tracking?.deliveryEta ?? 'OUT FOR DELIVERY'}',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF00AABC),
-                      letterSpacing: 1.0,
-                    ),
+                    style: FoamText.labelSm(color: AppColors.primary)
+                        .copyWith(
+                            fontWeight: FontWeight.w700, letterSpacing: 1.0),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     rider?.name != null
                         ? '${rider!.name} is on the way'
                         : 'Your fresh laundry is on the way',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF212828),
-                    ),
+                    style: FoamText.titleLg(),
                   ),
                   const SizedBox(height: 16),
 
@@ -794,17 +734,14 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                         width: 48,
                         height: 48,
                         decoration: const BoxDecoration(
-                          color: Color(0xFFE5F7F8),
+                          color: AppColors.primaryTint,
                           shape: BoxShape.circle,
                         ),
                         child: Center(
                           child: Text(
                             rider?.initials ?? 'RD',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF001C1F),
-                            ),
+                            style: FoamText.labelLg(
+                                color: AppColors.primary),
                           ),
                         ),
                       ),
@@ -815,20 +752,13 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                           children: [
                             Text(
                               rider?.name ?? 'Assigned Rider',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF212828),
-                              ),
+                              style: FoamText.titleMd(),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               '${rider != null ? (rider.isNew ? 'New Rider' : '★ ${rider.rating.toStringAsFixed(1)}') : 'Foam Rider'} · ${rider?.vehicle ?? rider?.subtitle ?? 'Express Delivery'}',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: const Color(0xFF5E5E5E),
-                              ),
+                              style: FoamText.labelMd(
+                                  color: AppColors.onSurfaceVariant),
                             ),
                           ],
                         ),
@@ -839,16 +769,12 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                              color: const Color(0xFF777777), width: 0.8),
+                              color: AppColors.outlineVariant, width: 1),
                         ),
                         child: Center(
                           child: Text(
                             'Call',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF212828),
-                            ),
+                            style: FoamText.labelMd(),
                           ),
                         ),
                       ),
@@ -863,26 +789,22 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE5F7F8),
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.primaryTint,
+                      borderRadius: FoamRadius.all,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
                           'Delivery PIN',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400,
-                            color: const Color(0xFF212828),
-                          ),
+                          style: FoamText.labelLg(),
                         ),
                         Text(
                           deliveryPin,
-                          style: GoogleFonts.dmSans(
+                          style: FoamText.monoMd(color: AppColors.primary)
+                              .copyWith(
                             fontSize: 26,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF001C1F),
                             letterSpacing: 5,
                           ),
                         ),
@@ -929,22 +851,22 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
             height: 4,
             decoration: BoxDecoration(
               color: (isActive || isDone)
-                  ? const Color(0xFF00AABC)
-                  : const Color(0xFFE4E4E4),
+                  ? AppColors.primary
+                  : AppColors.outlineVariant,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
           const SizedBox(height: 6),
           Text(
             label,
-            style: GoogleFonts.dmSans(
-              fontSize: 12,
-              fontWeight:
-                  (isActive || isDone) ? FontWeight.w700 : FontWeight.w400,
+            style: FoamText.labelSm(
               color: (isActive || isDone)
-                  ? const Color(0xFF212828)
-                  : const Color(0xFF5E5E5E),
-            ),
+                  ? AppColors.onSurface
+                  : AppColors.onSurfaceVariant,
+            ).copyWith(
+                fontWeight: (isActive || isDone)
+                    ? FontWeight.w700
+                    : FontWeight.w400),
           ),
         ],
       ),
