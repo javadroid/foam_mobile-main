@@ -4,7 +4,6 @@ import 'package:foam_mobile/core/hive/hive.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/profile/vendor_bank_settings_screen.dart';
 import 'package:foam_mobile/feature/vendor/wallet/vendor_withdrawal_sent_screen.dart';
-import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
@@ -161,6 +160,15 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
     }
   }
 
+  void _openBankSettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const VendorBankSettingsScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<VendorProvider>(context);
@@ -176,448 +184,495 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
     final bool isValidAmount = amount >= 5000 && amount <= available;
     final double netAmount = amount > 50 ? amount - 50 : 0.0;
 
+    final String submitLabel = _isSubmitting
+        ? 'Processing...'
+        : (amount <= 0
+            ? 'Enter an amount'
+            : (amount < 5000
+                ? 'Min. withdrawal is ₦5,000'
+                : (amount > available
+                    ? 'Insufficient balance'
+                    : 'Withdraw ₦${_currencyFormatter.format(amount.toInt())}')));
+
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: VendorColors.textMain),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Withdraw Earnings',
-          style: GoogleFonts.dmSans(
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-            color: VendorColors.textMain,
-          ),
-        ),
-        centerTitle: true,
-      ),
+      backgroundColor: AppColors.surface,
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Available Balance Card
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Available to withdraw',
-                          style: GoogleFonts.dmSans(
-                            color: const Color(0xFF94A3B8),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '₦${_currencyFormatter.format(available.toInt())}',
-                          style: GoogleFonts.dmSans(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                    InkWell(
-                      onTap: () {
-                        _amountController.text = available.toInt().toString();
-                      },
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.25),
-                          ),
-                        ),
-                        child: Text(
-                          'Withdraw all',
-                          style: GoogleFonts.dmSans(
-                            color: Colors.white,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              Text(
-                'Amount',
-                style: GoogleFonts.dmSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: VendorColors.textMain,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // Amount Input
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                decoration: BoxDecoration(
-                  color: VendorColors.lightBg,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: amount > available
-                        ? const Color(0xFFEF4444)
-                        : VendorColors.border,
-                    width: amount > available ? 1.5 : 1.0,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const Text(
-                      '₦',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: VendorColors.textMain,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: _amountController,
-                        keyboardType: TextInputType.number,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          color: VendorColors.textMain,
-                        ),
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          hintText: '5,000',
-                          hintStyle: GoogleFonts.dmSans(
-                            color: VendorColors.textMuted.withValues(alpha: 0.5),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (_amountController.text.isNotEmpty)
-                      IconButton(
-                        icon: const Icon(Icons.clear, size: 18),
-                        color: VendorColors.textMuted,
-                        onPressed: () => _amountController.clear(),
-                      ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // Quick Amount Chips
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _quickAmounts.map((qAmount) {
-                  final isSelected = amount == qAmount;
-                  return InkWell(
-                    onTap: () {
-                      _amountController.text = qAmount.toString();
-                    },
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? VendorColors.primary.withValues(alpha: 0.1)
-                            : const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: isSelected
-                              ? VendorColors.primary
-                              : const Color(0xFFE2E8F0),
-                        ),
-                      ),
-                      child: Text(
-                        '₦${_currencyFormatter.format(qAmount)}',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12.5,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected
-                              ? VendorColors.primary
-                              : const Color(0xFF334155),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-
-              const SizedBox(height: 28),
-
-              // Destination Bank Account Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Column(
+          children: [
+            // Top navigation
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+              child: Row(
                 children: [
-                  Text(
-                    'Destination bank account',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: VendorColors.textMain,
-                    ),
-                  ),
-                  if (hasBank)
-                    InkWell(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const VendorBankSettingsScreen(),
-                          ),
-                        );
-                      },
-                      child: Text(
-                        'Change',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: VendorColors.primary,
+                  Material(
+                    color: AppColors.surfaceContainerLowest,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      onTap: () => Navigator.pop(context),
+                      customBorder: const CircleBorder(),
+                      child: const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Icon(
+                          Icons.arrow_back,
+                          size: 20,
+                          color: AppColors.onSurfaceVariant,
                         ),
                       ),
                     ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Withdraw Earnings',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FoamText.headlineMd(),
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 8),
+            ),
 
-              // Bank Account Card
-              if (hasBank)
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: VendorColors.lightBg,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: VendorColors.border),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: VendorColors.border),
-                        ),
-                        child: Center(
-                          child: Text(
-                            bankName.length >= 2
-                                ? bankName.substring(0, 2).toUpperCase()
-                                : 'BK',
-                            style: GoogleFonts.dmSans(
-                              fontWeight: FontWeight.w800,
-                              color: VendorColors.primary,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ),
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Available balance card
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: FoamRadius.allXl,
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '$bankName •••• $last4',
-                              style: GoogleFonts.dmSans(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 15,
-                                color: VendorColors.textMain,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              accName,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 12.5,
-                                color: VendorColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.check_circle_rounded,
-                          color: Color(0xFF10B981), size: 20),
-                    ],
-                  ),
-                )
-              else
-                InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const VendorBankSettingsScreen(),
-                      ),
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(14),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFFBEB),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFFDE68A)),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.account_balance_outlined,
-                            color: Color(0xFFD97706), size: 28),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'No Payout Bank Linked',
-                                style: GoogleFonts.dmSans(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 14,
-                                  color: const Color(0xFF92400E),
-                                ),
+                                'Available to withdraw',
+                                style: FoamText.labelMd(
+                                    color: AppColors.onPrimaryContainer),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: 4),
                               Text(
-                                'Add your verified Nigerian bank account to withdraw',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 12,
-                                  color: const Color(0xFFB45309),
-                                ),
+                                '₦${_currencyFormatter.format(available.toInt())}',
+                                style: FoamText.headlineLg(
+                                    color: AppColors.onPrimary),
                               ),
                             ],
                           ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFD97706),
-                            borderRadius: BorderRadius.circular(8),
+                          Material(
+                            color: AppColors.primaryContainer,
+                            borderRadius: BorderRadius.circular(999),
+                            child: InkWell(
+                              onTap: () {
+                                _amountController.text =
+                                    available.toInt().toString();
+                              },
+                              borderRadius: BorderRadius.circular(999),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 8),
+                                child: Text(
+                                  'Withdraw all',
+                                  style: FoamText.labelMd(
+                                      color: AppColors.onPrimary),
+                                ),
+                              ),
+                            ),
                           ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Amount input
+                    Text('Amount', style: FoamText.titleMd()),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainerLowest,
+                        borderRadius: FoamRadius.allXl,
+                        border: Border.all(
+                          color: amount > available
+                              ? AppColors.error
+                              : Colors.transparent,
+                          width: amount > available ? 1.5 : 1.0,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Text('₦', style: FoamText.headlineMd()),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              controller: _amountController,
+                              keyboardType: TextInputType.number,
+                              style: FoamText.headlineMd(),
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                isDense: true,
+                                contentPadding:
+                                    const EdgeInsets.symmetric(vertical: 8),
+                                hintText: '5,000',
+                                hintStyle: FoamText.headlineMd(
+                                  color: AppColors.onSurfaceVariant
+                                      .withValues(alpha: 0.5),
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (_amountController.text.isNotEmpty)
+                            InkWell(
+                              onTap: () => _amountController.clear(),
+                              customBorder: const CircleBorder(),
+                              child: const Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Icon(
+                                  Icons.close,
+                                  size: 18,
+                                  color: AppColors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Quick amount chips
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _quickAmounts.map((qAmount) {
+                        final isSelected = amount == qAmount;
+                        return Material(
+                          color: isSelected
+                              ? AppColors.primaryTint
+                              : AppColors.surfaceContainerLowest,
+                          borderRadius: BorderRadius.circular(999),
+                          child: InkWell(
+                            onTap: () {
+                              _amountController.text = qAmount.toString();
+                            },
+                            borderRadius: BorderRadius.circular(999),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : Colors.transparent,
+                                ),
+                              ),
+                              child: Text(
+                                '₦${_currencyFormatter.format(qAmount)}',
+                                style: FoamText.labelMd(
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : AppColors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    // Destination bank account header
+                    Row(
+                      children: [
+                        Expanded(
                           child: Text(
-                            'Add Bank',
-                            style: GoogleFonts.dmSans(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11.5,
+                            'Destination bank account',
+                            style: FoamText.titleMd(),
+                          ),
+                        ),
+                        if (hasBank) ...[
+                          const SizedBox(width: 12),
+                          InkWell(
+                            onTap: _openBankSettings,
+                            child: Text(
+                              'Change',
+                              style: FoamText.labelMd(
+                                  color: AppColors.primary),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Bank account card
+                    if (hasBank)
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLowest,
+                          borderRadius: FoamRadius.allXl,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 32,
+                              height: 32,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryTint,
+                                borderRadius: FoamRadius.allSm,
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(6),
+                                  child: Text(
+                                    bankName.length >= 2
+                                        ? bankName.substring(0, 2).toUpperCase()
+                                        : 'BK',
+                                    style: FoamText.labelMd(
+                                        color: AppColors.primary),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '$bankName •••• $last4',
+                                    style: FoamText.titleMd(),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    accName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: FoamText.labelMd(
+                                        color: AppColors.onSurfaceVariant),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.check_circle,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      Material(
+                        color: AppColors.primaryTint,
+                        borderRadius: FoamRadius.allXl,
+                        child: InkWell(
+                          onTap: _openBankSettings,
+                          borderRadius: FoamRadius.allXl,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  width: 36,
+                                  height: 36,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceContainerLowest,
+                                    borderRadius: FoamRadius.allSm,
+                                  ),
+                                  child: const Icon(
+                                    Icons.account_balance_outlined,
+                                    color: AppColors.primary,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text('No payout bank linked',
+                                          style: FoamText.titleMd()),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Add your verified Nigerian bank account to withdraw',
+                                        style: FoamText.labelMd(
+                                            color: AppColors
+                                                .onSurfaceVariant),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primary,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          'Add Bank',
+                                          style: FoamText.labelMd(
+                                              color: AppColors.onPrimary),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-
-              const SizedBox(height: 24),
-
-              // Fee Breakdown Table
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Column(
-                  children: [
-                    _buildInfoRow('Transfer fee', '₦50'),
-                    const Divider(height: 14, color: Color(0xFFE2E8F0)),
-                    _buildInfoRow('Settlement speed', 'Within minutes'),
-                    const Divider(height: 14, color: Color(0xFFE2E8F0)),
-                    _buildInfoRow('Minimum withdrawal', '₦5,000'),
-                    if (amount >= 5000) ...[
-                      const Divider(height: 14, color: Color(0xFFCBD5E1)),
-                      _buildInfoRow(
-                        'Net amount to receive',
-                        '₦${_currencyFormatter.format(netAmount.toInt())}',
-                        isHighlight: true,
                       ),
-                    ],
+
+                    const SizedBox(height: 24),
+
+                    // Fee & settlement summary
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainerLowest,
+                        borderRadius: FoamRadius.allXl,
+                      ),
+                      child: Column(
+                        children: [
+                          _buildInfoRow('Transfer fee', '₦50'),
+                          _buildDivider(),
+                          _buildInfoRow('Settlement speed', 'Within minutes'),
+                          _buildDivider(),
+                          _buildInfoRow('Minimum withdrawal', '₦5,000'),
+                          _buildDivider(strong: true),
+                          _buildInfoRow(
+                            'Net amount to receive',
+                            '₦${_currencyFormatter.format(netAmount.toInt())}',
+                            isHighlight: true,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 32),
+
+                    // Withdraw CTA
+                    Opacity(
+                      opacity:
+                          (!hasBank || !isValidAmount || _isSubmitting) ? 0.5 : 1,
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: FoamRadius.allMd,
+                        clipBehavior: Clip.antiAlias,
+                        child: Ink(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: AppColors.primaryGradient,
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                            ),
+                            borderRadius: FoamRadius.allMd,
+                          ),
+                          child: InkWell(
+                            onTap: (!hasBank || !isValidAmount || _isSubmitting)
+                                ? null
+                                : _handleWithdraw,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 24, vertical: 16),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (_isSubmitting) ...[
+                                    const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.onPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                  ],
+                                  Flexible(
+                                    child: Text(
+                                      submitLabel,
+                                      textAlign: TextAlign.center,
+                                      style: FoamText.labelLg(
+                                          color: AppColors.onPrimary),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
-
-              const SizedBox(height: 32),
-
-              VendorButton(
-                text: _isSubmitting
-                    ? 'Processing...'
-                    : (amount <= 0
-                        ? 'Enter an amount'
-                        : (amount < 5000
-                            ? 'Min. withdrawal is ₦5,000'
-                            : (amount > available
-                                ? 'Insufficient balance'
-                                : 'Withdraw ₦${_currencyFormatter.format(amount.toInt())}'))),
-                isLoading: _isSubmitting,
-                onPressed: (!hasBank || !isValidAmount || _isSubmitting)
-                    ? null
-                    : _handleWithdraw,
-              ),
-
-              const SizedBox(height: 24),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildInfoRow(String label, String value, {bool isHighlight = false}) {
+  Widget _buildDivider({bool strong = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.dmSans(
-              fontSize: isHighlight ? 13.5 : 13,
-              fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w500,
-              color: isHighlight ? VendorColors.textMain : VendorColors.textMuted,
-            ),
-          ),
-          Text(
-            value,
-            style: GoogleFonts.dmSans(
-              fontSize: isHighlight ? 15 : 13,
-              fontWeight: isHighlight ? FontWeight.w800 : FontWeight.w700,
-              color: isHighlight ? VendorColors.primary : VendorColors.textMain,
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Divider(
+        height: 1,
+        thickness: 1,
+        color: strong
+            ? AppColors.outlineVariant
+            : AppColors.surfaceContainerLow,
       ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value, {bool isHighlight = false}) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: isHighlight
+                ? FoamText.titleMd()
+                : FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: isHighlight
+                ? FoamText.titleLg(color: AppColors.primary)
+                : FoamText.titleMd(),
+          ),
+        ),
+      ],
     );
   }
 }

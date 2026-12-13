@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:foam_mobile/core/Screens/main_screen.dart';
 import 'package:foam_mobile/feature/cleaning/models/cleaning_models.dart';
 import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
 import 'package:foam_mobile/feature/service_provider/views/sp_active_job_screen.dart';
-import 'package:foam_mobile/feature/service_provider/views/sp_pending_screen.dart';
 import 'package:foam_mobile/feature/service_provider/views/sp_request_detail_screen.dart';
 import 'package:foam_mobile/feature/service_provider/views/sp_wallet_screen.dart';
+import 'package:foam_mobile/feature/vendor/onboarding/vendor_pending_verification_screen.dart';
 
 class SPMainScreen extends StatefulWidget {
   static const String id = '/service_provider/main';
@@ -29,7 +30,7 @@ class _SPMainScreenState extends State<SPMainScreen> {
       await provider.fetchProfile();
       if (provider.profile != null && !provider.profile!.isApproved) {
         if (mounted) {
-          Navigator.pushReplacementNamed(context, SPPendingScreen.id);
+          Navigator.pushReplacementNamed(context, VendorPendingVerificationScreen.id);
           return;
         }
       }
@@ -446,6 +447,53 @@ class _ProfileTab extends StatelessWidget {
                   _statItem('Jobs Done', '${profile?.totalJobs ?? 0}'),
                   _statItem('Status', profile?.status ?? 'APPROVED'),
                 ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              height: 54,
+              width: double.infinity,
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(14),
+                child: Ink(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [Color(0xFF00AABC), Color(0xFF008C9B)],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () {
+                      Navigator.pushNamedAndRemoveUntil(
+                        context,
+                        MainScreen.id,
+                        (route) => false,
+                      );
+                    },
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.shopping_bag_outlined,
+                              color: Colors.white, size: 20),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Switch to Customer App',
+                            style: GoogleFonts.dmSans(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ],

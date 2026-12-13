@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:intl/intl.dart';
 
 class VendorWithdrawalSentScreen extends StatelessWidget {
@@ -24,114 +23,149 @@ class VendorWithdrawalSentScreen extends StatelessWidget {
     final currencyFormatter = NumberFormat('#,###');
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-              Container(
-                width: 52,
-                height: 52,
-                decoration: const BoxDecoration(
-                  color: VendorColors.liveBg,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check,
-                  color: VendorColors.liveText,
-                  size: 32,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                '₦${currencyFormatter.format(amount.toInt())} is on its way',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMain,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Sent to $bankName •••• $last4. Most transfers arrive within minutes.',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMuted,
-                  fontSize: 14,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 36),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 448),
+            child: Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 64,
+                              height: 64,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primaryTint,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.check_rounded,
+                                color: AppColors.primary,
+                                size: 28,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              '₦${currencyFormatter.format(amount.toInt())} is on its way',
+                              style: FoamText.headlineLg(
+                                  color: AppColors.onSurface),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Sent to $bankName ···· $last4. Most transfers arrive within minutes.',
+                              style: FoamText.bodyMd(
+                                  color: AppColors.onSurfaceVariant),
+                            ),
+                            const SizedBox(height: 24),
 
-              // Receipt Box
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: VendorColors.lightBg,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: VendorColors.border),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Reference',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 14,
-                            color: VendorColors.textMuted,
-                          ),
+                            // Transfer receipt
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceContainerLowest,
+                                borderRadius: FoamRadius.allXl,
+                              ),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          'Reference',
+                                          style: FoamText.bodyMd(
+                                              color:
+                                                  AppColors.onSurfaceVariant),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Flexible(
+                                        child: Text(
+                                          reference,
+                                          textAlign: TextAlign.right,
+                                          style: FoamText.monoMd(
+                                              color: AppColors.onSurface),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 12),
+                                    child: Divider(
+                                      height: 1,
+                                      color: AppColors.surfaceContainerLow,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          'New balance',
+                                          style: FoamText.bodyMd(
+                                              color:
+                                                  AppColors.onSurfaceVariant),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Text(
+                                        '₦${currencyFormatter.format(newBalance.toInt())}',
+                                        style: FoamText.titleMd(
+                                            color: AppColors.onSurface),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          reference,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: VendorColors.textMain,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                    const Divider(height: 24, color: VendorColors.border),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'New balance',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 14,
-                            color: VendorColors.textMuted,
+                  ),
+                  const SizedBox(height: 24),
+                  Material(
+                    color: Colors.transparent,
+                    borderRadius: FoamRadius.allMd,
+                    child: Ink(
+                      decoration: BoxDecoration(
+                        borderRadius: FoamRadius.allMd,
+                        gradient: const LinearGradient(
+                          colors: AppColors.primaryGradient,
+                        ),
+                      ),
+                      child: InkWell(
+                        borderRadius: FoamRadius.allMd,
+                        onTap: () {
+                          Navigator.pop(context);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 24, vertical: 16),
+                          child: Center(
+                            child: Text(
+                              'Back to wallet',
+                              style: FoamText.labelLg(
+                                color: AppColors.onPrimary,
+                              ),
+                            ),
                           ),
                         ),
-                        Text(
-                          '₦${currencyFormatter.format(newBalance.toInt())}',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: VendorColors.textMain,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-
-              const Spacer(),
-
-              VendorButton(
-                text: 'Back to wallet',
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
+            ),
           ),
         ),
       ),

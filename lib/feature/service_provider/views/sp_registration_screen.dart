@@ -7,11 +7,10 @@ import 'package:foam_mobile/core/services/location_service.dart';
 import 'package:foam_mobile/core/services/upload_service.dart';
 import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
 import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
-import 'package:foam_mobile/feature/service_provider/views/sp_pending_screen.dart';
 import 'package:foam_mobile/feature/vendor/models/vendor_models.dart';
+import 'package:foam_mobile/feature/vendor/onboarding/vendor_pending_verification_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/app_fullscreen_loader.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hive/hive.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -476,7 +475,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
   }
 
   void _showSnack(String msg, {bool isError = false}) {
-    final messenger = _scaffoldKey.currentState ?? ScaffoldMessenger.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     messenger.clearSnackBars();
     messenger.showSnackBar(
       SnackBar(
@@ -491,18 +490,14 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
             Expanded(
               child: Text(
                 msg,
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13.5,
-                  color: Colors.white,
-                ),
+                style: FoamText.labelMd(color: AppColors.onPrimary),
               ),
             ),
           ],
         ),
-        backgroundColor: isError ? const Color(0xFFDC2626) : const Color(0xFF00AABC),
+        backgroundColor: isError ? AppColors.error : AppColors.primary,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allSm),
         margin: const EdgeInsets.all(16),
         duration: const Duration(seconds: 4),
       ),
@@ -687,36 +682,44 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
     );
 
     final sp = Provider.of<ServiceProviderProvider>(context, listen: false);
-    final success = await sp.saveOnboardingDraft(
-      businessName: businessName,
-      description: _descriptionController.text.trim(),
-      firstName: firstName,
-      lastName: lastName,
-      phone: phone,
-      coverageLatitude: _primaryCoverageArea['latitude'] as double,
-      coverageLongitude: _primaryCoverageArea['longitude'] as double,
-      coverageRadiusKm: _primaryCoverageArea['radiusKm'] as double,
-      operatingHours: {
-        ...?_existingOperatingHours,
-        'coverageAreas': _extraCoverageAreas,
-      },
-      offerings: offerings,
-      isFinalSubmit: false,
-    );
+    try {
+      final success = await sp.saveOnboardingDraft(
+        businessName: businessName,
+        description: _descriptionController.text.trim(),
+        firstName: firstName,
+        lastName: lastName,
+        phone: phone,
+        coverageLatitude: _primaryCoverageArea['latitude'] as double,
+        coverageLongitude: _primaryCoverageArea['longitude'] as double,
+        coverageRadiusKm: _primaryCoverageArea['radiusKm'] as double,
+        operatingHours: {
+          ...?_existingOperatingHours,
+          'coverageAreas': _extraCoverageAreas,
+        },
+        offerings: offerings,
+        isFinalSubmit: false,
+      );
 
-    if (!mounted) return;
-    AppFullScreenLoader.hide(context);
+      if (!mounted) return;
 
-    if (success) {
-      setState(() {
-        _stepError = null;
-        _currentStep = 1;
-      });
-      _showSnack('Profile saved! Now upload verification documents.');
-    } else {
-      final err = sp.lastError ?? 'Failed to save business details. Please try again.';
+      if (success) {
+        setState(() {
+          _stepError = null;
+          _currentStep = 1;
+        });
+        _showSnack('Profile saved! Now upload verification documents.');
+      } else {
+        final err = sp.lastError ?? 'Failed to save business details. Please try again.';
+        setState(() => _stepError = err);
+        _showSnack(err, isError: true);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      const err = 'Could not save your business details. Please check your connection and try again.';
       setState(() => _stepError = err);
       _showSnack(err, isError: true);
+    } finally {
+      if (mounted) AppFullScreenLoader.hide(context);
     }
   }
 
@@ -881,24 +884,32 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
     final sp = Provider.of<ServiceProviderProvider>(context, listen: false);
     final accountName = _resolvedAccountName.isNotEmpty ? _resolvedAccountName : 'Verified Account';
 
-    final success = await sp.saveOnboardingDraft(
-      bankName: _selectedBank!.name,
-      bankCode: _selectedBank!.code,
-      bankAccountNumber: cleanAcc,
-      bankAccountName: accountName,
-      isFinalSubmit: true,
-    );
+    try {
+      final success = await sp.saveOnboardingDraft(
+        bankName: _selectedBank!.name,
+        bankCode: _selectedBank!.code,
+        bankAccountNumber: cleanAcc,
+        bankAccountName: accountName,
+        isFinalSubmit: true,
+      );
 
-    if (!mounted) return;
-    AppFullScreenLoader.hide(context);
+      if (!mounted) return;
 
-    if (success) {
-      _showSnack('Application submitted for review!');
-      Navigator.pushReplacementNamed(context, SPPendingScreen.id);
-    } else {
-      final err = sp.lastError ?? 'Submission failed. Please try again.';
+      if (success) {
+        _showSnack('Application submitted for review!');
+        Navigator.pushReplacementNamed(context, VendorPendingVerificationScreen.id);
+      } else {
+        final err = sp.lastError ?? 'Submission failed. Please try again.';
+        setState(() => _stepError = err);
+        _showSnack(err, isError: true);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      const err = 'Could not submit your application. Please check your connection and try again.';
       setState(() => _stepError = err);
       _showSnack(err, isError: true);
+    } finally {
+      if (mounted) AppFullScreenLoader.hide(context);
     }
   }
 
@@ -941,7 +952,9 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
       child: ScaffoldMessenger(
         key: _scaffoldKey,
         child: Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: _currentStep == 0
+              ? AppColors.surfaceContainerLowest
+              : AppColors.surface,
           body: SafeArea(
             child: Column(
               children: [
@@ -949,7 +962,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
                 Expanded(
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -974,32 +987,49 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
 
   Widget _buildTopBar() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF212828), size: 20),
-            onPressed: () {
-              if (_currentStep > 0) {
-                setState(() {
-                  _stepError = null;
-                  _currentStep--;
-                });
-              } else {
-                _saveDraftAndExit();
-              }
-            },
+          Material(
+            color: _currentStep == 0
+                ? AppColors.surfaceContainerLow
+                : AppColors.surfaceContainerLowest,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () {
+                if (_currentStep > 0) {
+                  setState(() {
+                    _stepError = null;
+                    _currentStep--;
+                  });
+                } else {
+                  _saveDraftAndExit();
+                }
+              },
+              child: const SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(
+                  Icons.arrow_back_rounded,
+                  size: 20,
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+            ),
           ),
           TextButton(
             onPressed: _isSavingDraft ? null : _saveDraftAndExit,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
             child: Text(
               'Save Draft',
-              style: GoogleFonts.dmSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF00AABC),
-              ),
+              style: FoamText.labelMd(color: AppColors.primary),
             ),
           ),
         ],
@@ -1012,30 +1042,24 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFEF2F2),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFFCA5A5)),
+        color: AppColors.errorContainer,
+        borderRadius: FoamRadius.all,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline_rounded, size: 20, color: Color(0xFFDC2626)),
+          const Icon(Icons.error_outline_rounded, size: 20, color: AppColors.error),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: GoogleFonts.dmSans(
-                fontSize: 13,
-                color: const Color(0xFF991B1B),
-                fontWeight: FontWeight.w500,
-                height: 1.3,
-              ),
+              style: FoamText.labelMd(color: AppColors.onErrorContainer),
             ),
           ),
           const SizedBox(width: 6),
           GestureDetector(
             onTap: () => setState(() => _stepError = null),
-            child: const Icon(Icons.close_rounded, size: 18, color: Color(0xFF991B1B)),
+            child: const Icon(Icons.close_rounded, size: 18, color: AppColors.onErrorContainer),
           ),
         ],
       ),
@@ -1049,18 +1073,18 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
           child: Container(
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFF00AABC),
-              borderRadius: BorderRadius.circular(2),
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(999),
             ),
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Expanded(
           child: Container(
             height: 4,
             decoration: BoxDecoration(
-              color: activeStep >= 2 ? const Color(0xFF00AABC) : const Color(0xFFE4E4E4),
-              borderRadius: BorderRadius.circular(2),
+              color: activeStep >= 2 ? AppColors.primary : AppColors.outlineVariant,
+              borderRadius: BorderRadius.circular(999),
             ),
           ),
         ),
@@ -1077,219 +1101,226 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
       children: [
         Text(
           'FOAM FOR SERVICES',
-          style: GoogleFonts.dmSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF00AABC),
-            letterSpacing: 1.12,
-          ),
+          style: FoamText.labelMd(color: AppColors.primary),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         Text(
           'Create provider account',
-          style: GoogleFonts.dmSans(
-            fontSize: 31,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF212828),
-            height: 1.2,
-          ),
+          style: FoamText.displayLgMobile(),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         Text(
           _isLoggedIn
               ? 'Offer cleaning services in your coverage area. Update your details below to continue.'
               : "Offer cleaning services in your area. We'll verify your business before you go live.",
-          style: GoogleFonts.dmSans(
-            fontSize: 15,
-            color: const Color(0xFF5E5E5E),
-            height: 1.4,
-          ),
+          style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
         ),
         const SizedBox(height: 24),
 
-        _buildFigmaField(controller: _businessNameController, hint: 'Business / Trade name'),
-        const SizedBox(height: 14),
-        _buildFigmaField(controller: _ownerNameController, hint: "Owner's full name"),
-        const SizedBox(height: 14),
-        _buildFigmaField(
+        _buildLabeledField(
+          label: 'Business / Trade name',
+          controller: _businessNameController,
+          hint: 'e.g. Sparkle Home Care',
+        ),
+        const SizedBox(height: 16),
+        _buildLabeledField(
+          label: "Owner's full name",
+          controller: _ownerNameController,
+          hint: 'e.g. Ada Okafor',
+        ),
+        const SizedBox(height: 16),
+        _buildLabeledField(
+          label: 'Email address',
           controller: _emailController,
-          hint: 'Email address',
+          hint: 'name@email.com',
           keyboardType: TextInputType.emailAddress,
           readOnly: _isLoggedIn,
           suffixIcon: _isLoggedIn
               ? const Tooltip(
                   message: 'Email locked to current account',
-                  child: Icon(Icons.lock_outline, size: 20, color: Color(0xFF5E5E5E)),
+                  child: Icon(Icons.lock_outline, size: 20, color: AppColors.onSurfaceVariant),
                 )
               : null,
         ),
-        const SizedBox(height: 14),
-        _buildFigmaPhoneField(),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
+        _buildPhoneField(),
+        const SizedBox(height: 16),
 
         if (!_isLoggedIn) ...[
-          _buildFigmaField(
+          _buildLabeledField(
+            label: 'Password',
             controller: _passwordController,
-            hint: 'Password',
+            hint: 'At least 6 characters',
             obscureText: _obscurePassword,
             suffixIcon: IconButton(
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
               icon: Icon(
                 _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                color: const Color(0xFF5E5E5E),
+                color: AppColors.onSurfaceVariant,
                 size: 20,
               ),
               onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
         ] else ...[
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFE5F7F8),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.primaryTint,
+              borderRadius: FoamRadius.all,
             ),
             child: Row(
               children: [
-                const Icon(Icons.check_circle_rounded, size: 20, color: Color(0xFF00AABC)),
+                const Icon(Icons.check_circle_rounded, size: 20, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Logged in with verified Foam account.',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      color: const Color(0xFF212828),
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: FoamText.labelMd(color: AppColors.onSurface),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
         ],
 
         // About Services
+        Text(
+          'About your services (optional)',
+          style: FoamText.labelMd(color: AppColors.onSurface),
+        ),
+        const SizedBox(height: 8),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFFE4E4E4),
-            borderRadius: BorderRadius.circular(10),
+            color: AppColors.surfaceContainerLow,
+            borderRadius: FoamRadius.all,
           ),
           child: TextField(
             controller: _descriptionController,
             maxLines: 2,
-            style: GoogleFonts.dmSans(fontSize: 15, color: const Color(0xFF212828)),
+            style: FoamText.bodyMd(color: AppColors.onSurface),
             decoration: InputDecoration(
-              hintText: 'About your services (optional)',
-              hintStyle: GoogleFonts.dmSans(
-                fontSize: 15,
-                color: const Color(0xFF212828).withValues(alpha: 0.7),
-              ),
+              hintText: 'Describe house, office, or deep cleaning specialties...',
+              hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
               border: InputBorder.none,
               isDense: true,
+              contentPadding: EdgeInsets.zero,
             ),
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 24),
 
         // Operating Coverage Areas
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Operating Coverage Areas',
-              style: GoogleFonts.dmSans(fontSize: 16, fontWeight: FontWeight.w700, color: const Color(0xFF212828)),
+            Flexible(
+              child: Text(
+                'Operating Coverage Areas',
+                style: FoamText.titleMd(),
+              ),
             ),
             TextButton.icon(
               onPressed: _addCoverageArea,
-              icon: const Icon(Icons.add_rounded, size: 18, color: Color(0xFF00AABC)),
+              icon: const Icon(Icons.add_rounded, size: 16, color: AppColors.primary),
               label: Text(
                 'Add area',
-                style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF00AABC)),
+                style: FoamText.labelMd(color: AppColors.primary),
               ),
-              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         _buildCoverageSearchField(),
         if (_showCoverageSuggestions) _buildCoverageSuggestions(),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         ...List.generate(_coverageAreas.length, _buildCoverageAreaCard),
 
-        const SizedBox(height: 22),
+        const SizedBox(height: 24),
 
         // Service Offerings
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Services Offered & Rates',
-              style: GoogleFonts.dmSans(fontSize: 16, fontWeight: FontWeight.w700, color: const Color(0xFF212828)),
+            Flexible(
+              child: Text(
+                'Services Offered & Rates',
+                style: FoamText.titleMd(),
+              ),
             ),
             TextButton(
               onPressed: _resetOfferingsToDefaults,
-              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               child: Text(
                 'Reset defaults',
-                style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF5E5E5E)),
+                style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 8),
         Text(
           'Tick the services you offer, adjust your rates, or add your own.',
-          style: GoogleFonts.dmSans(fontSize: 13, color: const Color(0xFF5E5E5E)),
+          style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         ..._offerings.map(_buildOfferingCard),
         const SizedBox(height: 4),
         InkWell(
           onTap: _addOffering,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: FoamRadius.all,
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF00AABC).withValues(alpha: 0.5)),
+              borderRadius: FoamRadius.all,
+              border: Border.all(color: AppColors.primary),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.add_rounded, size: 20, color: Color(0xFF00AABC)),
+                const Icon(Icons.add_rounded, size: 20, color: AppColors.primary),
                 const SizedBox(width: 6),
                 Text(
                   'Add a service',
-                  style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFF00AABC)),
+                  style: FoamText.labelMd(color: AppColors.primary),
                 ),
               ],
             ),
           ),
         ),
 
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         _buildGradientButton(text: 'Continue', onPressed: _handleStep0Submit),
-        const SizedBox(height: 10),
+        const SizedBox(height: 16),
         _buildSaveDraftButton(),
 
         if (!_isLoggedIn) ...[
-          const SizedBox(height: 2),
+          const SizedBox(height: 8),
           Center(
             child: GestureDetector(
               onTap: () => Navigator.pushNamed(context, '/log_in'),
               child: RichText(
                 text: TextSpan(
-                  style: GoogleFonts.dmSans(fontSize: 16, color: const Color(0xFF212828)),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                   children: [
                     const TextSpan(text: 'Already a provider? '),
                     TextSpan(
                       text: 'Log in',
-                      style: GoogleFonts.dmSans(color: const Color(0xFF00AABC), fontWeight: FontWeight.w600),
+                      style: FoamText.labelMd(color: AppColors.primary),
                     ),
                   ],
                 ),
@@ -1306,29 +1337,25 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
   // ==========================================
   Widget _buildCoverageSearchField() {
     return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFE4E4E4),
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.surfaceContainerLow,
+        borderRadius: FoamRadius.all,
       ),
       child: Row(
         children: [
-          const Icon(Icons.search_rounded, size: 20, color: Color(0xFF5E5E5E)),
-          const SizedBox(width: 10),
+          const Icon(Icons.search_rounded, size: 18, color: AppColors.onSurfaceVariant),
+          const SizedBox(width: 12),
           Expanded(
             child: TextField(
               controller: _coverageSearchController,
               focusNode: _coverageSearchFocusNode,
               onChanged: _onCoverageSearchChanged,
               textAlignVertical: TextAlignVertical.center,
-              style: GoogleFonts.dmSans(fontSize: 15, color: const Color(0xFF212828)),
+              style: FoamText.bodyMd(color: AppColors.onSurface),
               decoration: InputDecoration(
                 hintText: 'Search a location for area ${_activeCoverageIndex + 1}',
-                hintStyle: GoogleFonts.dmSans(
-                  fontSize: 15,
-                  color: const Color(0xFF212828).withValues(alpha: 0.7),
-                ),
+                hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
@@ -1341,7 +1368,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
               height: 16,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation(Color(0xFF00AABC)),
+                valueColor: AlwaysStoppedAnimation(AppColors.primary),
               ),
             ),
         ],
@@ -1354,9 +1381,9 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
       margin: const EdgeInsets.only(top: 6),
       constraints: const BoxConstraints(maxHeight: 220),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE4E4E4)),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.all,
+        border: Border.all(color: AppColors.outlineVariant),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -1374,15 +1401,15 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
           final suggestion = _coverageSuggestions[idx];
           return ListTile(
             dense: true,
-            leading: const Icon(Icons.location_on_outlined, size: 20, color: Color(0xFF00AABC)),
+            leading: const Icon(Icons.location_on_outlined, size: 20, color: AppColors.primary),
             title: Text(
               suggestion.title,
-              style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600, color: const Color(0xFF212828)),
+              style: FoamText.labelMd(color: AppColors.onSurface),
             ),
             subtitle: suggestion.subtitle.isNotEmpty
                 ? Text(
                     suggestion.subtitle,
-                    style: GoogleFonts.dmSans(fontSize: 12, color: const Color(0xFF5E5E5E)),
+                    style: FoamText.labelSm(color: AppColors.onSurfaceVariant),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   )
@@ -1404,15 +1431,12 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
     return GestureDetector(
       onTap: () => setState(() => _activeCoverageIndex = index),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: isActive ? const Color(0xFFE5F7F8) : const Color(0xFFF8FAFB),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isActive ? const Color(0xFF00AABC) : const Color(0xFFE4E4E4),
-            width: isActive ? 1.4 : 1.0,
-          ),
+          color: isActive ? AppColors.primaryTint : AppColors.surfaceContainerLow,
+          borderRadius: FoamRadius.all,
+          border: isActive ? Border.all(color: AppColors.primary, width: 2) : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1422,12 +1446,13 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
                 Expanded(
                   child: Text(
                     index == 0 ? 'Primary area' : 'Area ${index + 1}',
-                    style: GoogleFonts.dmSans(fontWeight: FontWeight.w700, fontSize: 14, color: const Color(0xFF212828)),
+                    style: FoamText.titleMd(),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '${radius.toStringAsFixed(0)} km',
-                  style: GoogleFonts.dmSans(fontWeight: FontWeight.w700, fontSize: 14, color: const Color(0xFF00AABC)),
+                  style: FoamText.labelMd(color: AppColors.primary),
                 ),
                 if (_coverageAreas.length > 1)
                   InkWell(
@@ -1435,50 +1460,59 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
                     borderRadius: BorderRadius.circular(20),
                     child: const Padding(
                       padding: EdgeInsets.only(left: 10),
-                      child: Icon(Icons.delete_outline_rounded, size: 19, color: Color(0xFFDC2626)),
+                      child: Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.error),
                     ),
                   ),
               ],
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 12),
             Row(
               children: [
-                const Icon(Icons.location_on_outlined, color: Color(0xFF00AABC), size: 17),
-                const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
-                    label.isNotEmpty ? label : 'No location selected yet',
-                    style: GoogleFonts.dmSans(fontSize: 12.5, color: const Color(0xFF5E5E5E)),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.location_on_outlined, color: AppColors.primary, size: 18),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          label.isNotEmpty ? label : 'No location selected yet',
+                          style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 TextButton(
                   onPressed: _isDetectingLocation ? null : () => _detectLocation(index),
                   style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    minimumSize: const Size(0, 30),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
                     _isDetectingLocation ? 'Detecting...' : 'Use GPS',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF00AABC),
-                    ),
+                    style: FoamText.labelMd(color: AppColors.primary),
                   ),
                 ),
               ],
             ),
-            Slider(
-              value: radius.clamp(1.0, sliderMax),
-              min: 1.0,
-              max: sliderMax,
-              divisions: sliderMax == 50.0 ? 49 : (sliderMax - 1).round(),
-              activeColor: const Color(0xFF00AABC),
-              inactiveColor: const Color(0xFFE2E8F0),
-              onChanged: (val) => setState(() => area['radiusKm'] = val),
+            SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                activeTrackColor: AppColors.primary,
+                inactiveTrackColor: AppColors.outlineVariant,
+                thumbColor: AppColors.primary,
+                overlayColor: AppColors.primary.withValues(alpha: 0.12),
+                trackHeight: 3,
+              ),
+              child: Slider(
+                value: radius.clamp(1.0, sliderMax),
+                min: 1.0,
+                max: sliderMax,
+                divisions: sliderMax == 50.0 ? 49 : (sliderMax - 1).round(),
+                onChanged: (val) => setState(() => area['radiusKm'] = val),
+              ),
             ),
           ],
         ),
@@ -1492,85 +1526,111 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
 
     return Container(
       key: ValueKey('$key-$_offeringsVersion'),
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(6, 4, 10, 10),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFFE5F7F8) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isSelected ? const Color(0xFF00AABC) : const Color(0xFFE4E4E4),
-          width: isSelected ? 1.4 : 1.0,
-        ),
+        color: isSelected ? AppColors.primaryTint : AppColors.surfaceContainerLow,
+        borderRadius: FoamRadius.all,
+        border: isSelected ? Border.all(color: AppColors.primary, width: 2) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Checkbox(
-                value: isSelected,
-                activeColor: const Color(0xFF00AABC),
-                onChanged: (val) => _toggleOffering(key, val ?? false),
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: Checkbox(
+                  value: isSelected,
+                  activeColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.outline),
+                  shape: RoundedRectangleBorder(borderRadius: FoamRadius.allSm),
+                  onChanged: (val) => _toggleOffering(key, val ?? false),
+                ),
               ),
+              const SizedBox(width: 12),
               Expanded(
                 child: TextFormField(
                   initialValue: offering['name'] as String,
                   onChanged: (val) => _updateOfferingField(key, 'name', val),
-                  style: GoogleFonts.dmSans(fontWeight: FontWeight.w700, fontSize: 14.5, color: const Color(0xFF212828)),
+                  style: FoamText.titleMd(),
                   decoration: InputDecoration(
                     hintText: 'Service name',
-                    hintStyle: GoogleFonts.dmSans(fontSize: 14.5, color: const Color(0xFF5E5E5E)),
+                    hintStyle: FoamText.titleMd(color: AppColors.onSurfaceVariant),
                     border: InputBorder.none,
                     isDense: true,
+                    contentPadding: EdgeInsets.zero,
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => _removeOffering(key),
                 borderRadius: BorderRadius.circular(20),
-                child: const Icon(Icons.close_rounded, size: 18, color: Color(0xFFDC2626)),
+                child: const Icon(Icons.close_rounded, size: 18, color: AppColors.error),
               ),
             ],
           ),
+          const SizedBox(height: 8),
           Padding(
-            padding: const EdgeInsets.only(left: 40),
+            padding: const EdgeInsets.only(left: 36),
             child: TextFormField(
               initialValue: (offering['description'] as String?) ?? '',
               onChanged: (val) => _updateOfferingField(key, 'description', val),
-              style: GoogleFonts.dmSans(fontSize: 12.5, color: const Color(0xFF5E5E5E)),
+              style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
               decoration: InputDecoration(
                 hintText: 'Short description (optional)',
-                hintStyle: GoogleFonts.dmSans(fontSize: 12.5, color: const Color(0xFF5E5E5E).withValues(alpha: 0.7)),
+                hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 border: InputBorder.none,
                 isDense: true,
+                contentPadding: EdgeInsets.zero,
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 12),
           Padding(
-            padding: const EdgeInsets.only(left: 40),
-            child: Row(
-              children: [
-                Expanded(child: _buildRateField((offering['priceRangeMin'] as double).toStringAsFixed(0), 'Min ₦', (val) => _updateOfferingField(key, 'priceRangeMin', val))),
-                const SizedBox(width: 8),
-                Expanded(child: _buildRateField((offering['priceRangeMax'] as double).toStringAsFixed(0), 'Max ₦', (val) => _updateOfferingField(key, 'priceRangeMax', val))),
-                const SizedBox(width: 8),
-                DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: offering['pricingUnit'] as String,
-                    isDense: true,
-                    style: GoogleFonts.dmSans(fontSize: 12.5, fontWeight: FontWeight.w600, color: const Color(0xFF212828)),
-                    items: _pricingUnits.entries
-                        .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
-                        .toList(),
-                    onChanged: (val) {
-                      if (val != null) {
-                        setState(() => _updateOfferingField(key, 'pricingUnit', val));
-                      }
-                    },
+            padding: const EdgeInsets.only(left: 36),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final stacked = constraints.maxWidth < 280;
+                final rateFields = [
+                  _buildRateField(
+                    (offering['priceRangeMin'] as double).toStringAsFixed(0),
+                    'Min ₦',
+                    (val) => _updateOfferingField(key, 'priceRangeMin', val),
+                    label: 'Minimum rate',
                   ),
-                ),
-              ],
+                  _buildRateField(
+                    (offering['priceRangeMax'] as double).toStringAsFixed(0),
+                    'Max ₦',
+                    (val) => _updateOfferingField(key, 'priceRangeMax', val),
+                    label: 'Maximum rate',
+                  ),
+                  _buildPricingUnitField(offering, key),
+                ];
+
+                if (stacked) {
+                  return Column(
+                    children: [
+                      for (final field in rateFields) ...[
+                        field,
+                        const SizedBox(height: 8),
+                      ],
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(child: rateFields[0]),
+                    const SizedBox(width: 8),
+                    Expanded(child: rateFields[1]),
+                    const SizedBox(width: 8),
+                    Expanded(child: rateFields[2]),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -1578,24 +1638,54 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
     );
   }
 
-  Widget _buildRateField(String initialValue, String hint, ValueChanged<double> onChanged) {
+  Widget _buildPricingUnitField(Map<String, dynamic> offering, String key) {
     return Container(
-      height: 38,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE4E4E4)),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allSm,
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: offering['pricingUnit'] as String,
+          isDense: true,
+          isExpanded: true,
+          icon: const Icon(Icons.expand_more_rounded, size: 16, color: AppColors.onSurfaceVariant),
+          style: FoamText.labelMd(color: AppColors.onSurface),
+          items: _pricingUnits.entries
+              .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
+              .toList(),
+          onChanged: (val) {
+            if (val != null) {
+              setState(() => _updateOfferingField(key, 'pricingUnit', val));
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRateField(
+    String initialValue,
+    String hint,
+    ValueChanged<double> onChanged, {
+    String? label,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allSm,
       ),
       alignment: Alignment.center,
       child: TextFormField(
         initialValue: initialValue,
         keyboardType: TextInputType.number,
         onChanged: (val) => onChanged(double.tryParse(val.trim()) ?? 0.0),
-        style: GoogleFonts.dmSans(fontSize: 13.5, fontWeight: FontWeight.w600, color: const Color(0xFF212828)),
+        style: FoamText.labelLg(),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: GoogleFonts.dmSans(fontSize: 13, color: const Color(0xFF5E5E5E).withValues(alpha: 0.7)),
+          hintStyle: FoamText.labelMd(color: AppColors.onSurfaceVariant),
           border: InputBorder.none,
           isDense: true,
           contentPadding: EdgeInsets.zero,
@@ -1615,44 +1705,44 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
         const SizedBox(height: 16),
         Text(
           'Step 1 of 2',
-          style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600, color: const Color(0xFF5E5E5E)),
+          style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
           'Verify your business',
-          style: GoogleFonts.dmSans(fontSize: 31, fontWeight: FontWeight.w700, color: const Color(0xFF212828), height: 1.2),
+          style: FoamText.headlineLg(),
         ),
         const SizedBox(height: 8),
         Text(
           'Upload clear photos or PDFs. Foam reviews every service provider before approval.',
-          style: GoogleFonts.dmSans(fontSize: 15, color: const Color(0xFF5E5E5E), height: 1.4),
+          style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
         ),
         const SizedBox(height: 24),
 
-        _buildFigmaDocCard(
+        _buildDocCard(
           title: 'CAC registration',
           emptySubtitle: 'Company or business name certificate',
           isUploaded: _cacDocUrl.isNotEmpty,
           fileName: _cacFileName,
           onUpload: () => _pickAndUploadDoc('CAC'),
         ),
-        const SizedBox(height: 14),
-        _buildFigmaDocCard(
+        const SizedBox(height: 12),
+        _buildDocCard(
           title: "Owner's ID",
           emptySubtitle: 'NIN slip, Driver’s license, or Int’l passport',
           isUploaded: _idDocUrl.isNotEmpty,
           fileName: _idFileName,
           onUpload: () => _pickAndUploadDoc('OWNER_ID'),
         ),
-        const SizedBox(height: 14),
-        _buildFigmaDocCard(
+        const SizedBox(height: 12),
+        _buildDocCard(
           title: 'Proof of address',
           emptySubtitle: 'Utility bill or tenancy, last 3 months',
           isUploaded: _proofOfAddressUrl.isNotEmpty,
           fileName: _addressFileName,
           onUpload: () => _pickAndUploadDoc('ADDRESS'),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
 
         if (_isUploadingDoc)
           Padding(
@@ -1664,10 +1754,16 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
                   const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Color(0xFF00AABC))),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation(AppColors.primary),
+                    ),
                   ),
                   const SizedBox(width: 10),
-                  Text('Uploading document...', style: GoogleFonts.dmSans(fontSize: 13.5, color: const Color(0xFF5E5E5E))),
+                  Text(
+                    'Uploading document...',
+                    style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
+                  ),
                 ],
               ),
             ),
@@ -1677,7 +1773,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
           text: 'Continue',
           onPressed: _isUploadingDoc ? null : _handleStep1Submit,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 8),
         _buildSaveDraftButton(),
       ],
     );
@@ -1694,17 +1790,17 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
         const SizedBox(height: 16),
         Text(
           'Step 2 of 2',
-          style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600, color: const Color(0xFF5E5E5E)),
+          style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
           'Where should we pay you?',
-          style: GoogleFonts.dmSans(fontSize: 31, fontWeight: FontWeight.w700, color: const Color(0xFF212828), height: 1.2),
+          style: FoamText.headlineLg(),
         ),
         const SizedBox(height: 8),
         Text(
           "Your earnings are withdrawn to this account. It must be in your business or owner's name.",
-          style: GoogleFonts.dmSans(fontSize: 15, color: const Color(0xFF5E5E5E), height: 1.4),
+          style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
         ),
         const SizedBox(height: 24),
 
@@ -1724,25 +1820,28 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
               _showBankPickerSheet(sp.paystackBanks);
             }
           },
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: FoamRadius.allXl,
           child: Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: const Color(0xFFE4E4E4),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.surfaceContainerLow,
+              borderRadius: FoamRadius.allXl,
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
                   child: Text(
                     _selectedBank?.name ?? 'Select Bank',
-                    style: GoogleFonts.dmSans(fontSize: 16, color: const Color(0xFF212828)),
+                    style: FoamText.bodyLg(
+                      color: _selectedBank != null
+                          ? AppColors.onSurface
+                          : AppColors.onSurfaceVariant,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF212828), size: 24),
+                const SizedBox(width: 8),
+                const Icon(Icons.expand_more_rounded, color: AppColors.onSurfaceVariant, size: 20),
               ],
             ),
           ),
@@ -1751,26 +1850,20 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
 
         // Account Number
         Container(
-          height: 56,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: const Color(0xFFE4E4E4),
-            borderRadius: BorderRadius.circular(10),
+            color: AppColors.surfaceContainerLow,
+            borderRadius: FoamRadius.allXl,
           ),
-          alignment: Alignment.center,
           child: TextField(
             controller: _accountNumberController,
             keyboardType: TextInputType.number,
             textAlignVertical: TextAlignVertical.center,
             onChanged: _onAccountNumberChanged,
-            style: GoogleFonts.dmSans(fontSize: 16, letterSpacing: 0.96, color: const Color(0xFF212828)),
+            style: FoamText.monoMd(color: AppColors.onSurface),
             decoration: InputDecoration(
               hintText: '0123 454 821',
-              hintStyle: GoogleFonts.dmSans(
-                fontSize: 16,
-                letterSpacing: 0.96,
-                color: const Color(0xFF212828).withValues(alpha: 0.8),
-              ),
+              hintStyle: FoamText.monoMd(color: AppColors.onSurfaceVariant),
               border: InputBorder.none,
               isDense: true,
               contentPadding: EdgeInsets.zero,
@@ -1781,33 +1874,46 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
 
         if (_isResolvingAccount)
           Container(
-            height: 52,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(color: const Color(0xFFE5F7F8), borderRadius: BorderRadius.circular(10)),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: AppColors.primaryTint,
+              borderRadius: FoamRadius.allXl,
+            ),
             child: Row(
               children: [
                 const SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Color(0xFF00AABC))),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation(AppColors.primary),
+                  ),
                 ),
                 const SizedBox(width: 10),
-                Text('Verifying account with Paystack...', style: GoogleFonts.dmSans(fontSize: 14, color: const Color(0xFF00AABC))),
+                Expanded(
+                  child: Text(
+                    'Verifying account with Paystack...',
+                    style: FoamText.labelMd(color: AppColors.primary),
+                  ),
+                ),
               ],
             ),
           )
         else if (_resolvedAccountName.isNotEmpty)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(color: const Color(0xFFE5F7F8), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(
+              color: AppColors.primaryTint,
+              borderRadius: FoamRadius.allXl,
+            ),
             child: Row(
               children: [
-                const Icon(Icons.verified_rounded, color: Color(0xFF00AABC), size: 20),
+                const Icon(Icons.verified_rounded, color: AppColors.primary, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     _resolvedAccountName,
-                    style: GoogleFonts.dmSans(fontSize: 14.5, fontWeight: FontWeight.w700, color: const Color(0xFF212828)),
+                    style: FoamText.labelLg(color: AppColors.onSurface),
                   ),
                 ),
               ],
@@ -1817,29 +1923,58 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFFEF2F2),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFFCA5A5)),
+              color: AppColors.errorContainer,
+              borderRadius: FoamRadius.all,
             ),
-            child: Text(_resolveError!, style: GoogleFonts.dmSans(fontSize: 13, color: const Color(0xFF991B1B))),
+            child: Row(
+              children: [
+                const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _resolveError!,
+                    style: FoamText.labelMd(color: AppColors.onErrorContainer),
+                  ),
+                ),
+              ],
+            ),
           ),
 
         const SizedBox(height: 20),
-        CheckboxListTile(
-          value: _isAgreed,
-          contentPadding: EdgeInsets.zero,
-          activeColor: const Color(0xFF00AABC),
-          controlAffinity: ListTileControlAffinity.leading,
-          title: Text(
-            'I agree to Foam Service Provider terms and platform commission fees.',
-            style: GoogleFonts.dmSans(fontSize: 13, color: const Color(0xFF5E5E5E)),
+        InkWell(
+          onTap: () => setState(() => _isAgreed = !_isAgreed),
+          borderRadius: FoamRadius.allSm,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: Checkbox(
+                    value: _isAgreed,
+                    activeColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.outline),
+                    shape: RoundedRectangleBorder(borderRadius: FoamRadius.allSm),
+                    onChanged: (val) => setState(() => _isAgreed = val ?? false),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'I agree to Foam Service Provider terms and platform commission fees.',
+                    style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                  ),
+                ),
+              ],
+            ),
           ),
-          onChanged: (val) => setState(() => _isAgreed = val ?? false),
         ),
         const SizedBox(height: 20),
 
         _buildGradientButton(text: 'Submit for review', onPressed: _handleStep2Submit),
-        const SizedBox(height: 14),
+        const SizedBox(height: 8),
         _buildSaveDraftButton(),
       ],
     );
@@ -1848,7 +1983,8 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
   // ==========================================
   // SHARED UI BUILDERS (MATCHING VENDOR FLOW)
   // ==========================================
-  Widget _buildFigmaField({
+  Widget _buildLabeledField({
+    required String label,
     required TextEditingController controller,
     required String hint,
     bool readOnly = false,
@@ -1856,91 +1992,92 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
     TextInputType keyboardType = TextInputType.text,
     Widget? suffixIcon,
   }) {
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: readOnly ? const Color(0xFFF1F3F3) : const Color(0xFFE4E4E4),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              readOnly: readOnly,
-              obscureText: obscureText,
-              keyboardType: keyboardType,
-              textAlignVertical: TextAlignVertical.center,
-              onChanged: (_) {
-                if (_stepError != null) setState(() => _stepError = null);
-              },
-              style: GoogleFonts.dmSans(
-                fontSize: 16,
-                color: readOnly ? const Color(0xFF5E5E5E) : const Color(0xFF212828),
-              ),
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: GoogleFonts.dmSans(
-                  fontSize: 16,
-                  color: const Color(0xFF212828).withValues(alpha: 0.8),
-                ),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: FoamText.labelMd(color: AppColors.onSurface)),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller,
+          readOnly: readOnly,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          onChanged: (_) {
+            if (_stepError != null) setState(() => _stepError = null);
+          },
+          style: FoamText.bodyMd(
+            color: readOnly ? AppColors.onSurfaceVariant : AppColors.onSurface,
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+            filled: true,
+            fillColor: AppColors.surfaceContainerLow,
+            suffixIcon: suffixIcon,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            border: OutlineInputBorder(
+              borderRadius: FoamRadius.allMd,
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: FoamRadius.allMd,
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: FoamRadius.allMd,
+              borderSide: const BorderSide(color: AppColors.primary, width: 2),
             ),
           ),
-          if (suffixIcon != null) ...[
-            const SizedBox(width: 8),
-            suffixIcon,
-          ],
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _buildFigmaPhoneField() {
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE4E4E4),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          Text('+234', style: GoogleFonts.dmSans(fontSize: 16, color: const Color(0xFF212828))),
-          const SizedBox(width: 12),
-          Container(width: 1, height: 24, color: const Color(0xFF777777).withValues(alpha: 0.6)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              textAlignVertical: TextAlignVertical.center,
-              onChanged: (_) {
-                if (_stepError != null) setState(() => _stepError = null);
-              },
-              style: GoogleFonts.dmSans(fontSize: 16, color: const Color(0xFF212828)),
-              decoration: InputDecoration(
-                hintText: 'Phone number',
-                hintStyle: GoogleFonts.dmSans(
-                  fontSize: 16,
-                  color: const Color(0xFF212828).withValues(alpha: 0.8),
-                ),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
+  Widget _buildPhoneField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Phone number', style: FoamText.labelMd(color: AppColors.onSurface)),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainerLow,
+            borderRadius: FoamRadius.allMd,
           ),
-        ],
-      ),
+          child: Row(
+            children: [
+              Text('+234', style: FoamText.bodyMd(color: AppColors.onSurfaceVariant)),
+              const SizedBox(width: 12),
+              Container(width: 1, height: 24, color: AppColors.outlineVariant),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  textAlignVertical: TextAlignVertical.center,
+                  onChanged: (_) {
+                    if (_stepError != null) setState(() => _stepError = null);
+                  },
+                  style: FoamText.bodyMd(color: AppColors.onSurface),
+                  decoration: InputDecoration(
+                    hintText: '801 234 5678',
+                    hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildFigmaDocCard({
+  Widget _buildDocCard({
     required String title,
     required String emptySubtitle,
     required bool isUploaded,
@@ -1948,56 +2085,52 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
     required VoidCallback onUpload,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isUploaded ? const Color(0xFFE5F7F8) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isUploaded ? const Color(0xFF00AABC).withValues(alpha: 0.25) : const Color(0xFFE4E4E4),
-          width: 1.2,
-        ),
+        color: isUploaded ? AppColors.primaryTint : AppColors.surfaceContainerLow,
+        borderRadius: FoamRadius.allXl,
+        border: isUploaded ? Border.all(color: AppColors.primary) : null,
       ),
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
-              color: isUploaded ? const Color(0xFF00AABC) : Colors.white,
+              color: isUploaded ? AppColors.primary : Colors.transparent,
               shape: BoxShape.circle,
-              border: isUploaded ? null : Border.all(color: const Color(0xFF212828), width: 1.5),
+              border: isUploaded ? null : Border.all(color: AppColors.outline),
             ),
             child: Icon(
               isUploaded ? Icons.check_rounded : Icons.add_rounded,
-              color: isUploaded ? Colors.white : const Color(0xFF212828),
-              size: 22,
+              size: 18,
+              color: isUploaded ? AppColors.onPrimary : AppColors.onSurfaceVariant,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: GoogleFonts.dmSans(fontWeight: FontWeight.w700, fontSize: 15.5, color: const Color(0xFF212828)),
-                ),
-                const SizedBox(height: 3),
+                Text(title, style: FoamText.titleMd()),
+                const SizedBox(height: 2),
                 Text(
                   isUploaded && fileName.isNotEmpty ? fileName : emptySubtitle,
-                  style: GoogleFonts.dmSans(fontSize: 13, color: const Color(0xFF5E5E5E)),
+                  style: isUploaded
+                      ? FoamText.monoMd(color: AppColors.onSurfaceVariant)
+                      : FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           GestureDetector(
             onTap: onUpload,
             child: Text(
               isUploaded ? 'Replace' : 'Upload',
-              style: GoogleFonts.dmSans(fontWeight: FontWeight.w700, fontSize: 14.5, color: const Color(0xFF00AABC)),
+              style: FoamText.labelMd(color: AppColors.primary),
             ),
           ),
         ],
@@ -2006,19 +2139,13 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
   }
 
   Widget _buildGradientButton({required String text, required VoidCallback? onPressed}) {
-    return Container(
-      width: double.infinity,
-      height: 53,
+    return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF00AABC), Color(0xFFC5EFF3)],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
-        borderRadius: BorderRadius.circular(8),
+        gradient: const LinearGradient(colors: AppColors.primaryGradient),
+        borderRadius: FoamRadius.allMd,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF00AABC).withValues(alpha: 0.2),
+            color: AppColors.primary.withValues(alpha: 0.2),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -2028,16 +2155,14 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
         color: Colors.transparent,
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(8),
-          child: Center(
+          borderRadius: FoamRadius.allMd,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            alignment: Alignment.center,
             child: Text(
               text,
-              style: GoogleFonts.dmSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-                letterSpacing: 1.2,
-              ),
+              style: FoamText.labelLg(color: AppColors.onPrimary),
             ),
           ),
         ),
@@ -2049,10 +2174,16 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
     return Center(
       child: TextButton.icon(
         onPressed: _saveDraftAndExit,
-        icon: const Icon(Icons.bookmark_outline_rounded, size: 17, color: Color(0xFF5E5E5E)),
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.onSurfaceVariant,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        icon: const Icon(Icons.bookmark_outline_rounded, size: 18, color: AppColors.onSurfaceVariant),
         label: Text(
           'Save as Draft & Finish Later',
-          style: GoogleFonts.dmSans(fontSize: 13.5, fontWeight: FontWeight.w600, color: const Color(0xFF5E5E5E)),
+          style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
         ),
       ),
     );
@@ -2103,8 +2234,8 @@ class _SPBankPickerSheetState extends State<_SPBankPickerSheet> {
     return Container(
       height: MediaQuery.sizeOf(context).height * 0.75,
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
       ),
       child: Column(
         children: [
@@ -2112,41 +2243,83 @@ class _SPBankPickerSheetState extends State<_SPBankPickerSheet> {
           Container(
             width: 40,
             height: 4,
-            decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)),
+            decoration: const BoxDecoration(
+              color: AppColors.outlineVariant,
+              borderRadius: BorderRadius.all(Radius.circular(2)),
+            ),
           ),
+          const SizedBox(height: 16),
           Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: TextField(
-              controller: _searchController,
-              onChanged: _onSearch,
-              decoration: InputDecoration(
-                hintText: 'Search Nigerian banks...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: const Color(0xFFE4E4E4),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide.none,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Select Bank', style: FoamText.titleLg()),
+                Text(
+                  '${widget.banks.length} Banks',
+                  style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.surfaceContainerLow,
+                borderRadius: FoamRadius.allMd,
+              ),
+              child: TextField(
+                controller: _searchController,
+                onChanged: _onSearch,
+                style: FoamText.bodyMd(color: AppColors.onSurface),
+                decoration: InputDecoration(
+                  hintText: 'Search Nigerian banks...',
+                  hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppColors.onSurfaceVariant,
+                    size: 20,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 ),
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          const Divider(height: 1, color: AppColors.outlineVariant),
           Expanded(
             child: ListView.separated(
+              padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: _filtered.length,
-              separatorBuilder: (_, __) => const Divider(height: 1, indent: 16, endIndent: 16),
+              separatorBuilder: (_, __) => const Divider(
+                height: 1,
+                indent: 20,
+                endIndent: 20,
+                color: AppColors.surfaceContainerLow,
+              ),
               itemBuilder: (context, idx) {
                 final bank = _filtered[idx];
                 final isSelected = widget.selectedBank?.code == bank.code;
                 return ListTile(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
                   title: Text(
                     bank.name,
-                    style: GoogleFonts.dmSans(
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? const Color(0xFF00AABC) : const Color(0xFF212828),
-                    ),
+                    style: isSelected
+                        ? FoamText.titleMd(color: AppColors.primary)
+                        : FoamText.bodyLg(color: AppColors.onSurface),
                   ),
-                  trailing: isSelected ? const Icon(Icons.check, color: Color(0xFF00AABC)) : null,
+                  trailing: isSelected
+                      ? const Icon(
+                          Icons.check_circle_rounded,
+                          color: AppColors.primary,
+                          size: 20,
+                        )
+                      : null,
                   onTap: () {
                     widget.onBankSelected(bank);
                     Navigator.pop(context);

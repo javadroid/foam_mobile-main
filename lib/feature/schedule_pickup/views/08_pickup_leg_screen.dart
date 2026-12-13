@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/core/Screens/main_screen.dart';
 import 'package:foam_mobile/feature/schedule_pickup/controller/schedule_pickup_provider.dart';
@@ -142,41 +144,40 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
         children: [
           // Top Header Bar
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLowest,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.outlineVariant),
-                  ),
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                        color: AppColors.onSurface, size: 18),
-                    onPressed: () {
+                Material(
+                  color: AppColors.surfaceContainerLowest,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () {
                       if (Navigator.canPop(context)) {
                         Navigator.pop(context);
                       } else {
                         Navigator.pushReplacementNamed(context, MainScreen.id);
                       }
                     },
+                    child: const SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: Icon(Icons.arrow_back_rounded,
+                          color: AppColors.onSurfaceVariant, size: 20),
+                    ),
                   ),
                 ),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(100),
-                    border: Border.all(color: AppColors.outlineVariant),
                   ),
                   child: Text(
                     'Order #$orderNum',
-                    style: FoamText.labelMd(),
+                    style: FoamText.monoMd(color: AppColors.onSurface),
                   ),
                 ),
               ],
@@ -186,7 +187,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
           // Scrollable Body
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -196,56 +197,54 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceContainerLowest,
-                      borderRadius: FoamRadius.all,
-                      border: Border.all(color: AppColors.outlineVariant),
+                      borderRadius: FoamRadius.allXl,
                     ),
                     child: Column(
                       children: [
                         Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
+                          width: 40,
+                          height: 40,
+                          decoration: const BoxDecoration(
                             color: AppColors.surfaceContainerLow,
                             shape: BoxShape.circle,
-                            border: Border.all(
-                                color: AppColors.outlineVariant, width: 1),
                           ),
                           child: const Center(
                             child: Icon(Icons.lock_outline_rounded,
-                                color: AppColors.onSurfaceVariant, size: 28),
+                                color: AppColors.onSurfaceVariant, size: 22),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
                         Text(
                           'Live Tracking Locked',
-                          style: FoamText.titleLg(),
+                          textAlign: TextAlign.center,
+                          style: FoamText.titleLg(color: AppColors.onSurface),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 4),
                         Text(
                           'Live GPS tracking will unlock automatically once your laundry is marked \'Out for Delivery\'.',
                           textAlign: TextAlign.center,
-                          style: FoamText.bodyMd().copyWith(height: 1.5),
+                          style: FoamText.bodyMd(
+                              color: AppColors.onSurfaceVariant),
                         ),
                       ],
                     ),
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
 
                   // Progress Stepper: Order Placed -> Picked Up -> At Store / Washing -> Out for Delivery
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceContainerLowest,
-                      borderRadius: FoamRadius.all,
-                      border: Border.all(color: AppColors.outlineVariant),
+                      borderRadius: FoamRadius.allXl,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Order Progression',
-                          style: FoamText.titleMd(),
+                          style: FoamText.titleLg(color: AppColors.onSurface),
                         ),
                         const SizedBox(height: 20),
                         _buildStepperStep(
@@ -253,9 +252,8 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                           subtitle: 'Order confirmed and registered',
                           isDone: true,
                           isActive: false,
+                          connectorColor: AppColors.primary,
                         ),
-                        _buildStepperConnector(
-                            isDone: stage != 'EN_ROUTE_TO_STORE'),
                         _buildStepperStep(
                           title: 'Picked Up',
                           subtitle: stage == 'EN_ROUTE_TO_STORE'
@@ -264,11 +262,11 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                           isDone: stage != 'EN_ROUTE_TO_STORE',
                           isActive: stage == 'EN_ROUTE_TO_STORE' ||
                               stage == 'PICKED_UP',
-                        ),
-                        _buildStepperConnector(
-                          isDone: stage == 'AT_STORE' ||
-                              stage == 'OUT_FOR_DELIVERY' ||
-                              stage == 'DELIVERED',
+                          connectorColor: stage == 'AT_STORE' ||
+                                  stage == 'OUT_FOR_DELIVERY' ||
+                                  stage == 'DELIVERED'
+                              ? AppColors.primary
+                              : AppColors.outlineVariant,
                         ),
                         _buildStepperStep(
                           title: 'At Store / Washing',
@@ -281,8 +279,10 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                           isDone: stage == 'OUT_FOR_DELIVERY' ||
                               stage == 'DELIVERED',
                           isActive: stage == 'AT_STORE',
+                          connectorColor: stage == 'DELIVERED'
+                              ? AppColors.primary
+                              : AppColors.outlineVariant,
                         ),
-                        _buildStepperConnector(isDone: stage == 'DELIVERED'),
                         _buildStepperStep(
                           title: 'Out for Delivery',
                           subtitle: stage == 'OUT_FOR_DELIVERY'
@@ -297,15 +297,14 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
 
                   // Store & PIN Card
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceContainerLowest,
-                      borderRadius: FoamRadius.all,
-                      border: Border.all(color: AppColors.outlineVariant),
+                      borderRadius: FoamRadius.allXl,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,14 +312,14 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                         Row(
                           children: [
                             Container(
-                              width: 48,
-                              height: 48,
+                              width: 32,
+                              height: 32,
                               decoration: BoxDecoration(
                                 color: AppColors.primaryTint,
                                 borderRadius: FoamRadius.allMd,
                               ),
                               child: const Icon(Icons.storefront_rounded,
-                                  color: AppColors.primary, size: 22),
+                                  color: AppColors.primary, size: 20),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -329,39 +328,38 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                                 children: [
                                   Text(
                                     'Laundry Partner Store',
-                                    style: FoamText.labelSm(
+                                    style: FoamText.labelMd(
                                         color: AppColors.onSurfaceVariant),
                                   ),
-                                  const SizedBox(height: 2),
                                   Text(
                                     storeName,
-                                    style: FoamText.titleMd(),
+                                    style: FoamText.titleMd(
+                                        color: AppColors.onSurface),
                                   ),
                                 ],
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
+                              horizontal: 16, vertical: 12),
                           decoration: BoxDecoration(
-                            color: AppColors.background,
-                            borderRadius: FoamRadius.allSm,
-                            border: Border.all(color: AppColors.outlineVariant),
+                            color: AppColors.surfaceContainerLow,
+                            borderRadius: FoamRadius.allMd,
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.timer_outlined,
-                                      size: 16, color: AppColors.primary),
-                                  const SizedBox(width: 6),
+                                  const Icon(Icons.schedule,
+                                      size: 18, color: AppColors.primary),
+                                  const SizedBox(width: 8),
                                   Text(
-                                    'Turnaround Speed:',
-                                    style: FoamText.labelMd(
+                                    'Turnaround Speed',
+                                    style: FoamText.bodyMd(
                                         color: AppColors.onSurfaceVariant),
                                   ),
                                 ],
@@ -370,61 +368,52 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                                 child: Text(
                                   '$turnaroundName (${turnaroundOpt?.days ?? provider.currentStore.turnaroundDays}d)',
                                   overflow: TextOverflow.ellipsis,
-                                  style: FoamText.labelMd()
-                                      .copyWith(fontWeight: FontWeight.w700),
+                                  style: FoamText.titleMd(
+                                      color: AppColors.onSurface),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 16),
-                        const Divider(
-                            height: 1, color: AppColors.outlineVariant),
-                        const SizedBox(height: 16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Pickup PIN',
-                                  style: FoamText.labelMd(
-                                      color: AppColors.onSurfaceVariant),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  pickupPin.isNotEmpty ? pickupPin : '••••',
-                                  style: FoamText.monoMd(
-                                          color: AppColors.primary)
-                                      .copyWith(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 4,
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryTint,
+                            borderRadius: FoamRadius.allMd,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Pickup PIN',
+                                    style:
+                                        FoamText.labelMd(color: AppColors.primary),
                                   ),
-                                ),
-                              ],
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryTint,
-                                borderRadius: FoamRadius.allSm,
+                                  Text(
+                                    'Share with rider at pickup',
+                                    style: FoamText.labelSm(
+                                        color: AppColors.onSurfaceVariant),
+                                  ),
+                                ],
                               ),
-                              child: Text(
-                                'Give to Rider at Pickup',
-                                style: FoamText.labelSm(
-                                    color: AppColors.primary),
+                              Text(
+                                pickupPin.isNotEmpty ? pickupPin : '••••',
+                                style: FoamText.titleLg(color: AppColors.primary)
+                                    .copyWith(letterSpacing: 2),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
 
                   // Refresh Status Button
                   ElevatedButton.icon(
@@ -449,10 +438,10 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                       foregroundColor: AppColors.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
-                          borderRadius: FoamRadius.all),
+                          borderRadius: FoamRadius.allMd),
                       elevation: 0,
                     ),
-                    icon: const Icon(Icons.refresh_rounded, size: 20),
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
                     label: Text(
                       'Refresh Status',
                       style: FoamText.labelLg(color: AppColors.onPrimary),
@@ -473,64 +462,87 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
     required bool isDone,
     required bool isActive,
     bool isGatedLock = false,
+    Color? connectorColor,
   }) {
-    Color iconBg;
-    Color iconColor;
-    Color borderColor;
-    IconData icon;
+    Widget marker;
 
     if (isDone) {
-      iconBg = AppColors.primary;
-      iconColor = AppColors.onPrimary;
-      borderColor = AppColors.primary;
-      icon = Icons.check_rounded;
+      marker = Container(
+        width: 24,
+        height: 24,
+        decoration: const BoxDecoration(
+          color: AppColors.primary,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.check_rounded,
+            size: 16, color: AppColors.onPrimary),
+      );
     } else if (isActive) {
-      iconBg = AppColors.surfaceContainerLowest;
-      iconColor = AppColors.primary;
-      borderColor = AppColors.primary;
-      icon = Icons.circle;
+      marker = Container(
+        width: 24,
+        height: 24,
+        decoration: BoxDecoration(
+          color: AppColors.primaryTint,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.primary, width: 2),
+        ),
+        child: Center(
+          child: Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+              color: AppColors.primary,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      );
     } else if (isGatedLock) {
-      iconBg = AppColors.surfaceContainerLow;
-      iconColor = AppColors.onSurfaceVariant;
-      borderColor = AppColors.outlineVariant;
-      icon = Icons.lock_outline_rounded;
+      marker = Container(
+        width: 24,
+        height: 24,
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceContainerLow,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.lock_outline_rounded,
+            size: 14, color: AppColors.onSurfaceVariant),
+      );
     } else {
-      iconBg = AppColors.surfaceContainerLow;
-      iconColor = AppColors.onSurfaceVariant;
-      borderColor = AppColors.outlineVariant;
-      icon = Icons.circle_outlined;
+      marker = Container(
+        width: 24,
+        height: 24,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerLow,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.outlineVariant),
+        ),
+      );
     }
+
+    final bool isReached = isDone || isActive;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(
-            color: iconBg,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: borderColor,
-              width: isActive ? 2 : 1,
-            ),
-          ),
-          child: Center(
-            child: Icon(icon,
-                color: iconColor, size: isActive ? 10 : (isDone ? 18 : 16)),
-          ),
+        Column(
+          children: [
+            marker,
+            if (connectorColor != null)
+              Container(width: 4, height: 32, color: connectorColor),
+          ],
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 16),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(bottom: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: FoamText.labelLg(
-                    color: (isDone || isActive)
+                  style: FoamText.titleMd(
+                    color: isReached
                         ? AppColors.onSurface
                         : AppColors.onSurfaceVariant,
                   ),
@@ -538,25 +550,13 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: FoamText.labelMd(
-                      color: AppColors.onSurfaceVariant),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 ),
               ],
             ),
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildStepperConnector({required bool isDone}) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 15),
-      child: Container(
-        width: 2,
-        height: 20,
-        color: isDone ? AppColors.primary : AppColors.outlineVariant,
-      ),
     );
   }
 
@@ -577,6 +577,20 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
     final rider = tracking?.deliveryRider ?? tracking?.pickupRider;
     final orderNum = tracking?.orderNumber ??
         (provider.lastCreatedOrder?['orderNumber'] as String? ?? '');
+    final storeName = tracking?.storeName ?? 'the store';
+    final riderName = rider?.name ?? 'Your rider';
+    final pickupAddress = tracking?.customerLocation?.address ?? 'your address';
+    final double distanceKm = _distanceKm(riderPos, customerPos);
+    final int etaMins = math.max(3, (distanceKm / 25.0 * 60).round() + 2);
+    final etaText = tracking?.deliveryEta;
+    final etaSubtitle = etaText != null && etaText.isNotEmpty
+        ? 'By $etaText · ${distanceKm.toStringAsFixed(1)} km away'
+        : '${distanceKm.toStringAsFixed(1)} km away';
+    final ratingLine = rider == null
+        ? 'Foam Rider'
+        : rider.isNew
+            ? 'New Rider · Foam Rider'
+            : '${rider.rating.toStringAsFixed(1)} · Foam Rider';
 
     final markers = <Marker>{
       Marker(
@@ -618,218 +632,301 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
 
     return Container(
       key: const Key('live_tracking_unlocked_view'),
-      child: Stack(
+      color: AppColors.background,
+      child: Column(
         children: [
-          // 1. Google Maps View
-          Positioned.fill(
-            child: GoogleMap(
-              initialCameraPosition: CameraPosition(
-                target: riderPos,
-                zoom: 15.0,
-              ),
-              markers: markers,
-              polylines: polylines,
-              zoomControlsEnabled: false,
-              myLocationButtonEnabled: false,
-              compassEnabled: false,
-              onMapCreated: (controller) =>
-                  _onMapCreated(controller, riderPos, customerPos),
-            ),
-          ),
-
-          // Top Header Bar
-          Positioned(
-            top: 48,
-            left: 16,
-            right: 16,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // 1. Live Map Header
+          SizedBox(
+            height: 320,
+            child: Stack(
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLowest,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.outlineVariant),
-                  ),
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                        color: AppColors.onSurface, size: 18),
-                    onPressed: () {
-                      if (Navigator.canPop(context)) {
-                        Navigator.pop(context);
-                      } else {
-                        Navigator.pushReplacementNamed(context, MainScreen.id);
-                      }
-                    },
+                Positioned.fill(
+                  child: GoogleMap(
+                    initialCameraPosition: CameraPosition(
+                      target: riderPos,
+                      zoom: 15.0,
+                    ),
+                    markers: markers,
+                    polylines: polylines,
+                    zoomControlsEnabled: false,
+                    myLocationButtonEnabled: false,
+                    compassEnabled: false,
+                    onMapCreated: (controller) =>
+                        _onMapCreated(controller, riderPos, customerPos),
                   ),
                 ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(100),
-                    border: Border.all(color: AppColors.outlineVariant),
-                  ),
-                  child: Text(
-                    'Order #$orderNum',
-                    style: FoamText.labelMd(),
+
+                // Floating Top Navigation Bar
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Material(
+                            color: AppColors.surfaceContainerLowest,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () {
+                                if (Navigator.canPop(context)) {
+                                  Navigator.pop(context);
+                                } else {
+                                  Navigator.pushReplacementNamed(
+                                      context, MainScreen.id);
+                                }
+                              },
+                              child: const SizedBox(
+                                width: 32,
+                                height: 32,
+                                child: Icon(Icons.arrow_back_rounded,
+                                    color: AppColors.onSurfaceVariant,
+                                    size: 20),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceContainerLowest,
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Order #$orderNum',
+                                  style: FoamText.monoMd(
+                                      color: AppColors.onSurface),
+                                ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryTint,
+                                    borderRadius: BorderRadius.circular(100),
+                                  ),
+                                  child: Text(
+                                    'LIVE',
+                                    style: FoamText.labelSm(
+                                            color: AppColors.primary)
+                                        .copyWith(letterSpacing: 0.8),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
 
-          // 2. Bottom Sheet Card matching Figma Screen 08 / 10
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
-                borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(FoamRadius.sheet)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Handle bar
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Subtitle & Header
-                  Text(
-                    'DELIVERY · ${tracking?.deliveryEta ?? 'OUT FOR DELIVERY'}',
-                    style: FoamText.labelSm(color: AppColors.primary)
-                        .copyWith(
-                            fontWeight: FontWeight.w700, letterSpacing: 1.0),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    rider?.name != null
-                        ? '${rider!.name} is on the way'
-                        : 'Your fresh laundry is on the way',
-                    style: FoamText.titleLg(),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Rider Card
-                  Row(
+          // 2. Elevated Tracking Sheet
+          Expanded(
+            child: Transform.translate(
+              offset: const Offset(0, -16),
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: AppColors.surfaceContainerLowest,
+                  borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(FoamRadius.sheet)),
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primaryTint,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Text(
-                            rider?.initials ?? 'RD',
-                            style: FoamText.labelLg(
-                                color: AppColors.primary),
+                      // Handle
+                      Center(
+                        child: Container(
+                          width: 32,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: AppColors.outlineVariant,
+                            borderRadius: BorderRadius.circular(2),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              rider?.name ?? 'Assigned Rider',
-                              style: FoamText.titleMd(),
+                      const SizedBox(height: 12),
+
+                      // ETA Summary
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Arriving in $etaMins mins',
+                                    style: FoamText.headlineMd()),
+                                const SizedBox(height: 4),
+                                Text(etaSubtitle,
+                                    style: FoamText.bodyMd(
+                                        color: AppColors.onSurfaceVariant)),
+                              ],
                             ),
-                            const SizedBox(height: 2),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryTint,
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: Text(
+                              'Out for Delivery',
+                              style:
+                                  FoamText.labelSm(color: AppColors.primary),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Rider Card
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLow,
+                          borderRadius: FoamRadius.allXl,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  rider?.initials ?? 'RD',
+                                  style: FoamText.titleMd(
+                                      color: AppColors.onPrimary),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    riderName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: FoamText.titleMd(),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    children: [
+                                      const Icon(Icons.star_rounded,
+                                          size: 14, color: AppColors.primary),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        ratingLine,
+                                        style: FoamText.labelMd(
+                                            color:
+                                                AppColors.onSurfaceVariant),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            _buildRiderActionIcon(Icons.chat_bubble_outline),
+                            const SizedBox(width: 8),
+                            _buildRiderActionIcon(Icons.call_outlined),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Delivery PIN
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTint,
+                          borderRadius: FoamRadius.allMd,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Delivery PIN',
+                                      style: FoamText.labelMd(
+                                          color: AppColors.primary)),
+                                  const SizedBox(height: 2),
+                                  Text('Share with rider at drop-off',
+                                      style: FoamText.labelSm(
+                                          color:
+                                              AppColors.onSurfaceVariant)),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
                             Text(
-                              '${rider != null ? (rider.isNew ? 'New Rider' : '★ ${rider.rating.toStringAsFixed(1)}') : 'Foam Rider'} · ${rider?.vehicle ?? rider?.subtitle ?? 'Express Delivery'}',
-                              style: FoamText.labelMd(
-                                  color: AppColors.onSurfaceVariant),
+                              deliveryPin,
+                              style: FoamText.titleLg(
+                                      color: AppColors.primary)
+                                  .copyWith(letterSpacing: 4),
                             ),
                           ],
                         ),
                       ),
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                              color: AppColors.outlineVariant, width: 1),
-                        ),
-                        child: Center(
-                          child: Text(
-                            'Call',
-                            style: FoamText.labelMd(),
-                          ),
-                        ),
+                      const SizedBox(height: 24),
+
+                      // Order Progression
+                      Text('Order Progression',
+                          style: FoamText.titleLg()),
+                      const SizedBox(height: 20),
+                      _buildStepperStep(
+                        title: 'Order Placed',
+                        subtitle: 'Order confirmed and registered',
+                        isDone: true,
+                        isActive: false,
+                        connectorColor: AppColors.primary,
+                      ),
+                      _buildStepperStep(
+                        title: 'Picked Up',
+                        subtitle: 'Collected from $pickupAddress',
+                        isDone: true,
+                        isActive: false,
+                        connectorColor: AppColors.primary,
+                      ),
+                      _buildStepperStep(
+                        title: 'At Store / Washing',
+                        subtitle: 'Cleaned & packed by $storeName',
+                        isDone: true,
+                        isActive: false,
+                        connectorColor: AppColors.primary,
+                      ),
+                      _buildStepperStep(
+                        title: 'Out for Delivery',
+                        subtitle: '$riderName is on the way to your address',
+                        isDone: false,
+                        isActive: true,
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 16),
-
-                  // Delivery PIN Card
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryTint,
-                      borderRadius: FoamRadius.all,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Delivery PIN',
-                          style: FoamText.labelLg(),
-                        ),
-                        Text(
-                          deliveryPin,
-                          style: FoamText.monoMd(color: AppColors.primary)
-                              .copyWith(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 18),
-
-                  // 3-Segment Progress Bar
-                  Row(
-                    children: [
-                      _buildStepSegment(
-                          label: 'Pickup', isActive: false, isDone: true),
-                      const SizedBox(width: 8),
-                      _buildStepSegment(
-                          label: 'At store', isActive: false, isDone: true),
-                      const SizedBox(width: 8),
-                      _buildStepSegment(
-                          label: 'Delivery', isActive: true, isDone: false),
-                    ],
-                  ),
-
-                  const SizedBox(height: 14),
-                ],
+                ),
               ),
             ),
           ),
@@ -838,38 +935,26 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
     );
   }
 
-  Widget _buildStepSegment({
-    required String label,
-    required bool isActive,
-    required bool isDone,
-  }) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 4,
-            decoration: BoxDecoration(
-              color: (isActive || isDone)
-                  ? AppColors.primary
-                  : AppColors.outlineVariant,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: FoamText.labelSm(
-              color: (isActive || isDone)
-                  ? AppColors.onSurface
-                  : AppColors.onSurfaceVariant,
-            ).copyWith(
-                fontWeight: (isActive || isDone)
-                    ? FontWeight.w700
-                    : FontWeight.w400),
-          ),
-        ],
+  Widget _buildRiderActionIcon(IconData icon) {
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        shape: BoxShape.circle,
       ),
+      child: Icon(icon, size: 18, color: AppColors.primary),
     );
+  }
+
+  double _distanceKm(LatLng a, LatLng b) {
+    const earthRadiusKm = 6371.0;
+    final dLat = (b.latitude - a.latitude) * math.pi / 180;
+    final dLng = (b.longitude - a.longitude) * math.pi / 180;
+    final lat1 = a.latitude * math.pi / 180;
+    final lat2 = b.latitude * math.pi / 180;
+    final h = math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(lat1) * math.cos(lat2) * math.sin(dLng / 2) * math.sin(dLng / 2);
+    return earthRadiusKm * 2 * math.atan2(math.sqrt(h), math.sqrt(1 - h));
   }
 }

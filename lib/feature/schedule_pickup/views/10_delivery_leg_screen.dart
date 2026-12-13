@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/schedule_pickup/controller/schedule_pickup_provider.dart';
 import 'package:foam_mobile/feature/schedule_pickup/models/customer_schedule_models.dart';
 import 'package:foam_mobile/feature/schedule_pickup/views/11_delivered_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -108,71 +108,111 @@ class _CustomerDeliveryLegScreenState extends State<CustomerDeliveryLegScreen> {
       Polyline(
         polylineId: const PolylineId('deliveryRoute'),
         points: [storePos, riderPos, customerPos],
-        color: const Color(0xFF00AABC),
+        color: AppColors.primary,
         width: 4,
         patterns: [PatternItem.dash(16), PatternItem.gap(8)],
       ),
     };
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        children: [
-          // 1. Google Maps View
-          Positioned.fill(
-            child: GoogleMap(
-              initialCameraPosition: CameraPosition(
-                target: riderPos,
-                zoom: 15.0,
-              ),
-              markers: markers,
-              polylines: polylines,
-              zoomControlsEnabled: false,
-              myLocationButtonEnabled: false,
-              compassEnabled: false,
-              onMapCreated: (controller) => _onMapCreated(controller, riderPos, customerPos),
-            ),
-          ),
+    final orderNum = tracking?.orderNumber.isNotEmpty == true
+        ? tracking!.orderNumber
+        : (provider.lastCreatedOrder?['orderNumber']?.toString() ?? '');
+    final riderName = rider?.name ?? 'Delivery Rider';
+    final ratingLine = rider == null
+        ? 'Foam Rider'
+        : rider.isNew
+            ? 'New Rider · Foam Rider'
+            : '${rider.rating.toStringAsFixed(1)} · Foam Rider';
 
-          // Top Header Bar
-          Positioned(
-            top: 48,
-            left: 16,
-            right: 16,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Column(
+        children: [
+          // 1. Live Map Header
+          SizedBox(
+            height: 320,
+            child: Stack(
               children: [
-                CircleAvatar(
-                  backgroundColor: Colors.white,
-                  radius: 20,
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF212828), size: 18),
-                    onPressed: () => Navigator.pop(context),
+                Positioned.fill(
+                  child: GoogleMap(
+                    initialCameraPosition: CameraPosition(
+                      target: riderPos,
+                      zoom: 15.0,
+                    ),
+                    markers: markers,
+                    polylines: polylines,
+                    zoomControlsEnabled: false,
+                    myLocationButtonEnabled: false,
+                    compassEnabled: false,
+                    onMapCreated: (controller) =>
+                        _onMapCreated(controller, riderPos, customerPos),
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x14000000),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
+
+                // Floating Top Navigation Bar
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Material(
+                            color: AppColors.surfaceContainerLowest,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () => Navigator.pop(context),
+                              child: const SizedBox(
+                                width: 32,
+                                height: 32,
+                                child: Icon(Icons.arrow_back_rounded,
+                                    color: AppColors.onSurfaceVariant,
+                                    size: 20),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceContainerLowest,
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  orderNum.isNotEmpty
+                                      ? 'Order #$orderNum'
+                                      : 'Order Details',
+                                  style: FoamText.monoMd(
+                                      color: AppColors.onSurface),
+                                ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryTint,
+                                    borderRadius: BorderRadius.circular(100),
+                                  ),
+                                  child: Text(
+                                    'LIVE',
+                                    style: FoamText.labelSm(
+                                            color: AppColors.primary)
+                                        .copyWith(letterSpacing: 0.8),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Text(
-                    tracking?.orderNumber.isNotEmpty == true
-                        ? 'Order #${tracking!.orderNumber}'
-                        : (provider.lastCreatedOrder?['orderNumber'] != null
-                            ? 'Order #${provider.lastCreatedOrder!['orderNumber']}'
-                            : 'Order Details'),
-                    style: GoogleFonts.dmSans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF212828),
                     ),
                   ),
                 ),
@@ -180,199 +220,227 @@ class _CustomerDeliveryLegScreenState extends State<CustomerDeliveryLegScreen> {
             ),
           ),
 
-          // 2. Bottom Sheet Card matching Figma Screen 10
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x14000000),
-                    blurRadius: 16,
-                    offset: Offset(0, -4),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Handle bar
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE4E4E4),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Subtitle & Header
-                  Text(
-                    'DELIVERY · ARRIVING IN 11 MIN',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF00AABC),
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Your clean clothes are coming',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF212828),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Delivery Rider Card
-                  Row(
+          // 2. Elevated Tracking Sheet
+          Expanded(
+            child: Transform.translate(
+              offset: const Offset(0, -16),
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: AppColors.surfaceContainerLowest,
+                  borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(FoamRadius.sheet)),
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFE5F7F8),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Text(
-                            rider?.initials ?? 'KA',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF001C1F),
-                            ),
+                      // Handle
+                      Center(
+                        child: Container(
+                          width: 32,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: AppColors.outlineVariant,
+                            borderRadius: BorderRadius.circular(2),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(height: 12),
+
+                      // ETA Summary
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Arriving in 11 mins',
+                                    style: FoamText.headlineMd()),
+                                const SizedBox(height: 4),
+                                Text(
+                                  tracking?.deliveryEta != null &&
+                                          tracking!.deliveryEta!.isNotEmpty
+                                      ? 'By ${tracking.deliveryEta}'
+                                      : 'Your clean clothes are coming',
+                                  style: FoamText.bodyMd(
+                                      color: AppColors.onSurfaceVariant),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryTint,
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: Text(
+                              'Out for Delivery',
+                              style:
+                                  FoamText.labelSm(color: AppColors.primary),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Delivery Rider Card
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLow,
+                          borderRadius: FoamRadius.allXl,
+                        ),
+                        child: Row(
                           children: [
-                            Text(
-                              rider?.name ?? 'Delivery Rider',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF212828),
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  rider?.initials ?? 'KA',
+                                  style: FoamText.titleMd(
+                                      color: AppColors.onPrimary),
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              rider != null
-                                  ? '★ ${rider.rating} · ${(rider.vehicle != null && rider.vehicle!.isNotEmpty) ? rider.vehicle! : (tracking?.storeName ?? 'Delivery')}'
-                                  : (tracking?.storeName ?? 'Delivery in progress'),
-                              style: GoogleFonts.dmSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: const Color(0xFF5E5E5E),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    riderName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: FoamText.titleMd(),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    children: [
+                                      const Icon(Icons.star_rounded,
+                                          size: 14, color: AppColors.primary),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        ratingLine,
+                                        style: FoamText.labelMd(
+                                            color:
+                                                AppColors.onSurfaceVariant),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
+                            ),
+                            const SizedBox(width: 12),
+                            _buildRiderActionIcon(Icons.chat_bubble_outline),
+                            const SizedBox(width: 8),
+                            _buildRiderActionIcon(Icons.call_outlined),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // Delivery PIN
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTint,
+                          borderRadius: FoamRadius.allMd,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Delivery PIN',
+                                      style: FoamText.labelMd(
+                                          color: AppColors.primary)),
+                                  const SizedBox(height: 2),
+                                  Text('Share with rider at drop-off',
+                                      style: FoamText.labelSm(
+                                          color:
+                                              AppColors.onSurfaceVariant)),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              deliveryPin,
+                              style: FoamText.titleLg(
+                                      color: AppColors.primary)
+                                  .copyWith(letterSpacing: 4),
                             ),
                           ],
                         ),
                       ),
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFF777777), width: 0.8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            'Call',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF212828),
-                            ),
+
+                      const SizedBox(height: 24),
+
+                      // Order Progression
+                      Text('Order Progression', style: FoamText.titleLg()),
+                      const SizedBox(height: 20),
+                      _buildStepperStep(
+                        title: 'Order Placed',
+                        subtitle: 'Order confirmed and registered',
+                        isDone: true,
+                        isActive: false,
+                        connectorColor: AppColors.primary,
+                      ),
+                      _buildStepperStep(
+                        title: 'Picked Up',
+                        subtitle: 'Collected from your address',
+                        isDone: true,
+                        isActive: false,
+                        connectorColor: AppColors.primary,
+                      ),
+                      _buildStepperStep(
+                        title: 'At Store / Washing',
+                        subtitle:
+                            'Cleaned & packed by ${tracking?.storeName ?? 'the store'}',
+                        isDone: true,
+                        isActive: false,
+                        connectorColor: AppColors.primary,
+                      ),
+                      _buildStepperStep(
+                        title: 'Out for Delivery',
+                        subtitle: '$riderName is on the way to your address',
+                        isDone: false,
+                        isActive: true,
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      // Complete Delivery simulation action
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: () {
+                            Navigator.pushNamed(
+                                context, CustomerDeliveredScreen.id);
+                          },
+                          icon: const Icon(Icons.check_circle_rounded,
+                              color: AppColors.primary, size: 18),
+                          label: Text(
+                            'Mark as Delivered',
+                            style: FoamText.labelLg(color: AppColors.primary),
                           ),
                         ),
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 16),
-
-                  // Delivery PIN Card
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE5F7F8),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Delivery PIN',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400,
-                            color: const Color(0xFF212828),
-                          ),
-                        ),
-                        Text(
-                          deliveryPin,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF001C1F),
-                            letterSpacing: 5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 18),
-
-                  // 3-Segment Progress Bar (Pickup Done, At store Done, Delivery Active)
-                  Row(
-                    children: [
-                      _buildStepSegment(label: 'Pickup', isDone: true),
-                      const SizedBox(width: 8),
-                      _buildStepSegment(label: 'At store', isDone: true),
-                      const SizedBox(width: 8),
-                      _buildStepSegment(label: 'Delivery', isDone: true, isActive: true),
-                    ],
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  // Complete Delivery simulation action
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton.icon(
-                      onPressed: () {
-                        Navigator.pushNamed(context, CustomerDeliveredScreen.id);
-                      },
-                      icon: const Icon(Icons.check_circle_rounded, color: Color(0xFF00AABC), size: 16),
-                      label: Text(
-                        'Mark as Delivered',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF00AABC),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -381,33 +449,98 @@ class _CustomerDeliveryLegScreenState extends State<CustomerDeliveryLegScreen> {
     );
   }
 
-  Widget _buildStepSegment({
-    required String label,
-    bool isActive = false,
-    bool isDone = false,
-  }) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 4,
-            decoration: BoxDecoration(
-              color: isDone ? const Color(0xFF00AABC) : const Color(0xFFE4E4E4),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: GoogleFonts.dmSans(
-              fontSize: 12,
-              fontWeight: (isActive || isDone) ? FontWeight.w700 : FontWeight.w400,
-              color: isDone ? const Color(0xFF212828) : const Color(0xFF5E5E5E),
-            ),
-          ),
-        ],
+  Widget _buildRiderActionIcon(IconData icon) {
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        shape: BoxShape.circle,
       ),
+      child: Icon(icon, size: 18, color: AppColors.primary),
+    );
+  }
+
+  Widget _buildStepperStep({
+    required String title,
+    required String subtitle,
+    required bool isDone,
+    required bool isActive,
+    Color? connectorColor,
+  }) {
+    Widget marker;
+    if (isDone) {
+      marker = Container(
+        width: 24,
+        height: 24,
+        decoration: const BoxDecoration(
+            color: AppColors.primary, shape: BoxShape.circle),
+        child: const Icon(Icons.check_rounded,
+            size: 16, color: AppColors.onPrimary),
+      );
+    } else if (isActive) {
+      marker = Container(
+        width: 24,
+        height: 24,
+        decoration: BoxDecoration(
+          color: AppColors.primaryTint,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.primary, width: 2),
+        ),
+        child: Center(
+          child: Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+                color: AppColors.primary, shape: BoxShape.circle),
+          ),
+        ),
+      );
+    } else {
+      marker = Container(
+        width: 24,
+        height: 24,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerLow,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.outlineVariant),
+        ),
+      );
+    }
+    final bool isReached = isDone || isActive;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Column(
+          children: [
+            marker,
+            if (connectorColor != null)
+              Container(width: 4, height: 32, color: connectorColor),
+          ],
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: FoamText.titleMd(
+                    color: isReached
+                        ? AppColors.onSurface
+                        : AppColors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(subtitle,
+                    style: FoamText.bodyMd(color: AppColors.onSurfaceVariant)),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

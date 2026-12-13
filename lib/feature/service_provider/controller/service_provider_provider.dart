@@ -4,9 +4,9 @@ import 'package:foam_mobile/core/hive/hive.dart';
 import 'package:foam_mobile/feature/cleaning/models/cleaning_models.dart';
 import 'package:foam_mobile/feature/service_provider/models/service_provider_models.dart';
 import 'package:foam_mobile/feature/service_provider/views/sp_main_screen.dart';
-import 'package:foam_mobile/feature/service_provider/views/sp_pending_screen.dart';
 import 'package:foam_mobile/feature/service_provider/views/sp_registration_screen.dart';
 import 'package:foam_mobile/feature/vendor/models/vendor_models.dart';
+import 'package:foam_mobile/feature/vendor/onboarding/vendor_pending_verification_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:http/http.dart' as http;
 
@@ -300,7 +300,7 @@ class ServiceProviderProvider extends ChangeNotifier {
     } else if (_profile != null &&
         (_profile!.isPending || _profile!.isRejected) &&
         (_profile!.bankAccountNumber?.isNotEmpty == true)) {
-      Navigator.pushNamed(context, SPPendingScreen.id);
+      Navigator.pushNamed(context, VendorPendingVerificationScreen.id);
     } else {
       Navigator.pushNamed(context, SPRegistrationScreen.id);
     }

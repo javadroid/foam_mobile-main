@@ -130,8 +130,8 @@ class FoamText {
 
   static TextStyle headlineMd({Color? color}) => GoogleFonts.alatsi(
         fontSize: 24,
-        height: 30 / 24,
-        letterSpacing: -0.2,
+        // // height: 30 / 24,
+        // letterSpacing: -0.2,
         fontWeight: FontWeight.w400,
         color: color ?? AppColors.onSurface,
       );

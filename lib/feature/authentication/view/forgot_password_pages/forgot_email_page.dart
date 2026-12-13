@@ -3,9 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
 import 'package:foam_mobile/feature/authentication/view/verify_pages/verification_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:foam_mobile/widgets/gradient_button.dart';
-import 'package:foam_mobile/widgets/my_text_field.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
@@ -37,19 +34,19 @@ class _ForgotPasswordEmailState extends State<ForgotPasswordEmail> {
         content: Row(
           children: [
             const Icon(Icons.error_outline_rounded,
-                color: Colors.white, size: 20),
+                color: AppColors.onError, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 message,
-                style: GoogleFonts.dmSans(color: Colors.white, fontSize: 13.5),
+                style: FoamText.labelLg(color: AppColors.onError),
               ),
             ),
           ],
         ),
-        backgroundColor: const Color(0xFFEF4444),
+        backgroundColor: AppColors.error,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
         margin: const EdgeInsets.all(16),
       ),
     );
@@ -61,19 +58,19 @@ class _ForgotPasswordEmailState extends State<ForgotPasswordEmail> {
         content: Row(
           children: [
             const Icon(Icons.check_circle_outline_rounded,
-                color: Colors.white, size: 20),
+                color: AppColors.onPrimary, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 message,
-                style: GoogleFonts.dmSans(color: Colors.white, fontSize: 13.5),
+                style: FoamText.labelLg(color: AppColors.onPrimary),
               ),
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF10B981),
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
         margin: const EdgeInsets.all(16),
       ),
     );
@@ -140,17 +137,33 @@ class _ForgotPasswordEmailState extends State<ForgotPasswordEmail> {
     return ScaffoldMessenger(
       key: _scaffoldKey,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.surface,
           elevation: 0,
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: Color(0xFF0F172A),
-              size: 20,
+          scrolledUnderElevation: 0,
+          titleSpacing: 0,
+          leading: Padding(
+            padding: const EdgeInsets.only(left: 24),
+            child: Center(
+              child: Material(
+                color: AppColors.surfaceContainerLowest,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => Navigator.of(context).pop(),
+                  child: const SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: Icon(
+                      Icons.arrow_back_rounded,
+                      color: AppColors.onSurfaceVariant,
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ),
             ),
-            onPressed: () => Navigator.of(context).pop(),
           ),
         ),
         body: SafeArea(
@@ -158,121 +171,143 @@ class _ForgotPasswordEmailState extends State<ForgotPasswordEmail> {
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               padding:
-                  const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+                  const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 32.0),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 12),
-
-                    // Reset Icon Badge
+                    // Icon & Heading
                     Center(
                       child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
+                        width: 64,
+                        height: 64,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primaryTint,
                           shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
-                        child: Icon(
+                        child: const Icon(
                           Icons.lock_reset_rounded,
-                          size: 40,
-                          color: AppColors.primaryAccentColor,
+                          size: 28,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Forgot Password',
+                      textAlign: TextAlign.center,
+                      style: FoamText.headlineLg(color: AppColors.onSurface),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Enter your registered email address and we\'ll send you a 6-digit verification code to reset your password.',
+                      textAlign: TextAlign.center,
+                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                    ),
 
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 32),
 
-                    // Title & Description
-                    Center(
-                      child: Column(
+                    // Email Field
+                    Text(
+                      'Email Address',
+                      style: FoamText.labelMd(color: AppColors.onSurface),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainerLowest,
+                        borderRadius: FoamRadius.allXl,
+                      ),
+                      child: Row(
                         children: [
-                          Text(
-                            'Forgot Password',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF0F172A),
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.6,
-                            ),
+                          const Icon(
+                            Icons.mail_outline_rounded,
+                            color: AppColors.onSurfaceVariant,
+                            size: 20,
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Enter your registered email address and we\'ll send you a 6-digit verification code to reset your password.',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              height: 1.45,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextField(
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.done,
+                              style: FoamText.bodyLg(
+                                  color: AppColors.onSurface),
+                              decoration: InputDecoration(
+                                isDense: true,
+                                border: InputBorder.none,
+                                hintText: 'ada.okafor@foam.ng',
+                                hintStyle: FoamText.bodyLg(
+                                    color: AppColors.onSurfaceVariant),
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
 
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 24),
 
-                    // Email Field
-                    MyTextField(
-                      controller: _emailController,
-                      labelText: 'Email Address',
-                      hinText: 'name@example.com',
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.done,
-                      obscureText: false,
-                      isPassword: false,
-                      prefixIcon: const Icon(
-                        Icons.mail_outline_rounded,
-                        color: Color(0xFF94A3B8),
-                        size: 20,
-                      ),
-                    ),
-
-                    const SizedBox(height: 28),
-
-                    // Submit Button (Wrapped in bounded SizedBox, NEVER raw inside Row)
-                    SizedBox(
-                      width: double.infinity,
-                      child: GradientButton(
-                        isLoading: _loading,
-                        onPressed: _handleSendOtp,
-                        text: 'Send Verification Code',
+                    // Submit Button
+                    Material(
+                      color: Colors.transparent,
+                      borderRadius: FoamRadius.allMd,
+                      child: Ink(
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: FoamRadius.allMd,
+                        ),
+                        child: InkWell(
+                          borderRadius: FoamRadius.allMd,
+                          onTap: _loading ? null : _handleSendOtp,
+                          child: SizedBox(
+                            height: 52,
+                            child: Center(
+                              child: _loading
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.5,
+                                        color: AppColors.onPrimary,
+                                      ),
+                                    )
+                                  : Text(
+                                      'Send Verification Code',
+                                      style: FoamText.labelLg(
+                                          color: AppColors.onPrimary),
+                                    ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
 
                     const SizedBox(height: 32),
 
                     // Remember Password / Back to Login
-                    Center(
-                      child: Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            'Remember your password?',
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B),
-                              fontSize: 14,
-                            ),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          'Remember your password?',
+                          style: FoamText.bodyMd(
+                              color: AppColors.onSurfaceVariant),
+                        ),
+                        const SizedBox(width: 4),
+                        GestureDetector(
+                          onTap: () => Navigator.of(context).pop(),
+                          child: Text(
+                            'Sign In',
+                            style: FoamText.labelMd(color: AppColors.primary),
                           ),
-                          const SizedBox(width: 6),
-                          GestureDetector(
-                            onTap: () => Navigator.of(context).pop(),
-                            child: Text(
-                              'Sign In',
-                              style: GoogleFonts.dmSans(
-                                color: AppColors.primaryAccentColor,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
 
                     const SizedBox(height: 24),

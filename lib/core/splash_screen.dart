@@ -13,6 +13,9 @@ import 'package:foam_mobile/feature/vendor/onboarding/vendor_rejected_screen.dar
 import 'package:foam_mobile/feature/vendor/vendor_main_screen.dart';
 import 'package:foam_mobile/feature/vendor/onboarding/vendor_onboarding_stepper_screen.dart';
 import 'package:foam_mobile/feature/rider/views/rider_dashboard_screen.dart';
+import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_main_screen.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_registration_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/error_widget.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
@@ -86,6 +89,20 @@ class _SplashScreenState extends State<SplashScreen> {
         } else {
           Navigator.pushReplacementNamed(
               context, VendorOnboardingStepperScreen.id);
+        }
+      } else if (authProvider.isServiceProvider) {
+        // Service provider routing based on onboarding/approval status
+        final spProvider = Provider.of<ServiceProviderProvider>(context, listen: false);
+        await spProvider.fetchProfile();
+        if (!mounted) return;
+        final spProfile = spProvider.profile;
+        if (spProfile == null) {
+          Navigator.pushReplacementNamed(context, SPRegistrationScreen.id);
+        } else if (spProfile.isApproved) {
+          Navigator.pushReplacementNamed(context, SPMainScreen.id);
+        } else {
+          Navigator.pushReplacementNamed(
+              context, VendorPendingVerificationScreen.id);
         }
       } else {
         // Customer routing

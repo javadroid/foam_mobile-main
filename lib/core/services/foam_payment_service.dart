@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 import 'package:pay/pay.dart';
 import 'package:provider/provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -1271,98 +1271,95 @@ class _PaystackCheckoutModalState extends State<PaystackCheckoutModal> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.90,
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(28),
+        ),
       ),
       child: Column(
         children: [
           // Drag handle
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Container(
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: AppColors.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           // Header
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+              border: Border(bottom: BorderSide(color: AppColors.outlineVariant)),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primaryTint,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.lock_outline_rounded,
+                      size: 18, color: AppColors.primary),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0098A6).withValues(alpha: 0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.lock_rounded,
-                            size: 16, color: Color(0xFF0098A6)),
+                      Text(
+                        widget.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FoamText.titleMd(),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.title,
-                              style: GoogleFonts.dmSans(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 15,
-                                color: const Color(0xFF0F172A),
-                              ),
-                            ),
-                            Text(
-                              '₦${widget.amount.toStringAsFixed(0)} • ${widget.planName}',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 12,
-                                color: const Color(0xFF64748B),
-                              ),
-                            ),
-                          ],
+                      Text(
+                        '₦${NumberFormat('#,###').format(widget.amount)} · ${widget.planName}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FoamText.labelSm(
+                          color: AppColors.onSurfaceVariant,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        backgroundColor: const Color(0xFF0098A6),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8)),
-                      ),
-                      onPressed: () => Navigator.pop(context, true),
-                      child: Text(
-                        'I have paid',
-                        style: GoogleFonts.dmSans(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                          color: Colors.white,
-                        ),
-                      ),
+                const SizedBox(width: 8),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: FoamRadius.all),
+                  ),
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(
+                    'I have paid',
+                    style: FoamText.labelMd(color: AppColors.onPrimary),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Material(
+                  color: AppColors.surfaceContainerLowest,
+                  shape: const CircleBorder(
+                    side: BorderSide(color: AppColors.outlineVariant),
+                  ),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => Navigator.pop(context, false),
+                    child: const SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: Icon(Icons.close_rounded,
+                          size: 18, color: AppColors.onSurfaceVariant),
                     ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded,
-                          size: 20, color: Colors.grey),
-                      onPressed: () => Navigator.pop(context, false),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -1370,8 +1367,8 @@ class _PaystackCheckoutModalState extends State<PaystackCheckoutModal> {
 
           if (_isLoading)
             const LinearProgressIndicator(
-              color: Color(0xFF0098A6),
-              backgroundColor: Color(0xFFE0F2FE),
+              color: AppColors.primary,
+              backgroundColor: AppColors.primaryTint,
             ),
 
           if (_errorMessage != null)
@@ -1383,20 +1380,22 @@ class _PaystackCheckoutModalState extends State<PaystackCheckoutModal> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.wifi_off_rounded,
-                          color: Colors.red, size: 48),
+                          color: AppColors.error, size: 48),
                       const SizedBox(height: 12),
                       Text(
                         'Unable to load Paystack checkout:\n$_errorMessage',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.dmSans(
-                            fontSize: 13, color: const Color(0xFF475569)),
+                        style: FoamText.bodyMd(
+                          color: AppColors.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0098A6),
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.onPrimary,
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                              borderRadius: FoamRadius.all),
                         ),
                         onPressed: () {
                           setState(() {
@@ -1405,8 +1404,10 @@ class _PaystackCheckoutModalState extends State<PaystackCheckoutModal> {
                           });
                           _controller.reload();
                         },
-                        child: Text('Retry Connection',
-                            style: GoogleFonts.dmSans(color: Colors.white)),
+                        child: Text(
+                          'Retry Connection',
+                          style: FoamText.labelMd(color: AppColors.onPrimary),
+                        ),
                       ),
                     ],
                   ),
@@ -1417,6 +1418,42 @@ class _PaystackCheckoutModalState extends State<PaystackCheckoutModal> {
             Expanded(
               child: WebViewWidget(controller: _controller),
             ),
+
+          // Paystack trust footer
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.fromLTRB(
+                24, 12, 24, 12 + MediaQuery.of(context).padding.bottom),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.lock_outline_rounded,
+                    size: 16, color: AppColors.primary),
+                const SizedBox(width: 4),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Secured by ',
+                        style: FoamText.labelMd(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                      TextSpan(
+                        text: 'paystack',
+                        style: FoamText.labelMd(
+                          color: AppColors.onSurface,
+                        ).copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

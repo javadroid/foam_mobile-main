@@ -51,364 +51,352 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        backgroundColor: AppColors.background,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: AppColors.onSurface, size: 18),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Schedule pickup',
-          style: FoamText.titleLg(color: AppColors.onSurface)
-              .copyWith(fontSize: 18, letterSpacing: -0.2),
-        ),
-        centerTitle: false,
-      ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Address banner - Tappable to open location picker modal
-              InkWell(
-                onTap: () => _showLocationPickerModal(context, provider),
-                borderRadius: FoamRadius.allLg,
-                child: Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+              child: Row(
+                children: [
+                  Material(
                     color: AppColors.surfaceContainerLowest,
-                    borderRadius: FoamRadius.allLg,
-                    border: Border.all(color: AppColors.outlineVariant),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: const BoxDecoration(
-                          color: AppColors.aquaCyan,
-                          shape: BoxShape.circle,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => Navigator.pop(context),
+                      child: const SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: Icon(
+                          Icons.arrow_back,
+                          size: 20,
+                          color: AppColors.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Pickup from',
-                              style: FoamText.labelMd(
-                                color: AppColors.onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              provider.pickupAddress,
-                              style: FoamText.labelLg(
-                                color: AppColors.onSurface,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(
-                        Icons.keyboard_arrow_down,
-                        color: AppColors.onSurfaceVariant,
-                        size: 22,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              Text(
-                'Who should clean your clothes?',
-                style: FoamText.headlineMd(color: AppColors.onSurface)
-                    .copyWith(fontSize: 20),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Option 1: Let Foam choose
-              InkWell(
-                onTap: () => provider.selectMethod(ScheduleMethod.letFoamChoose),
-                borderRadius: FoamRadius.allLg,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: isFoamChoose
-                        ? AppColors.primaryTint
-                        : AppColors.surfaceContainerLowest,
-                    borderRadius: FoamRadius.allLg,
-                    border: Border.all(
-                      color: isFoamChoose
-                          ? AppColors.primary
-                          : AppColors.outlineVariant,
-                      width: isFoamChoose ? 2 : 1,
                     ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Let Foam choose',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: FoamText.titleMd(
-                                color: AppColors.onSurface,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Schedule pickup',
+                      style: FoamText.headlineMd(color: AppColors.onSurface),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Address banner - Tappable to open location picker modal
+                    Material(
+                      color: AppColors.surfaceContainerLowest,
+                      borderRadius: FoamRadius.allXl,
+                      child: InkWell(
+                        borderRadius: FoamRadius.allXl,
+                        onTap: () => _showLocationPickerModal(context, provider),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 10,
+                                height: 10,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                ),
                               ),
-                            ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Pickup from',
+                                      style: FoamText.labelSm(
+                                        color: AppColors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      provider.pickupAddress,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: FoamText.titleMd(
+                                        color: AppColors.onSurface,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Icon(
+                                Icons.expand_more,
+                                color: AppColors.onSurfaceVariant,
+                                size: 20,
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              borderRadius: BorderRadius.circular(100),
-                            ),
-                            child: Text(
-                              'EASIEST',
-                              style: FoamText.labelSm(
-                                color: AppColors.onPrimary,
-                              ).copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    Text(
+                      'Who should clean your clothes?',
+                      style: FoamText.headlineMd(color: AppColors.onSurface),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Option 1: Let Foam choose
+                    _optionCard(
+                      isSelected: isFoamChoose,
+                      onTap: () =>
+                          provider.selectMethod(ScheduleMethod.letFoamChoose),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Let Foam choose',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: FoamText.titleLg(
+                                    color: AppColors.onSurface,
+                                  ),
+                                ),
                               ),
+                              const SizedBox(width: 12),
+                              _badge(
+                                'EASIEST',
+                                background: AppColors.primary,
+                                foreground: AppColors.onPrimary,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            "Pick a price level with Foam's turnaround guarantee. We'll match you with the best store nearby.",
+                            style: FoamText.bodyMd(
+                              color: AppColors.onSurfaceVariant,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        "Pick a price level with Foam's turnaround guarantee. We'll match you with the best store nearby.",
-                        style: FoamText.bodyMd(
-                          color: AppColors.onSurfaceVariant,
-                        ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Option 2: Pick a store
+                    _optionCard(
+                      isSelected: !isFoamChoose,
+                      onTap: () => provider.selectMethod(ScheduleMethod.pickStore),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Pick a store',
+                            style: FoamText.titleLg(
+                              color: AppColors.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Browse stores near you by distance, rating and turnaround.',
+                            style: FoamText.bodyMd(
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Option 3: Book House / Deep Cleaning Service Provider
+                    _optionCard(
+                      isSelected: false,
+                      onTap: () => Navigator.pushNamed(
+                          context, CleaningProvidersScreen.id),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'House & Deep Cleaning',
+                                  style: FoamText.titleLg(
+                                    color: AppColors.onSurface,
+                                  ),
+                                ),
+                              ),
+                              _badge(
+                                'NEW',
+                                background: AppColors.primaryTint,
+                                foreground: AppColors.primary,
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(
+                                Icons.chevron_right,
+                                size: 18,
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Find vetted cleaners in your area for home, office or post-construction.',
+                            style: FoamText.bodyMd(
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-
-              const SizedBox(height: 14),
-
-              // Option 2: Pick a store
-              InkWell(
-                onTap: () => provider.selectMethod(ScheduleMethod.pickStore),
-                borderRadius: FoamRadius.allLg,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: !isFoamChoose
-                        ? AppColors.primaryTint
-                        : AppColors.surfaceContainerLowest,
-                    borderRadius: FoamRadius.allLg,
-                    border: Border.all(
-                      color: !isFoamChoose
-                          ? AppColors.primary
-                          : AppColors.outlineVariant,
-                      width: !isFoamChoose ? 2 : 1,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+              child: Column(
+                children: [
+                  Material(
+                    color: Colors.transparent,
+                    child: Ink(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: AppColors.primaryGradient,
+                        ),
+                        borderRadius: FoamRadius.allMd,
+                      ),
+                      child: InkWell(
+                        borderRadius: FoamRadius.allMd,
+                        onTap: () {
+                          if (isFoamChoose) {
+                            if (provider.hasTiersLoaded &&
+                                !provider.hasStoresWithinMaxRadius) {
+                              StoreOutOfRangeDialog.showNoStoresNearby(
+                                context,
+                                maxRadiusKm: provider.maxRadiusKm,
+                                address: provider.pickupAddress,
+                                onChangeAddress: () =>
+                                    _showLocationPickerModal(context, provider),
+                              );
+                              return;
+                            }
+                            Navigator.pushNamed(
+                                context, ScheduleTiersScreen.id);
+                          } else {
+                            Navigator.pushNamed(
+                                context, NearbyStoresScreen.id);
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Center(
+                            child: Text(
+                              'Continue',
+                              style:
+                                  FoamText.labelLg(color: AppColors.onPrimary),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Pick a store',
-                        style: FoamText.titleMd(
-                          color: AppColors.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Browse stores near you by distance, rating and turnaround.',
-                        style: FoamText.bodyMd(
-                          color: AppColors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 14),
-
-              // Option 3: Book House / Deep Cleaning Service Provider
-              InkWell(
-                onTap: () => Navigator.pushNamed(context, CleaningProvidersScreen.id),
-                borderRadius: FoamRadius.allLg,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
+                  const SizedBox(height: 12),
+                  Material(
                     color: AppColors.surfaceContainerLowest,
-                    borderRadius: FoamRadius.allLg,
-                    border: Border.all(color: AppColors.outlineVariant),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryTint,
-                          borderRadius: FoamRadius.all,
-                        ),
-                        child: const Icon(
-                          Icons.cleaning_services_rounded,
-                          color: AppColors.primary,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    borderRadius: FoamRadius.allMd,
+                    child: InkWell(
+                      borderRadius: FoamRadius.allMd,
+                      onTap: () =>
+                          Navigator.pushNamed(context, ServicesScreen.id),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    'House & Deep Cleaning',
-                                    style: FoamText.titleMd(
-                                      color: AppColors.onSurface,
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primaryTint,
-                                    borderRadius: BorderRadius.circular(100),
-                                    border: Border.all(
-                                      color: AppColors.primary
-                                          .withValues(alpha: 0.2),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    'NEW',
-                                    style: FoamText.labelSm(
-                                      color: AppColors.primary,
-                                    ).copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.6,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                const Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  size: 14,
-                                  color: AppColors.primary,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Find vetted cleaners in your area. Request custom quotes for home, office or post-construction.',
-                              style: FoamText.bodyMd(
-                                color: AppColors.onSurfaceVariant,
+                            const Icon(Icons.cleaning_services,
+                                color: AppColors.primary, size: 20),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                'Explore All Services',
+                                style:
+                                    FoamText.labelLg(color: AppColors.primary),
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-              const SizedBox(height: 24),
-
-              // Continue button
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.onPrimary,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: FoamRadius.all,
-                    ),
-                  ),
-                  onPressed: () {
-                    if (isFoamChoose) {
-                      if (provider.hasTiersLoaded &&
-                          !provider.hasStoresWithinMaxRadius) {
-                        StoreOutOfRangeDialog.showNoStoresNearby(
-                          context,
-                          maxRadiusKm: provider.maxRadiusKm,
-                          address: provider.pickupAddress,
-                          onChangeAddress: () =>
-                              _showLocationPickerModal(context, provider),
-                        );
-                        return;
-                      }
-                      Navigator.pushNamed(context, ScheduleTiersScreen.id);
-                    } else {
-                      Navigator.pushNamed(context, NearbyStoresScreen.id);
-                    }
-                  },
-                  child: Text(
-                    'Continue',
-                    style: FoamText.labelLg(color: AppColors.onPrimary),
-                  ),
-                ),
-              ),
-              if (provider.hasTiersLoaded &&
-                  !provider.hasStoresWithinMaxRadius) ...[
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(
-                        color: AppColors.primary.withValues(alpha: 0.5),
-                      ),
-                      backgroundColor: AppColors.surfaceContainerLowest,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: FoamRadius.all,
-                      ),
-                    ),
-                    onPressed: () {
-                      Navigator.pushNamed(context, ServicesScreen.id);
-                    },
-                    icon: const Icon(Icons.cleaning_services_rounded,
-                        color: AppColors.primary, size: 18),
-                    label: Text(
-                      'Explore All Services',
-                      style: FoamText.labelLg(color: AppColors.primary),
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-            ],
+  Widget _optionCard({
+    required bool isSelected,
+    required VoidCallback onTap,
+    required Widget child,
+  }) {
+    return Material(
+      color: isSelected
+          ? AppColors.primaryTint
+          : AppColors.surfaceContainerLowest,
+      borderRadius: FoamRadius.allXl,
+      child: InkWell(
+        borderRadius: FoamRadius.allXl,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOut,
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            borderRadius: FoamRadius.allXl,
+            border: isSelected
+                ? Border.all(color: AppColors.primary, width: 2)
+                : Border.all(color: Colors.transparent, width: 2),
           ),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  Widget _badge(
+    String text, {
+    required Color background,
+    required Color foreground,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Text(
+        text,
+        style: FoamText.labelSm(color: foreground).copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.6,
         ),
       ),
     );

@@ -115,7 +115,8 @@ class OrderDetailsScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(64),
+          preferredSize:
+              Size.fromHeight(64 + MediaQuery.of(context).padding.top),
           child: SafeArea(
             bottom: false,
             child: Padding(

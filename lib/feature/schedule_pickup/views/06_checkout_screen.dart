@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/core/Screens/basket/view/pickup_address_screen.dart';
 import 'package:foam_mobile/feature/schedule_pickup/controller/schedule_pickup_provider.dart';
+import 'package:foam_mobile/feature/schedule_pickup/models/customer_schedule_models.dart';
 import 'package:foam_mobile/feature/schedule_pickup/views/03_nearby_stores_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -20,8 +21,11 @@ class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
       BuildContext context, SchedulePickupProvider provider) {
     showModalBottomSheet(
       context: context,
+      backgroundColor: AppColors.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(FoamRadius.sheet),
+        ),
       ),
       builder: (ctx) {
         final slots = [
@@ -39,16 +43,18 @@ class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
               children: [
                 Text(
                   'Select Pickup Slot',
-                  style: GoogleFonts.dmSans(
-                      fontSize: 18, fontWeight: FontWeight.w700),
+                  style: FoamText.titleLg(color: AppColors.onSurface),
                 ),
                 const SizedBox(height: 12),
                 ...slots.map(
                   (s) => ListTile(
-                    title: Text(s, style: GoogleFonts.dmSans(fontSize: 15)),
+                    title: Text(
+                      s,
+                      style: FoamText.bodyLg(color: AppColors.onSurface),
+                    ),
                     trailing: provider.pickupSlot == s
                         ? const Icon(Icons.check_circle,
-                            color: Color(0xFF00AABC))
+                            color: AppColors.primary)
                         : null,
                     onTap: () {
                       provider.setPickupSlot(s);
@@ -73,374 +79,413 @@ class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
     final items = provider.items.where((i) => i.quantity > 0).toList();
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Color(0xFF212828), size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Basket',
-          style: GoogleFonts.dmSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF212828),
-          ),
-        ),
-        centerTitle: false,
-      ),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Matched Store Card matching Figma Screen 06
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE5F7F8),
-                  borderRadius: BorderRadius.circular(12),
+              _buildHeader(context),
+              const SizedBox(height: 24),
+              _buildStoreCard(context, provider, store, tier),
+              const SizedBox(height: 24),
+              for (var i = 0; i < items.length; i++) ...[
+                _buildItemRow(provider, store, items[i], currencyFormatter),
+                if (i != items.length - 1) const SizedBox(height: 16),
+              ],
+              const SizedBox(height: 24),
+              _buildSummaryCard(provider, store, currencyFormatter),
+              const SizedBox(height: 24),
+              _buildPayButton(context, provider, currencyFormatter),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Row(
+      children: [
+        Material(
+          color: AppColors.surfaceContainerLowest,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => Navigator.pop(context),
+            child: const SizedBox(
+              width: 32,
+              height: 32,
+              child: Icon(
+                Icons.arrow_back,
+                size: 20,
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            'Basket',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FoamText.headlineMd(color: AppColors.onSurface),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStoreCard(
+    BuildContext context,
+    SchedulePickupProvider provider,
+    NearbyStore store,
+    ScheduleTier tier,
+  ) {
+    final turnaround = provider.selectedTurnaroundOption;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.primaryTint,
+        borderRadius: FoamRadius.allXl,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Matched store · ${tier.title}',
+                  style: FoamText.labelSm(color: AppColors.onPrimaryTint),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                const SizedBox(height: 4),
+                Text(
+                  '${store.name} · ${store.area}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FoamText.titleMd(color: AppColors.onSurface),
+                ),
+                const SizedBox(height: 8),
+                Row(
                   children: [
+                    const Icon(
+                      Icons.star_rounded,
+                      size: 14,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(width: 4),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Text(
+                        '${store.rating.toStringAsFixed(1)} · ${store.turnaroundText}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FoamText.labelMd(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (turnaround != null) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.secondaryContainer,
+                        borderRadius: BorderRadius.circular(100),
+                      ),
+                      child: Text(
+                        '${turnaround.name} · ${provider.selectedTurnaroundDays}d',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FoamText.labelSm(
+                          color: AppColors.onSecondaryContainer,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          InkWell(
+            borderRadius: FoamRadius.allSm,
+            onTap: () {
+              Navigator.pushNamed(context, NearbyStoresScreen.id);
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Text(
+                'Change',
+                style: FoamText.labelLg(color: AppColors.primary),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildItemRow(
+    SchedulePickupProvider provider,
+    NearbyStore store,
+    ScheduleItem item,
+    NumberFormat formatter,
+  ) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${item.quantity} × ${item.name}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: FoamText.titleMd(color: AppColors.onSurface),
+              ),
+              if (item.storeIncludesFolding || store.hasFoldingFee) ...[
+                const SizedBox(height: 6),
+                if (item.storeIncludesFolding)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryTint,
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.check_circle,
+                          size: 13,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            'Skip folding (Free)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: FoamText.labelSm(
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  InkWell(
+                    onTap: () => provider.toggleItemFolding(item.id),
+                    borderRadius: BorderRadius.circular(100),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: item.userWantsFolding
+                            ? AppColors.primaryTint
+                            : AppColors.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(100),
+                        border: Border.all(
+                          color: item.userWantsFolding
+                              ? AppColors.primary
+                              : AppColors.outlineVariant,
+                          width: 0.8,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            'Matched store · ${tier.title}',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
-                              color: const Color(0xFF5E5E5E),
-                            ),
+                          Icon(
+                            item.userWantsFolding
+                                ? Icons.check_box
+                                : Icons.check_box_outline_blank,
+                            size: 13,
+                            color: item.userWantsFolding
+                                ? AppColors.primary
+                                : AppColors.onSurfaceVariant,
                           ),
-                          const SizedBox(height: 3),
-                          Text(
-                            '${store.name} · ${store.area}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF212828),
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            '★ ${store.rating.toStringAsFixed(1)} · ${store.turnaroundText}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
-                              color: const Color(0xFF5E5E5E),
-                            ),
-                          ),
-                          if (provider.selectedTurnaroundOption != null) ...[
-                            const SizedBox(height: 5),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF00AABC)
-                                    .withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                '${provider.selectedTurnaroundOption!.name} · ${provider.selectedTurnaroundDays}d',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF007A87),
-                                ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              item.userWantsFolding
+                                  ? 'Folding (+₦${store.foldingPrice.round()})'
+                                  : '+ Add folding (+₦${store.foldingPrice.round()})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: FoamText.labelSm(
+                                color: item.userWantsFolding
+                                    ? AppColors.primary
+                                    : AppColors.onSurfaceVariant,
                               ),
                             ),
-                          ],
+                          ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pushNamed(context, NearbyStoresScreen.id);
-                      },
-                      child: Text(
-                        'Change',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: const Color(0xFF00AABC),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 18),
-
-              // Items breakdown list
-              ...items.map(
-                (item) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${item.quantity} × ${item.name}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  color: const Color(0xFF212828),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              if (item.storeIncludesFolding)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFE5F7F8),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(Icons.check_circle,
-                                          size: 11, color: Color(0xFF00AABC)),
-                                      const SizedBox(width: 3),
-                                      Flexible(
-                                        child: Text(
-                                          'Skip folding (Free)',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.dmSans(
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w600,
-                                            color: const Color(0xFF00AABC),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              else if (store.hasFoldingFee)
-                                InkWell(
-                                  onTap: () =>
-                                      provider.toggleItemFolding(item.id),
-                                  borderRadius: BorderRadius.circular(4),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: item.userWantsFolding
-                                          ? const Color(0xFF00AABC)
-                                              .withValues(alpha: 0.12)
-                                          : const Color(0xFFF3F4F6),
-                                      borderRadius: BorderRadius.circular(4),
-                                      border: Border.all(
-                                        color: item.userWantsFolding
-                                            ? const Color(0xFF00AABC)
-                                            : const Color(0xFFE5E7EB),
-                                        width: 0.8,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          item.userWantsFolding
-                                              ? Icons.check_box
-                                              : Icons.check_box_outline_blank,
-                                          size: 13,
-                                          color: item.userWantsFolding
-                                              ? const Color(0xFF00AABC)
-                                              : const Color(0xFF6B7280),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Flexible(
-                                          child: Text(
-                                            item.userWantsFolding
-                                                ? 'Folding (+₦${store.foldingPrice.round()})'
-                                                : '+ Add folding (+₦${store.foldingPrice.round()})',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: GoogleFonts.dmSans(
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: item.userWantsFolding
-                                                  ? const Color(0xFF00AABC)
-                                                  : const Color(0xFF4B5563),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '₦${currencyFormatter.format(provider.getItemPrice(item) * item.quantity)}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF212828),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-
-              const SizedBox(height: 16),
-
-              // Price Calculation Card
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border:
-                      Border.all(color: const Color(0xFFE4E4E4), width: 0.8),
-                ),
-                child: Column(
-                  children: [
-                    _buildCalcRow('Item subtotal',
-                        '₦${currencyFormatter.format(provider.itemSubtotal)}'),
-                    const SizedBox(height: 10),
-                    if (provider.selectedTurnaroundOption != null) ...[
-                      _buildCalcRow(
-                        'Turnaround speed',
-                        '${provider.selectedTurnaroundOption!.name} (${provider.selectedTurnaroundDays}d${provider.selectedTurnaroundOption!.surchargePercent > 0 ? " +${provider.selectedTurnaroundOption!.surchargePercent}%" : ""})',
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                    if (provider.items.any((i) =>
-                        i.quantity > 0 &&
-                        (i.storeIncludesFolding ||
-                            (i.userWantsFolding && store.hasFoldingFee)))) ...[
-                      _buildCalcRow(
-                        'Store folding care',
-                        store.hasFoldingFee && provider.storeFoldingTotal > 0
-                            ? '₦${currencyFormatter.format(provider.storeFoldingTotal)} (₦${store.foldingPrice.round()}/item)'
-                            : 'Included (Free)',
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                    _buildCalcRow('Delivery fee',
-                        '₦${currencyFormatter.format(provider.deliveryFee)}'),
-                    const SizedBox(height: 10),
-                    _buildCalcRow('Service fee',
-                        '₦${currencyFormatter.format(provider.serviceFee)}'),
-                    const Divider(height: 20, color: Color(0xFFE4E4E4)),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Total',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF212828),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            '₦${currencyFormatter.format(provider.grandTotal)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.end,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF212828),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              const SizedBox(height: 12),
-
-              // Pay button opens pickup address screen
-              Container(
-                width: double.infinity,
-                height: 53,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF00AABC), Color(0xFFC5EFF3)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
                   ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  onPressed: provider.isLoading
-                      ? null
-                      : () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => PickupAddressScreen(
-                                totalAmount: provider.grandTotal,
-                                isSchedulePickup: true,
-                              ),
-                            ),
-                          );
-                        },
-                  child: Text(
-                    'Pay ₦${currencyFormatter.format(provider.grandTotal)}',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
+              ],
             ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text(
+          '₦${formatter.format(provider.getItemPrice(item) * item.quantity)}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: FoamText.titleMd(color: AppColors.onSurface),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSummaryCard(
+    SchedulePickupProvider provider,
+    NearbyStore store,
+    NumberFormat formatter,
+  ) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allXl,
+      ),
+      child: Column(
+        children: [
+          _buildCalcRow(
+            'Item subtotal',
+            '₦${formatter.format(provider.itemSubtotal)}',
+          ),
+          const SizedBox(height: 12),
+          if (provider.selectedTurnaroundOption != null) ...[
+            _buildCalcRow(
+              'Turnaround speed',
+              '${provider.selectedTurnaroundOption!.name} (${provider.selectedTurnaroundDays}d${provider.selectedTurnaroundOption!.surchargePercent > 0 ? " +${provider.selectedTurnaroundOption!.surchargePercent}%" : ""})',
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (provider.items.any((i) =>
+              i.quantity > 0 &&
+              (i.storeIncludesFolding ||
+                  (i.userWantsFolding && store.hasFoldingFee)))) ...[
+            _buildCalcRow(
+              'Store folding care',
+              store.hasFoldingFee && provider.storeFoldingTotal > 0
+                  ? '₦${formatter.format(provider.storeFoldingTotal)} (₦${store.foldingPrice.round()}/item)'
+                  : 'Included (Free)',
+            ),
+            const SizedBox(height: 12),
+          ],
+          _buildCalcRow(
+            'Delivery fee',
+            '₦${formatter.format(provider.deliveryFee)}',
+          ),
+          const SizedBox(height: 12),
+          _buildCalcRow(
+            'Service fee',
+            '₦${formatter.format(provider.serviceFee)}',
+          ),
+          Container(
+            margin: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: 12),
+            decoration: const BoxDecoration(
+              border: Border(
+                top: BorderSide(color: AppColors.outlineVariant),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    'Total',
+                    style: FoamText.titleLg(color: AppColors.onSurface),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    '₦${formatter.format(provider.grandTotal)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: FoamText.titleLg(color: AppColors.onSurface),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPayButton(
+    BuildContext context,
+    SchedulePickupProvider provider,
+    NumberFormat formatter,
+  ) {
+    return SizedBox(
+      width: double.infinity,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: AppColors.primaryGradient,
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+            ),
+            borderRadius: FoamRadius.allMd,
+          ),
+          child: InkWell(
+            borderRadius: FoamRadius.allMd,
+            onTap: provider.isLoading
+                ? null
+                : () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => PickupAddressScreen(
+                          totalAmount: provider.grandTotal,
+                          isSchedulePickup: true,
+                        ),
+                      ),
+                    );
+                  },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 16,
+              ),
+              child: Center(
+                child: Text(
+                  'Pay ₦${formatter.format(provider.grandTotal)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FoamText.labelLg(color: AppColors.onPrimary),
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -456,11 +501,7 @@ class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.dmSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: const Color(0xFF5E5E5E),
-            ),
+            style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
           ),
         ),
         const SizedBox(width: 8),
@@ -470,11 +511,7 @@ class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.end,
-            style: GoogleFonts.dmSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: const Color(0xFF212828),
-            ),
+            style: FoamText.bodyMd(color: AppColors.onSurface),
           ),
         ),
       ],

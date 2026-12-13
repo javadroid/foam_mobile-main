@@ -119,9 +119,7 @@ class AppFullScreenLoader {
           ),
         );
       },
-    ).then((_) {
-      _isOpen = false;
-    });
+    );
   }
 
   /// Hide the loader modal safely

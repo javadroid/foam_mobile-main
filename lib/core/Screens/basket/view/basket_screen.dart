@@ -361,7 +361,7 @@ class _BasketScreenState extends State<BasketScreen> {
                                         height: 24,
                                         width: 40,
                                         child: FittedBox(
-                                          fit: BoxFit.fill,
+                                          fit: BoxFit.contain,
                                           child: Switch.adaptive(
                                             value: isNoFolding,
                                             onChanged: isQuoteLoading

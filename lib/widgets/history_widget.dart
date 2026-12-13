@@ -204,34 +204,26 @@ class HistoryWidget extends StatelessWidget {
                       ],
                     ),
                     const Spacer(),
-                    if (!isCancelled && onTrack != null) ...[
-                      Material(
-                        color: AppColors.primaryTint,
-                        borderRadius: FoamRadius.all,
-                        child: InkWell(
-                          borderRadius: FoamRadius.all,
-                          onTap: onTrack,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.near_me_outlined,
-                                    size: 16, color: AppColors.primary),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Track',
-                                  style: FoamText.labelMd(
-                                      color: AppColors.primary),
-                                ),
-                              ],
-                            ),
+                    if (onTrack != null && !isCompleted && !isCancelled)
+                      InkWell(
+                        borderRadius: FoamRadius.allSm,
+                        onTap: onTrack,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 8),
+                          child: Row(
+                            children: [
+                              Text(
+                                'Track',
+                                style: FoamText.labelMd(
+                                    color: AppColors.primary),
+                              ),
+                              const Icon(Icons.near_me_outlined,
+                                  size: 16, color: AppColors.primary),
+                            ],
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                    ],
                     InkWell(
                       borderRadius: FoamRadius.allSm,
                       onTap: onTap,

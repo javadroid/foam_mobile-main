@@ -7,6 +7,7 @@ import 'package:foam_mobile/feature/authentication/view/forgot_password_pages/fo
 import 'package:foam_mobile/feature/authentication/view/forgot_password_pages/forgot_number_page.dart';
 import 'package:foam_mobile/feature/authentication/view/verify_pages/verification_screen.dart';
 import 'package:foam_mobile/theme/theme_main_provider.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -37,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-    expect(scaffold.backgroundColor, Colors.white);
+    expect(scaffold.backgroundColor, AppColors.surface);
     expect(find.text('Forgot Password'), findsOneWidget);
     expect(find.text('Send Verification Code'), findsOneWidget);
 

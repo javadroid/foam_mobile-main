@@ -9,6 +9,7 @@ import 'package:foam_mobile/feature/authentication/model/change_password_model.d
 import 'package:foam_mobile/feature/authentication/model/log_out_model.dart';
 import 'package:foam_mobile/core/Screens/profile/customer_address_screen.dart';
 import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
+import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/gradient_button.dart';
@@ -654,22 +655,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
             backgroundColor: AppColors.surface,
             elevation: 0,
             scrolledUnderElevation: 0,
-            leading: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: AppColors.onSurface,
-                size: 20,
-              ),
-              onPressed: () {
-                if (widget.toHome != null) {
-                  widget.toHome!();
-                } else if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                } else {
-                  Navigator.pushReplacementNamed(context, MainScreen.id);
-                }
-              },
-            ),
+            titleSpacing: 24,
+            leading: Navigator.canPop(context)
+                ? IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: AppColors.onSurface,
+                      size: 20,
+                    ),
+                    onPressed: () {
+                      if (widget.toHome != null) {
+                        widget.toHome!();
+                      } else if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      } else {
+                        Navigator.pushReplacementNamed(context, MainScreen.id);
+                      }
+                    },
+                  )
+                : null,
             title: Text('Profile & Settings', style: FoamText.headlineMd()),
             centerTitle: false,
           ),
@@ -686,6 +690,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             final riderProvider = Provider.of<RiderProvider>(context);
             final bool isRiderApproved = riderProvider.isApproved ||
                 (authProvider.role == 'RIDER' && authProvider.isRiderVerified);
+            final serviceProvider =
+                Provider.of<ServiceProviderProvider>(context);
+            final bool isServiceProvider = authProvider.isServiceProvider ||
+                serviceProvider.profile != null;
 
             final String initials =
                 (firstName.isNotEmpty && lastName.isNotEmpty)
@@ -933,6 +941,79 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 Text('Accept rides & view wallet',
                                     style: FoamText.labelSm(
                                         color: AppColors.secondaryContainer)),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color:
+                                  AppColors.onPrimary.withValues(alpha: 0.16),
+                              borderRadius: FoamRadius.allMd,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('Switch',
+                                    style: FoamText.labelMd(
+                                        color: AppColors.onPrimary)),
+                                const SizedBox(width: 4),
+                                const Icon(Icons.arrow_forward_ios_rounded,
+                                    color: AppColors.onPrimary, size: 11),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
+
+                // If user is also a service provider, show quick switch card
+                if (isServiceProvider) ...[
+                  InkWell(
+                    onTap: () {
+                      Provider.of<ServiceProviderProvider>(context,
+                              listen: false)
+                          .checkAndNavigateToServiceProvider(context);
+                    },
+                    borderRadius: FoamRadius.allXl,
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF00AABC), Color(0xFF008C9B)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: FoamRadius.allXl,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color:
+                                  AppColors.onPrimary.withValues(alpha: 0.14),
+                              borderRadius: FoamRadius.allMd,
+                            ),
+                            child: const Icon(Icons.cleaning_services_rounded,
+                                color: AppColors.onPrimary, size: 20),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Service Provider',
+                                    style: FoamText.titleMd(
+                                        color: AppColors.onPrimary)),
+                                const SizedBox(height: 2),
+                                Text('Accept service requests & view wallet',
+                                    style: FoamText.labelSm(
+                                        color: AppColors.primaryTint)),
                               ],
                             ),
                           ),

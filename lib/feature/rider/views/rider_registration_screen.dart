@@ -258,57 +258,110 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => Dialog(
         backgroundColor: AppColors.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allXl),
-        title: Row(
-          children: [
-            const Icon(Icons.hourglass_top_rounded, color: AppColors.tertiary, size: 28),
-            const SizedBox(width: 8),
-            Text('Pending Approval', style: FoamText.titleLg()),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Your rider application has been submitted successfully with status PENDING.',
-              style: FoamText.bodyMd(),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.primaryTint,
-                borderRadius: FoamRadius.allSm,
-                border: Border.all(color: AppColors.outlineVariant),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allSheet),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AppColors.tertiary.withValues(alpha: 0.15),
+                      borderRadius: FoamRadius.allMd,
+                    ),
+                    child: const Icon(Icons.hourglass_top_rounded,
+                        size: 22, color: AppColors.tertiary),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text('Pending Approval',
+                        style: FoamText.headlineMd(
+                            color: AppColors.onSurface)),
+                  ),
+                ],
               ),
-              child: Text(
-                'Foam Administrators must verify your vehicle details and license before order dispatch broadcasts become active.',
-                style: FoamText.bodyMd(color: AppColors.primary),
+              const SizedBox(height: 20),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    const TextSpan(
+                        text: 'Your rider application has been submitted with status '),
+                    TextSpan(
+                      text: 'PENDING',
+                      style: FoamText.monoMd(color: AppColors.primary),
+                    ),
+                    const TextSpan(text: '.'),
+                  ],
+                ),
+                style: FoamText.bodyLg(color: AppColors.onSurface),
               ),
-            ),
-          ],
-        ),
-        actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.onPrimary,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
-            ),
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const RiderDashboardScreen()),
-              );
-            },
-            child: Text('Go to Rider Dashboard', style: FoamText.labelLg(color: Colors.white)),
+              const SizedBox(height: 20),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerLow,
+                  borderRadius: FoamRadius.allXl,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 4),
+                      child: Icon(Icons.verified_user_outlined,
+                          size: 20, color: AppColors.tertiary),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Foam Administrators must verify your vehicle details and license before order dispatch broadcasts become active.',
+                        style: FoamText.bodyMd(
+                            color: AppColors.onSurfaceVariant),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              Material(
+                color: Colors.transparent,
+                borderRadius: FoamRadius.allMd,
+                child: Ink(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                        colors: AppColors.primaryGradient),
+                    borderRadius: FoamRadius.allMd,
+                  ),
+                  child: InkWell(
+                    borderRadius: FoamRadius.allMd,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const RiderDashboardScreen()),
+                      );
+                    },
+                    child: Container(
+                      height: 52,
+                      alignment: Alignment.center,
+                      child: Text('Go to Rider Dashboard',
+                          style:
+                              FoamText.labelLg(color: AppColors.onPrimary)),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

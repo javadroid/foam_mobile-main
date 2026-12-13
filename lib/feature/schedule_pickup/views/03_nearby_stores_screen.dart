@@ -4,8 +4,9 @@ import 'package:foam_mobile/core/Screens/profile/customer_address_screen.dart';
 import 'package:foam_mobile/feature/schedule_pickup/controller/schedule_pickup_provider.dart';
 import 'package:foam_mobile/feature/schedule_pickup/models/customer_schedule_models.dart';
 import 'package:foam_mobile/feature/schedule_pickup/views/04_store_page_screen.dart';
+import 'package:foam_mobile/utils/values.dart';
+import 'package:foam_mobile/widgets/safe_network_image.dart';
 import 'package:foam_mobile/widgets/store_out_of_range_dialog.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -22,33 +23,48 @@ class NearbyStoresScreen extends StatelessWidget {
     final isOutsideReach = !provider.hasStoresWithinMaxRadius;
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Color(0xFF212828), size: 18),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Stores near you',
-          style: GoogleFonts.dmSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF212828),
-          ),
-        ),
-        centerTitle: false,
-      ),
+      backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Filter pills row
-              SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Top app bar
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+              child: Row(
+                children: [
+                  Material(
+                    color: AppColors.surfaceContainerLowest,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => Navigator.pop(context),
+                      child: const SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: Icon(
+                          Icons.arrow_back,
+                          size: 20,
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Stores near you',
+                      style: FoamText.headlineMd(color: AppColors.onSurface),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Filter pills
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
+              child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
@@ -72,60 +88,60 @@ class NearbyStoresScreen extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
 
-              if (isOutsideReach && stores.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Container(
+            if (isOutsideReach && stores.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+                child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFFDE68A)),
+                    color: AppColors.tertiaryContainer.withValues(alpha: 0.1),
+                    borderRadius: FoamRadius.all,
+                    border: Border.all(
+                      color:
+                          AppColors.tertiaryContainer.withValues(alpha: 0.35),
+                    ),
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.info_outline,
-                          size: 16, color: Color(0xFFD97706)),
+                          size: 16, color: AppColors.tertiary),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Showing all stores. Partner stores beyond ${provider.maxRadiusKm.toInt()} km will prompt options to explore all services.',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF92400E),
-                          ),
+                          style: FoamText.labelMd(color: AppColors.tertiary),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ],
-
-              const SizedBox(height: 14),
-
-              // Store cards list or Empty state
-              Expanded(
-                child: provider.isLoading
-                    ? const Center(
-                        child:
-                            CircularProgressIndicator(color: Color(0xFF00AABC)),
-                      )
-                    : stores.isEmpty
-                        ? _buildEmptyState(context, provider)
-                        : ListView.separated(
-                            itemCount: stores.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 12),
-                            itemBuilder: (context, index) {
-                              final store = stores[index];
-                              return _buildStoreCard(context, store, provider);
-                            },
-                          ),
               ),
-            ],
-          ),
+
+            // Store cards list or Empty state
+            Expanded(
+              child: provider.isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                      ),
+                    )
+                  : stores.isEmpty
+                      ? _buildEmptyState(context, provider)
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
+                          itemCount: stores.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            final store = stores[index];
+                            return _buildStoreCard(context, store, provider);
+                          },
+                        ),
+            ),
+          ],
         ),
       ),
     );
@@ -133,93 +149,108 @@ class NearbyStoresScreen extends StatelessWidget {
 
   Widget _buildEmptyState(
       BuildContext context, SchedulePickupProvider provider) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE5F7F8),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.storefront_outlined,
-                size: 36,
-                color: Color(0xFF00AABC),
-              ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+      child: Column(
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: const BoxDecoration(
+              color: AppColors.primaryTint,
+              shape: BoxShape.circle,
             ),
-            const SizedBox(height: 20),
-            Text(
-              'No stores found nearby',
-              style: GoogleFonts.dmSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF212828),
-              ),
+            child: const Icon(
+              Icons.storefront_outlined,
+              size: 36,
+              color: AppColors.primary,
             ),
-            const SizedBox(height: 8),
-            Text(
-              'We couldn\'t find any partner laundry stores for your current pickup location. Try updating your pickup address or using GPS auto-detect.',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.dmSans(
-                fontSize: 13.5,
-                height: 1.4,
-                color: const Color(0xFF5E5E5E),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'No stores found nearby',
+            textAlign: TextAlign.center,
+            style: FoamText.titleLg(color: AppColors.onSurface),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'We couldn\'t find any partner laundry stores for your current pickup location. Try updating your pickup address or using GPS auto-detect.',
+            textAlign: TextAlign.center,
+            style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+          ),
+          const SizedBox(height: 24),
+          Material(
+            color: Colors.transparent,
+            child: Ink(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: AppColors.primaryGradient,
+                ),
+                borderRadius: FoamRadius.allMd,
               ),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.pushNamed(context, ServicesScreen.id);
-              },
-              icon: const Icon(Icons.cleaning_services_rounded, size: 18),
-              label: Text(
-                'Explore All Services',
-                style: GoogleFonts.dmSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+              child: InkWell(
+                borderRadius: FoamRadius.allMd,
+                onTap: () {
+                  Navigator.pushNamed(context, ServicesScreen.id);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 24, vertical: 14),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.cleaning_services_rounded,
+                        size: 18,
+                        color: AppColors.onPrimary,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Explore All Services',
+                          style: FoamText.labelLg(color: AppColors.onPrimary),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00AABC),
-                foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                elevation: 0,
-              ),
             ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () {
+          ),
+          const SizedBox(height: 12),
+          Material(
+            color: AppColors.surfaceContainerLowest,
+            borderRadius: FoamRadius.allMd,
+            child: InkWell(
+              borderRadius: FoamRadius.allMd,
+              onTap: () {
                 Navigator.pushNamed(context, CustomerAddressScreen.id);
               },
-              icon: const Icon(Icons.location_on_outlined, size: 18),
-              label: Text(
-                'Change Pickup Location',
-                style: GoogleFonts.dmSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF475569),
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFFCBD5E1)),
+              child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 18,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Change Pickup Location',
+                        style:
+                            FoamText.labelMd(color: AppColors.onSurfaceVariant),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -229,25 +260,22 @@ class NearbyStoresScreen extends StatelessWidget {
     required bool isActive,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isActive ? const Color(0xFF001C1F) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isActive ? const Color(0xFF001C1F) : const Color(0xFFE4E4E4),
-            width: 0.8,
-          ),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.dmSans(
-            fontSize: 14,
-            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-            color: isActive ? Colors.white : const Color(0xFF212828),
+    return Material(
+      color:
+          isActive ? AppColors.primary : AppColors.surfaceContainerLowest,
+      borderRadius: BorderRadius.circular(100),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(100),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Text(
+            label,
+            style: FoamText.labelMd(
+              color: isActive
+                  ? AppColors.onPrimary
+                  : AppColors.onSurfaceVariant,
+            ),
           ),
         ),
       ),
@@ -262,201 +290,176 @@ class NearbyStoresScreen extends StatelessWidget {
     final currencyFormatter = NumberFormat('#,###');
     final isFar = store.distanceKm > provider.maxRadiusKm;
 
-    return InkWell(
-      onTap: () {
-        if (isFar) {
-          StoreOutOfRangeDialog.showStoreTooFar(
-            context,
-            store: store,
-            maxRadiusKm: provider.maxRadiusKm,
-          );
-          return;
-        }
-        provider.selectStore(store);
-        Navigator.pushNamed(context, CustomerStorePageScreen.id);
-      },
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isFar ? const Color(0xFFFCA5A5) : const Color(0xFFE4E4E4),
-            width: isFar ? 1.0 : 0.8,
+    return Material(
+      color: AppColors.surfaceContainerLowest,
+      borderRadius: FoamRadius.allXl,
+      child: InkWell(
+        onTap: () {
+          if (isFar) {
+            StoreOutOfRangeDialog.showStoreTooFar(
+              context,
+              store: store,
+              maxRadiusKm: provider.maxRadiusKm,
+            );
+            return;
+          }
+          provider.selectStore(store);
+          Navigator.pushNamed(context, CustomerStorePageScreen.id);
+        },
+        borderRadius: FoamRadius.allXl,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: FoamRadius.allXl,
+            border: isFar
+                ? Border.all(color: AppColors.error.withValues(alpha: 0.4))
+                : null,
           ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Store Avatar / Thumbnail
-            Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                color: const Color(0xFFE5F7F8),
-                borderRadius: BorderRadius.circular(10),
-                image: store.photoUrl != null && store.photoUrl!.isNotEmpty
-                    ? DecorationImage(
-                        image: NetworkImage(store.photoUrl!),
-                        fit: BoxFit.cover,
-                      )
-                    : null,
-              ),
-              child: (store.photoUrl == null || store.photoUrl!.isEmpty)
-                  ? const Center(
-                      child: Icon(Icons.storefront_rounded,
-                          color: Color(0xFF00AABC), size: 26),
-                    )
-                  : null,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          store.name,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF212828),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Store Avatar / Thumbnail
+              ClipRRect(
+                borderRadius: FoamRadius.allLg,
+                child: SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: SafeNetworkImage(
+                    imageUrl: store.photoUrl,
+                    width: 64,
+                    height: 64,
+                    fit: BoxFit.cover,
+                    fallbackBuilder: (context) => Container(
+                      color: AppColors.primaryTint,
+                      child: const Icon(
+                        Icons.storefront_rounded,
+                        color: AppColors.primary,
+                        size: 28,
                       ),
-                      const SizedBox(width: 6),
-                      if (store.isNew)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 2.5),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE0F2FE),
-                            borderRadius: BorderRadius.circular(5),
-                          ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
                           child: Text(
-                            'New',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF0284C7),
+                            store.name,
+                            style: FoamText.titleMd(
+                              color: AppColors.onSurface,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        )
-                      else
-                        Row(
+                        ),
+                        const SizedBox(width: 8),
+                        if (store.isNew)
+                          _buildNewBadge()
+                        else
+                          _buildRatingBadge(store),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      store.area.isNotEmpty ? store.area : store.address,
+                      style: FoamText.bodyMd(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${store.distanceKm.toStringAsFixed(1)} km · ${store.turnaroundText}',
+                      style: FoamText.labelMd(
+                        color:
+                            isFar ? AppColors.error : AppColors.primary,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (isFar) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.errorContainer,
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.star_rounded,
-                                size: 16, color: Color(0xFFF59E0B)),
-                            const SizedBox(width: 2),
-                            Text(
-                              store.rating.toStringAsFixed(1),
-                              style: GoogleFonts.dmSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF212828),
-                              ),
-                            ),
-                            if (store.reviewCount > 0)
-                              Text(
-                                ' (${store.reviewCount})',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: const Color(0xFF6B7280),
+                            const Icon(Icons.warning_amber_rounded,
+                                size: 12, color: AppColors.onErrorContainer),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                'Very far (> ${provider.maxRadiusKm.toInt()} km)',
+                                style: FoamText.labelSm(
+                                  color: AppColors.onErrorContainer,
                                 ),
                               ),
+                            ),
                           ],
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    store.area.isNotEmpty ? store.area : store.address,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w400,
-                      color: const Color(0xFF5E5E5E),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Text(
-                        '${store.distanceKm.toStringAsFixed(1)} km',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: isFar
-                              ? const Color(0xFFDC2626)
-                              : const Color(0xFF00AABC),
-                        ),
-                      ),
-                      Text(
-                        ' · ${store.turnaroundText}',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFF6B7280),
-                        ),
                       ),
                     ],
-                  ),
-                  if (isFar) ...[
-                    const SizedBox(height: 5),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 7, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF2F2),
-                        borderRadius: BorderRadius.circular(5),
-                        border: Border.all(
-                            color: const Color(0xFFFECACA), width: 0.8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.warning_amber_rounded,
-                              size: 12, color: Color(0xFFDC2626)),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Very far (> ${provider.maxRadiusKm.toInt()} km)',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFFDC2626),
-                            ),
-                          ),
-                        ],
+                    const SizedBox(height: 4),
+                    Text(
+                      'Starting from ₦${currencyFormatter.format(store.shirtStartingPrice)}',
+                      style: FoamText.labelLg(
+                        color: AppColors.onSurface,
                       ),
                     ),
                   ],
-                  Row(
-                    children: [
-                      Text(
-                        'Starting from ₦${currencyFormatter.format(store.shirtStartingPrice)}',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF001C1F),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildNewBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.primaryTint,
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Text(
+        'New',
+        style: FoamText.labelSm(color: AppColors.primary),
+      ),
+    );
+  }
+
+  Widget _buildRatingBadge(NearbyStore store) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.star_rounded, size: 12, color: AppColors.primary),
+          const SizedBox(width: 4),
+          Text(
+            store.rating.toStringAsFixed(1),
+            style: FoamText.labelSm(color: AppColors.onSurface),
+          ),
+        ],
       ),
     );
   }

@@ -327,6 +327,244 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
     }
   }
 
+  void _goBack(BuildContext context) {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    } else {
+      Navigator.pushReplacementNamed(context, MainScreen.id);
+    }
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+      child: Row(
+        children: [
+          Material(
+            color: AppColors.surfaceContainerLow,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => _goBack(context),
+              child: const SizedBox(
+                width: 32,
+                height: 32,
+                child: Icon(
+                  Icons.arrow_back,
+                  size: 20,
+                  color: AppColors.onSurface,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Pickup & Delivery Details',
+              style: FoamText.headlineMd(color: AppColors.onSurface),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String text) {
+    return Text(
+      text,
+      style: FoamText.titleMd(color: AppColors.onSurface),
+    );
+  }
+
+  Widget _infoCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: AppColors.surfaceContainerLowest,
+      borderRadius: FoamRadius.allXl,
+      child: InkWell(
+        borderRadius: FoamRadius.allXl,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryTint,
+                  borderRadius: FoamRadius.allLg,
+                ),
+                child: Icon(icon, size: 20, color: AppColors.primary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: FoamText.titleMd(color: AppColors.onSurface),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style:
+                          FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Icon(
+                Icons.chevron_right,
+                size: 20,
+                color: AppColors.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _timeSlotCard({required bool isStart}) {
+    final TimeOfDay? value = isStart ? fromTime : toTime;
+    final bool isSelected = value != null;
+    return Material(
+      color:
+          isSelected ? AppColors.primaryTint : AppColors.surfaceContainerLowest,
+      borderRadius: FoamRadius.allXl,
+      child: InkWell(
+        borderRadius: FoamRadius.allXl,
+        onTap: () => _selectTime(context, isStart),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: FoamRadius.allXl,
+            border: isSelected
+                ? Border.all(color: AppColors.primary, width: 2)
+                : null,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.schedule,
+                size: 18,
+                color: isSelected
+                    ? AppColors.primary
+                    : AppColors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isStart ? 'Start' : 'End',
+                      style: FoamText.labelSm(
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      value?.format(context) ?? 'Set time',
+                      style: FoamText.titleMd(color: AppColors.onSurface),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFooter(int effectiveAmount, NumberFormat currencyFormatter) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+      ),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Total to Pay',
+                      style: FoamText.titleMd(color: AppColors.onSurface),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      widget.noFolding
+                          ? 'No Folding'
+                          : 'Standard Care Included',
+                      style:
+                          FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                '₦${currencyFormatter.format(effectiveAmount)}',
+                style: FoamText.headlineMd(color: AppColors.primary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Material(
+            color: Colors.transparent,
+            child: Ink(
+              decoration: BoxDecoration(
+                gradient:
+                    const LinearGradient(colors: AppColors.primaryGradient),
+                borderRadius: FoamRadius.allMd,
+              ),
+              child: InkWell(
+                borderRadius: FoamRadius.allMd,
+                onTap: isLoading ? null : _handlePayment,
+                child: SizedBox(
+                  height: 52,
+                  width: double.infinity,
+                  child: Center(
+                    child: isLoading
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.onPrimary,
+                            ),
+                          )
+                        : Text(
+                            'Pay ₦${currencyFormatter.format(effectiveAmount)}',
+                            style: FoamText.labelLg(
+                              color: AppColors.onPrimary,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AuthProvider authProvider = Provider.of<AuthProvider>(context);
@@ -354,219 +592,203 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
         key: scaffoldKey,
         child: Scaffold(
           backgroundColor: AppColors.background,
-          appBar: AppBar(
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            surfaceTintColor: Colors.transparent,
-            backgroundColor: AppColors.background,
-            leading: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_new,
-                color: AppColors.onSurface,
-                size: 18,
-              ),
-              onPressed: () {
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                } else {
-                  Navigator.pushReplacementNamed(context, MainScreen.id);
-                }
-              },
-            ),
-          title: Text(
-            'Pickup & Delivery Details',
-            style: FoamText.titleLg(
-              color: AppColors.onSurface,
-            ).copyWith(fontSize: 19, letterSpacing: -0.2),
-          ),
-          centerTitle: false,
-        ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+          body: SafeArea(
+            bottom: false,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. Pickup Address Section Header
-                Text(
-                  'Pickup & Delivery Address',
-                  style: FoamText.titleMd(
-                    color: AppColors.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 10),
-
-                // Profile Address Quick Select (if user has a saved profile address)
-                if (authProvider.addressStreet.isNotEmpty) ...[
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerLowest,
-                      borderRadius: FoamRadius.allLg,
-                      border: Border.all(color: AppColors.outlineVariant),
-                    ),
-                    child: Row(
+                _buildHeader(context),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primaryTint,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.home_outlined,
-                              color: AppColors.primary, size: 20),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Profile Address',
-                                style: FoamText.labelMd(
-                                  color: AppColors.onSurfaceVariant,
+                        // 1. Pickup Address Section Header
+                        _sectionTitle('Pickup & Delivery Address'),
+                        const SizedBox(height: 12),
+
+                        // Profile Address Quick Select (if user has a saved profile address)
+                        if (authProvider.addressStreet.isNotEmpty) ...[
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceContainerLowest,
+                              borderRadius: FoamRadius.allXl,
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryTint,
+                                    borderRadius: FoamRadius.allLg,
+                                  ),
+                                  child: const Icon(Icons.home,
+                                      color: AppColors.primary, size: 20),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                authProvider.addressStreet,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: FoamText.labelLg(
-                                  color: AppColors.onSurface,
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Profile Address',
+                                        style: FoamText.labelSm(
+                                          color: AppColors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        authProvider.addressStreet,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: FoamText.titleMd(
+                                          color: AppColors.onSurface,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 12),
+                                Material(
+                                  color: AppColors.primaryTint,
+                                  borderRadius: FoamRadius.allMd,
+                                  child: InkWell(
+                                    borderRadius: FoamRadius.allMd,
+                                    onTap: () {
+                                      setState(() {
+                                        selectedAddress =
+                                            authProvider.addressStreet;
+                                        _addressController.text =
+                                            authProvider.addressStreet;
+                                        _addressSuggestions = [];
+                                      });
+                                      _saveCurrentDetails();
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 16, vertical: 8),
+                                      child: Text(
+                                        'Use',
+                                        style: FoamText.labelMd(
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            setState(() {
-                              selectedAddress = authProvider.addressStreet;
-                              _addressController.text =
-                                  authProvider.addressStreet;
-                              _addressSuggestions = [];
-                            });
-                            _saveCurrentDetails();
-                          },
-                          child: Text(
-                            'Use',
-                            style: FoamText.labelLg(
-                              color: AppColors.primary,
+                          const SizedBox(height: 12),
+                        ],
+
+                        // Auto-Detect Location Button
+                        Material(
+                          color: AppColors.primaryTint,
+                          borderRadius: FoamRadius.allMd,
+                          child: InkWell(
+                            borderRadius: FoamRadius.allMd,
+                            onTap:
+                                _isDetectingLocation ? null : _handleAutoDetect,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 20),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (_isDetectingLocation)
+                                    const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.primary,
+                                      ),
+                                    )
+                                  else
+                                    const Icon(
+                                      Icons.my_location,
+                                      color: AppColors.primary,
+                                      size: 18,
+                                    ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    _isDetectingLocation
+                                        ? 'Detecting current location...'
+                                        : 'Auto-detect My Location',
+                                    style: FoamText.labelLg(
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
 
-                // Auto-Detect Location Button
-                InkWell(
-                  onTap: _isDetectingLocation ? null : _handleAutoDetect,
-                  borderRadius: FoamRadius.all,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 12, horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryTint,
-                      borderRadius: FoamRadius.all,
-                      border: Border.all(
-                        color: AppColors.aquaCyan.withValues(alpha: 0.25),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (_isDetectingLocation)
-                          const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.primary,
-                            ),
-                          )
-                        else
-                          const Icon(
-                            Icons.my_location,
-                            color: AppColors.primary,
-                            size: 17,
+                        const SizedBox(height: 12),
+
+                        // Search or Enter Address
+                        TextField(
+                          controller: _addressController,
+                          style: FoamText.bodyMd(
+                            color: AppColors.onSurface,
                           ),
-                        const SizedBox(width: 8),
-                        Text(
-                          _isDetectingLocation
-                              ? 'Detecting current location...'
-                              : 'Auto-detect My Location',
-                          style: FoamText.labelLg(
-                            color: AppColors.primary,
+                          decoration: InputDecoration(
+                            hintText: 'Type street or house address...',
+                            hintStyle: FoamText.bodyMd(
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                            prefixIcon: const Padding(
+                              padding: EdgeInsets.only(left: 16, right: 8),
+                              child: Icon(
+                                Icons.location_on,
+                                size: 20,
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                            ),
+                            prefixIconConstraints: const BoxConstraints(
+                                minWidth: 0, minHeight: 0),
+                            suffixIcon: _addressController.text.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.clear,
+                                        size: 18,
+                                        color: AppColors.onSurfaceVariant),
+                                    onPressed: () {
+                                      setState(() {
+                                        _addressController.clear();
+                                        _addressSuggestions =
+                                            <AddressSuggestion>[];
+                                        selectedAddress =
+                                            authProvider.addressStreet;
+                                      });
+                                      _saveCurrentDetails();
+                                    },
+                                  )
+                                : null,
+                            filled: true,
+                            fillColor: AppColors.surfaceContainerLow,
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 16),
+                            border: OutlineInputBorder(
+                              borderRadius: FoamRadius.allMd,
+                              borderSide: BorderSide.none,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: FoamRadius.allMd,
+                              borderSide: BorderSide.none,
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: FoamRadius.allMd,
+                              borderSide: const BorderSide(
+                                  color: AppColors.primary, width: 2),
+                            ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                // Search or Enter Address
-                TextField(
-                  controller: _addressController,
-                  style: FoamText.bodyMd(
-                    color: AppColors.onSurface,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Type street or house address...',
-                    hintStyle: FoamText.bodyMd(
-                      color: AppColors.onSurfaceVariant,
-                    ),
-                    prefixIcon: const Icon(
-                      Icons.search,
-                      size: 20,
-                      color: AppColors.onSurfaceVariant,
-                    ),
-                    suffixIcon: _addressController.text.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear,
-                                size: 18,
-                                color: AppColors.onSurfaceVariant),
-                            onPressed: () {
-                              setState(() {
-                                _addressController.clear();
-                                _addressSuggestions = <AddressSuggestion>[];
-                                selectedAddress = authProvider.addressStreet;
-                              });
-                              _saveCurrentDetails();
-                            },
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: AppColors.surfaceContainerLowest,
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: FoamRadius.all,
-                      borderSide:
-                          const BorderSide(color: AppColors.outlineVariant),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: FoamRadius.all,
-                      borderSide:
-                          const BorderSide(color: AppColors.outlineVariant),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: FoamRadius.all,
-                      borderSide: const BorderSide(
-                          color: AppColors.primary, width: 1.2),
-                    ),
-                  ),
-                ),
 
                 if (_isSearchingSuggestions) ...[
                   Padding(
@@ -672,314 +894,72 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                   ),
                 ],
 
-                const SizedBox(height: 22),
+                        const SizedBox(height: 24),
 
-                // 2. Schedule Section
-                Text(
-                  'Pickup Schedule',
-                  style: FoamText.titleMd(
-                    color: AppColors.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 8),
+                        // 2. Schedule Section
+                        _sectionTitle('Pickup Schedule'),
+                        const SizedBox(height: 12),
+                        _infoCard(
+                          icon: Icons.calendar_today,
+                          title: DateFormat('EEEE, MMMM d, yyyy')
+                              .format(selectedDate),
+                          subtitle: 'Tap to choose pickup day',
+                          onTap: () => _selectDate(context),
+                        ),
 
-                // Pickup Date Picker Card
-                InkWell(
-                  onTap: () => _selectDate(context),
-                  borderRadius: FoamRadius.allLg,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerLowest,
-                      borderRadius: FoamRadius.allLg,
-                      border: Border.all(color: AppColors.outlineVariant),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primaryTint,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.calendar_today_rounded,
-                            size: 18,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                DateFormat('EEEE, MMMM d, yyyy')
-                                    .format(selectedDate),
-                                style: FoamText.labelLg(
-                                  color: AppColors.onSurface,
-                                ),
+                        const SizedBox(height: 24),
+
+                        // Pickup Time Window
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _sectionTitle('Pickup Time Window'),
+                            ),
+                            Text(
+                              'Optional',
+                              style: FoamText.labelSm(
+                                color: AppColors.onSurfaceVariant,
                               ),
-                              Text(
-                                'Tap to choose pickup day',
-                                style: FoamText.labelMd(
-                                  color: AppColors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const Icon(Icons.arrow_forward_ios_rounded,
-                            size: 13, color: AppColors.onSurfaceVariant),
+                        const SizedBox(height: 12),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: _timeSlotCard(isStart: true)),
+                            const SizedBox(width: 12),
+                            Expanded(child: _timeSlotCard(isStart: false)),
+                          ],
+                        ),
+
+                        const SizedBox(height: 24),
+
+                        // Estimated Delivery Date
+                        _sectionTitle('Estimated Delivery Date'),
+                        const SizedBox(height: 12),
+                        _infoCard(
+                          icon: Icons.local_shipping,
+                          title: deliveryDate != null
+                              ? DateFormat('EEEE, MMMM d, yyyy')
+                                  .format(deliveryDate!)
+                              : 'Select estimated delivery date',
+                          subtitle: deliveryDate != null
+                              ? 'Tap to change delivery date'
+                              : 'Optional standard 2-day return',
+                          onTap: () => _selectDeliveryDate(context),
+                        ),
                       ],
                     ),
                   ),
                 ),
-
-                const SizedBox(height: 12),
-
-                // Pickup Time Window
-                Text(
-                  'Pickup Time Window (optional)',
-                  style: FoamText.labelMd(
-                    color: AppColors.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => _selectTime(context, true),
-                        borderRadius: FoamRadius.all,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceContainerLowest,
-                            borderRadius: FoamRadius.all,
-                            border: Border.all(
-                                color: AppColors.outlineVariant),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.access_time_rounded,
-                                  size: 16, color: AppColors.primary),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  fromTime != null
-                                      ? fromTime!.format(context)
-                                      : 'Start Time',
-                                  style: FoamText.labelLg(
-                                    color: fromTime != null
-                                        ? AppColors.onSurface
-                                        : AppColors.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => _selectTime(context, false),
-                        borderRadius: FoamRadius.all,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceContainerLowest,
-                            borderRadius: FoamRadius.all,
-                            border: Border.all(
-                                color: AppColors.outlineVariant),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.access_time_filled_rounded,
-                                  size: 16, color: AppColors.primary),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  toTime != null
-                                      ? toTime!.format(context)
-                                      : 'End Time',
-                                  style: FoamText.labelLg(
-                                    color: toTime != null
-                                        ? AppColors.onSurface
-                                        : AppColors.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 14),
-
-                // Delivery Date (Optional)
-                Text(
-                  'Estimated Delivery Date',
-                  style: FoamText.labelMd(
-                    color: AppColors.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                InkWell(
-                  onTap: () => _selectDeliveryDate(context),
-                  borderRadius: FoamRadius.allLg,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerLowest,
-                      borderRadius: FoamRadius.allLg,
-                      border: Border.all(color: AppColors.outlineVariant),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFE8F8EE),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.local_shipping_outlined,
-                            size: 18,
-                            color: Color(0xFF16A34A),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                deliveryDate != null
-                                    ? DateFormat('EEEE, MMMM d, yyyy')
-                                        .format(deliveryDate!)
-                                    : 'Select estimated delivery date',
-                                style: FoamText.labelLg(
-                                  color: deliveryDate != null
-                                      ? AppColors.onSurface
-                                      : AppColors.onSurfaceVariant,
-                                ),
-                              ),
-                              Text(
-                                deliveryDate != null
-                                    ? 'Tap to change delivery date'
-                                    : 'Optional standard 2-day return',
-                                style: FoamText.labelMd(
-                                  color: AppColors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.arrow_forward_ios_rounded,
-                            size: 13, color: AppColors.onSurfaceVariant),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 22),
-
-                // Order Summary Card
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLowest,
-                    borderRadius: FoamRadius.allLg,
-                    border: Border.all(color: AppColors.outlineVariant),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Total to Pay',
-                            style: FoamText.labelLg(
-                              color: AppColors.onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            widget.noFolding
-                                ? 'No Folding'
-                                : 'Standard Care Included',
-                            style: FoamText.labelMd(
-                              color: AppColors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        '₦${currencyFormatter.format(effectiveAmount)}',
-                        style: FoamText.titleLg(
-                          color: AppColors.primary,
-                        ).copyWith(fontWeight: FontWeight.w800),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 26),
-
-                // Pay Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 53,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.onPrimary,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: FoamRadius.all,
-                      ),
-                    ),
-                    onPressed: isLoading ? null : _handlePayment,
-                    child: isLoading
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              color: AppColors.onPrimary,
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : Text(
-                            'Pay ₦${currencyFormatter.format(effectiveAmount)}',
-                            style: FoamText.titleMd(
-                              color: AppColors.onPrimary,
-                            ),
-                          ),
-                  ),
-                ),
-                const SizedBox(height: 24),
+                _buildFooter(effectiveAmount, currencyFormatter),
               ],
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
   }
 
   Future<void> _handlePayment() async {

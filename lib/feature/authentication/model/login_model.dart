@@ -26,7 +26,9 @@ import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
 import 'package:foam_mobile/feature/rider/models/rider_models.dart';
 import 'package:foam_mobile/feature/rider/views/rider_dashboard_screen.dart';
 import 'package:foam_mobile/feature/authentication/view/verify_pages/verification_screen.dart';
+import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
 import 'package:foam_mobile/feature/service_provider/views/sp_main_screen.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_registration_screen.dart';
 
 class LoginClass {
   static Future<void> login(BuildContext context, String email, String password,
@@ -226,8 +228,20 @@ class LoginClass {
 
       if (user["role"] == 'SERVICE_PROVIDER' || authProvider.isServiceProvider) {
         AppFullScreenLoader.hide(context);
+        final spProvider =
+            Provider.of<ServiceProviderProvider>(context, listen: false);
+        await spProvider.fetchProfile();
+        final spProfile = spProvider.profile;
+        final String spTarget;
+        if (spProfile == null) {
+          spTarget = SPRegistrationScreen.id;
+        } else if (spProfile.isApproved) {
+          spTarget = SPMainScreen.id;
+        } else {
+          spTarget = VendorPendingVerificationScreen.id;
+        }
         Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(
-          SPMainScreen.id,
+          spTarget,
           (Route<dynamic> route) => false,
         );
         return;

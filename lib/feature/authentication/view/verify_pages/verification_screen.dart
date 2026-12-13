@@ -194,8 +194,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
                             // Resend action
                             Center(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
+                              child: Wrap(
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 6,
                                 children: [
                                   Text(
                                     'Didn\'t receive a code?',
@@ -203,7 +205,6 @@ class _VerificationScreenState extends State<VerificationScreen> {
                                       color: AppColors.onSurfaceVariant,
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
                                   if (resending)
                                     const Padding(
                                       padding: EdgeInsets.symmetric(
@@ -245,8 +246,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
                             const SizedBox(height: 24),
 
                             // Footer
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 6,
                               children: [
                                 Text(
                                   'Don\'t have an account?',
@@ -254,7 +257,6 @@ class _VerificationScreenState extends State<VerificationScreen> {
                                     color: AppColors.onSurfaceVariant,
                                   ),
                                 ),
-                                const SizedBox(width: 6),
                                 GestureDetector(
                                   onTap: () => Navigator.of(context)
                                       .pushNamed(SignUpPage0.id),

@@ -3,10 +3,14 @@ import 'package:foam_mobile/core/Screens/billing/billing_screen.dart';
 import 'package:foam_mobile/core/Screens/help/help_screen.dart';
 import 'package:foam_mobile/core/Screens/home/services_screen/views/services_screen.dart';
 import 'package:foam_mobile/core/Screens/profile/profile_screen.dart';
+import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
 import 'package:foam_mobile/feature/authentication/model/log_out_model.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:foam_mobile/widgets/drawer_tile.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/widgets/safe_network_image.dart';
+import 'package:provider/provider.dart';
+
+/// App version shown in the drawer footer (kept in sync with pubspec.yaml).
+const String _appVersion = '1.0.1';
 
 class MyDrawer extends StatelessWidget {
   final String firstName;
@@ -20,48 +24,61 @@ class MyDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AuthProvider auth = context.watch<AuthProvider>();
+    final Size screenSize = MediaQuery.sizeOf(context);
+
+    final String fullName = <String>[firstName, auth.lastName]
+        .map((String part) => part.trim())
+        .where((String part) => part.isNotEmpty)
+        .join(' ');
+    final String email = auth.email.trim();
+    final String initials = _initials(firstName, auth.lastName);
+
     void showLogOutMessage(String message) {
       showDialog(
         context: context,
-        builder: (context) {
+        builder: (dialogContext) {
           return AlertDialog(
-            backgroundColor: AppColors.primaryBackgroundColor,
+            backgroundColor: AppColors.surfaceContainerLowest,
+            shape: RoundedRectangleBorder(borderRadius: FoamRadius.allXl),
+            contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   message,
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                    color: Colors.black,
-                  ),
+                  textAlign: TextAlign.center,
+                  style: FoamText.titleLg(color: AppColors.onSurface),
                 ),
-                AppSpaces.verticalSpace40,
+                const SizedBox(height: 24),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    DecisionButton(
-                      text: 'Cancel',
-                      color: AppColors.primaryBackgroundColor,
-                      fontSize: 15,
-                      border: false,
-                      onPressed: () => Navigator.pop(context),
+                    Expanded(
+                      child: DecisionButton(
+                        text: 'Cancel',
+                        color: AppColors.surfaceContainerLowest,
+                        fontSize: 15,
+                        border: false,
+                        onPressed: () => Navigator.pop(dialogContext),
+                      ),
                     ),
-                    DecisionButton(
-                      text: 'Log Out',
-                      color: AppColors.blackAccentColor,
-                      fontSize: 15,
-                      border: true,
-                      onPressed: () {
-                        LogoutClass.logOut(
-                          context,
-                          scaffoldKey,
-                        );
-                      },
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: DecisionButton(
+                        text: 'Log Out',
+                        color: AppColors.primary,
+                        fontSize: 15,
+                        border: true,
+                        onPressed: () {
+                          LogoutClass.logOut(
+                            dialogContext,
+                            scaffoldKey,
+                          );
+                        },
+                      ),
                     ),
                   ],
-                )
+                ),
               ],
             ),
           );
@@ -70,120 +87,292 @@ class MyDrawer extends StatelessWidget {
     }
 
     return Drawer(
-      backgroundColor: AppColors.primaryBackgroundColor,
-      child: SingleChildScrollView(
+      width: (screenSize.width * 0.8).clamp(0.0, 320.0).toDouble(),
+      elevation: 0,
+      backgroundColor: AppColors.surfaceContainerLowest,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.horizontal(
+          right: Radius.circular(FoamRadius.sheet),
+        ),
+      ),
+      child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.only(bottom: 100.0),
+          padding: const EdgeInsets.all(24),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Column(
+              // Header: avatar, name/email and close action.
+              Row(
                 children: [
-                  AppSpaces.verticalSpace100,
-                  //header sec
-                  Padding(
-                    padding: const EdgeInsets.only(left: 20),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Container(
+                    width: 44,
+                    height: 44,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primaryTint,
+                      shape: BoxShape.circle,
+                    ),
+                    child: SafeNetworkImage(
+                      imageUrl: auth.avatarUrl,
+                      width: 44,
+                      height: 44,
+                      fit: BoxFit.cover,
+                      shape: BoxShape.circle,
+                      fallbackBuilder: (_) => Center(
+                        child: Text(
+                          initials,
+                          style: FoamText.titleMd(color: AppColors.primary),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Hello $firstName',
-                          style: const TextStyle(
-                            fontSize: 20,
+                          fullName.isEmpty ? 'Friend' : fullName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              FoamText.headlineMd(color: AppColors.onSurface),
+                        ),
+                        if (email.isNotEmpty)
+                          Text(
+                            email,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: FoamText.labelSm(
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Semantics(
+                    button: true,
+                    label: 'Close navigation menu',
+                    child: InkWell(
+                      onTap: () => Navigator.pop(context),
+                      customBorder: const CircleBorder(),
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.surfaceContainerLowest,
+                          border: Border.all(
+                            color: AppColors.outlineVariant,
                           ),
                         ),
-                        IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: const Icon(
-                            Icons.close,
-                            size: 30,
+                        child: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: AppColors.outlineVariant,
+              ),
+              const SizedBox(height: 20),
+
+              // Navigation items.
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _DrawerNavItem(
+                        label: 'Profile',
+                        icon: Icons.person_outline_rounded,
+                        isActive: true,
+                        onTap: () => Navigator.pushReplacementNamed(
+                          context,
+                          ProfileScreen.id,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      _DrawerNavItem(
+                        label: 'Services',
+                        icon: Icons.local_offer_outlined,
+                        onTap: () => Navigator.of(context)
+                            .popAndPushNamed(ServicesScreen.id),
+                      ),
+                      const SizedBox(height: 4),
+                      _DrawerNavItem(
+                        label: 'Billing & Subscription',
+                        icon: Icons.credit_card_rounded,
+                        onTap: () => Navigator.popAndPushNamed(
+                          context,
+                          BillingScreen.id,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Container(
+                          height: 1,
+                          color: AppColors.outlineVariant,
+                        ),
+                      ),
+                      _DrawerNavItem(
+                        label: 'Settings',
+                        icon: Icons.settings_outlined,
+                        onTap: () => Navigator.pop(context),
+                      ),
+                      const SizedBox(height: 4),
+                      _DrawerNavItem(
+                        label: 'Help & Support',
+                        icon: Icons.help_outline_rounded,
+                        onTap: () => Navigator.popAndPushNamed(
+                          context,
+                          HelpScreen.id,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Footer: log out CTA and version.
+              const SizedBox(height: 16),
+              Material(
+                color: AppColors.primary,
+                borderRadius: FoamRadius.allMd,
+                child: InkWell(
+                  borderRadius: FoamRadius.allMd,
+                  onTap: () {
+                    showLogOutMessage('Are you Sure?');
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 24,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'Log Out',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: FoamText.labelLg(
+                              color: AppColors.onPrimary,
+                            ),
                           ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(
+                          Icons.logout_rounded,
+                          size: 18,
+                          color: AppColors.onPrimary,
                         ),
                       ],
                     ),
                   ),
-
-                  AppSpaces.verticalSpace40,
-
-                  //Profile tile sec
-                  DrawerTile(
-                    tile: 'Profile',
-                    leading: const Icon(Icons.person),
-                    onTap: () => Navigator.pushReplacementNamed(
-                        context, ProfileScreen.id),
-                  ),
-
-                  //settings tile sec
-                  DrawerTile(
-                    tile: 'Services',
-                    leading: const Icon(Icons.discount),
-                    onTap: () => Navigator.of(context)
-                        .popAndPushNamed(ServicesScreen.id),
-                  ),
-
-                  DrawerTile(
-                    tile: 'Billing & Subscription',
-                    leading: const Icon(Icons.credit_card_rounded),
-                    onTap: () =>
-                        Navigator.popAndPushNamed(context, BillingScreen.id),
-                  ),
-
-                  DrawerTile(
-                    tile: 'Setting',
-                    leading: const Icon(Icons.settings_outlined),
-                    onTap: () => Navigator.pop(context),
-                  ),
-
-                  DrawerTile(
-                    tile: 'Help',
-                    leading: const Icon(Icons.help_outline_sharp),
-                    onTap: () =>
-                        Navigator.popAndPushNamed(context, HelpScreen.id),
-                  ),
-                ],
+                ),
               ),
-
-              SizedBox(
-                height: MediaQuery.sizeOf(context).height / 7,
+              const SizedBox(height: 12),
+              Text(
+                'Foam · v$_appVersion',
+                textAlign: TextAlign.center,
+                style: FoamText.labelSm(
+                  color: AppColors.onSurfaceVariant,
+                ).copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
-         Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 25.0),
-  child: Material(
-    color: AppColors.secondaryBackgroundColor,
-    borderRadius: BorderRadius.circular(8),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: () {
-        showLogOutMessage('Are you Sure?');
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: 12.0,
-          horizontal: 24.0,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Log Out',
-              style: GoogleFonts.dmSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Icon(
-              Icons.logout,
-              size: 18,
-              color: AppColors.primaryBackgroundColor,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  ),
-) ],
+    );
+  }
+}
+
+String _initials(String first, String last) {
+  final String f = first.trim();
+  final String l = last.trim();
+  if (f.isNotEmpty && l.isNotEmpty) {
+    return '${f[0]}${l[0]}'.toUpperCase();
+  }
+  if (f.isNotEmpty) return f[0].toUpperCase();
+  if (l.isNotEmpty) return l[0].toUpperCase();
+  return 'U';
+}
+
+class _DrawerNavItem extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  const _DrawerNavItem({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.isActive = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color labelColor =
+        isActive ? AppColors.primary : AppColors.onSurface;
+    final Color chevronColor =
+        isActive ? AppColors.primary : AppColors.onSurfaceVariant;
+
+    return Material(
+      color: isActive ? AppColors.primaryTint : Colors.transparent,
+      borderRadius: FoamRadius.allXl,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: FoamRadius.allXl,
+        hoverColor: AppColors.primaryTint,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: isActive
+                      ? AppColors.surfaceContainerLowest
+                      : AppColors.surfaceContainerLow,
+                  borderRadius: FoamRadius.allLg,
+                ),
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FoamText.titleMd(color: labelColor),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Icon(
+                Icons.chevron_right,
+                size: 18,
+                color: chevronColor,
+              ),
+            ],
           ),
         ),
       ),
@@ -209,30 +398,33 @@ class DecisionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onPressed,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          vertical: 18.0,
-          horizontal: 20.0,
-        ),
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.blackAccentColor, width: 2.0),
-          color: color,
-          borderRadius: const BorderRadius.all(
-            Radius.circular(
-              8.0,
-            ),
+    final bool filled = border;
+
+    return Material(
+      color: color,
+      borderRadius: FoamRadius.all,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: FoamRadius.all,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            vertical: 14.0,
+            horizontal: 12.0,
           ),
-        ),
-        child: Text(
-          text,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: GoogleFonts.dmSans(
-            fontSize: fontSize,
-            fontWeight: FontWeight.w500,
-            color: border == true ? Colors.white : AppColors.blackAccentColor,
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: filled ? color : AppColors.outlineVariant,
+            ),
+            borderRadius: FoamRadius.all,
+          ),
+          child: Text(
+            text,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+            textAlign: TextAlign.center,
+            style: FoamText.labelLg(
+              color: filled ? AppColors.onPrimary : AppColors.primary,
+            ).copyWith(fontSize: fontSize),
           ),
         ),
       ),

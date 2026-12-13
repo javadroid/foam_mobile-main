@@ -327,10 +327,16 @@ class _BillingScreenState extends State<BillingScreen> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(64),
+          preferredSize:
+              Size.fromHeight(64 + MediaQuery.of(context).padding.top),
           child: Container(
             color: AppColors.background,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            padding: EdgeInsets.fromLTRB(
+              24,
+              MediaQuery.of(context).padding.top + 16,
+              24,
+              16,
+            ),
             child: Row(
               children: [
                 _buildHeaderIcon(

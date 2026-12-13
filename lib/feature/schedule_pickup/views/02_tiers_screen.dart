@@ -5,7 +5,7 @@ import 'package:foam_mobile/feature/schedule_pickup/models/customer_schedule_mod
 import 'package:foam_mobile/feature/schedule_pickup/views/04_store_page_screen.dart';
 import 'package:foam_mobile/widgets/app_skeleton_loader.dart';
 import 'package:foam_mobile/widgets/store_out_of_range_dialog.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class ScheduleTiersScreen extends StatefulWidget {
@@ -70,28 +70,44 @@ class _ScheduleTiersScreenState extends State<ScheduleTiersScreen> {
         provider.tiers.isNotEmpty ? provider.tiers : fallbackTiers;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Color(0xFF212828), size: 18),
-          onPressed: () => Navigator.pop(context),
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 24),
+          child: Center(
+            child: Material(
+              color: AppColors.surfaceContainerLowest,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => Navigator.pop(context),
+                child: const SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: Icon(
+                    Icons.arrow_back,
+                    size: 20,
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
+        titleSpacing: 12,
         title: Text(
           'Pick a price level',
-          style: GoogleFonts.dmSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF212828),
-          ),
+          style: FoamText.headlineMd(color: AppColors.onSurface),
         ),
         centerTitle: false,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -100,23 +116,23 @@ class _ScheduleTiersScreenState extends State<ScheduleTiersScreen> {
                   margin: const EdgeInsets.only(bottom: 16),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF2F2),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFFECACA)),
+                    color: AppColors.errorContainer,
+                    borderRadius: FoamRadius.all,
+                    border: Border.all(
+                      color: AppColors.error.withValues(alpha: 0.25),
+                    ),
                   ),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Icon(Icons.location_off_rounded,
-                          color: Color(0xFFDC2626), size: 20),
+                          color: AppColors.error, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'No partner stores found within ${provider.maxRadiusKm.toInt()} km of your location.',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF991B1B),
-                          ),
+                          style: FoamText.labelMd(color: AppColors.onErrorContainer)
+                              .copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -137,12 +153,7 @@ class _ScheduleTiersScreenState extends State<ScheduleTiersScreen> {
               else
                 Text(
                   provider.tierSubtitle,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w400,
-                    color: const Color(0xFF5E5E5E),
-                    height: 1.4,
-                  ),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 ),
 
               const SizedBox(height: 20),
@@ -155,7 +166,7 @@ class _ScheduleTiersScreenState extends State<ScheduleTiersScreen> {
               ] else
                 ...displayTiers.map(
                   (tier) => Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
+                    padding: const EdgeInsets.only(bottom: 12),
                     child: _buildTierCard(
                       context: context,
                       tierId: tier.id,
@@ -176,108 +187,106 @@ class _ScheduleTiersScreenState extends State<ScheduleTiersScreen> {
               Center(
                 child: Text(
                   "You'll see the store we matched you with before you pay.",
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    color: const Color(0xFF5E5E5E),
-                  ),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                   textAlign: TextAlign.center,
                 ),
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
               // Continue button
-              Container(
-                width: double.infinity,
-                height: 53,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF00AABC), Color(0xFFC5EFF3)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+              Material(
+                color: Colors.transparent,
+                child: Ink(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: AppColors.primaryGradient,
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
                     ),
+                    borderRadius: FoamRadius.allMd,
                   ),
-                  onPressed: () {
-                    if (!provider.hasStoresWithinMaxRadius) {
-                      StoreOutOfRangeDialog.showNoStoresNearby(
-                        context,
-                        maxRadiusKm: provider.maxRadiusKm,
-                        address: provider.pickupAddress,
-                      );
-                      return;
-                    }
+                  child: InkWell(
+                    borderRadius: FoamRadius.allMd,
+                    onTap: () {
+                      if (!provider.hasStoresWithinMaxRadius) {
+                        StoreOutOfRangeDialog.showNoStoresNearby(
+                          context,
+                          maxRadiusKm: provider.maxRadiusKm,
+                          address: provider.pickupAddress,
+                        );
+                        return;
+                      }
 
-                    final matched = selectedTier.matchedStore;
-                    if (matched != null) {
-                      final matchedStore = provider.nearbyStores.firstWhere(
-                        (s) => s.id == matched.id.toString(),
-                        orElse: () => NearbyStore(
-                          id: matched.id.toString(),
-                          name: matched.name,
-                          area: '',
-                          address: '',
-                          rating: matched.rating,
-                          distanceKm: matched.distanceKm,
-                          turnaroundDays: matched.turnaroundDays,
-                          turnaroundText:
-                              'Ready in ${matched.turnaroundDays} days',
-                          shirtStartingPrice: selectedTier.startingPrice,
+                      final matched = selectedTier.matchedStore;
+                      if (matched != null) {
+                        final matchedStore = provider.nearbyStores.firstWhere(
+                          (s) => s.id == matched.id.toString(),
+                          orElse: () => NearbyStore(
+                            id: matched.id.toString(),
+                            name: matched.name,
+                            area: '',
+                            address: '',
+                            rating: matched.rating,
+                            distanceKm: matched.distanceKm,
+                            turnaroundDays: matched.turnaroundDays,
+                            turnaroundText:
+                                'Ready in ${matched.turnaroundDays} days',
+                            shirtStartingPrice: selectedTier.startingPrice,
+                          ),
+                        );
+                        provider.selectStore(matchedStore);
+                      }
+                      if (provider.currentStore.id.isNotEmpty) {
+                        provider.loadStoreCatalog(
+                          storeId: provider.currentStore.id,
+                          silent: true,
+                        );
+                      }
+                      Navigator.pushNamed(
+                          context, CustomerStorePageScreen.id);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24, vertical: 16),
+                      child: Center(
+                        child: Text(
+                          'Continue with ${selectedTier.title}',
+                          textAlign: TextAlign.center,
+                          style: FoamText.labelLg(color: AppColors.onPrimary),
                         ),
-                      );
-                      provider.selectStore(matchedStore);
-                    }
-                    if (provider.currentStore.id.isNotEmpty) {
-                      provider.loadStoreCatalog(
-                        storeId: provider.currentStore.id,
-                        silent: true,
-                      );
-                    }
-                    Navigator.pushNamed(context, CustomerStorePageScreen.id);
-                  },
-                  child: Text(
-                    'Continue with ${selectedTier.title}',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                      letterSpacing: 0.6,
+                      ),
                     ),
                   ),
                 ),
               ),
               if (!provider.hasStoresWithinMaxRadius) ...[
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF00AABC)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    onPressed: () {
+                const SizedBox(height: 12),
+                Material(
+                  color: AppColors.surfaceContainerLowest,
+                  borderRadius: FoamRadius.allMd,
+                  child: InkWell(
+                    borderRadius: FoamRadius.allMd,
+                    onTap: () {
                       Navigator.pushNamed(context, ServicesScreen.id);
                     },
-                    icon: const Icon(Icons.cleaning_services_rounded,
-                        color: Color(0xFF00AABC), size: 18),
-                    label: Text(
-                      'Explore All Services',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF00AABC),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.cleaning_services_rounded,
+                              color: AppColors.primary, size: 18),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              'Explore All Services',
+                              style:
+                                  FoamText.labelLg(color: AppColors.primary),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -301,79 +310,76 @@ class _ScheduleTiersScreenState extends State<ScheduleTiersScreen> {
     String? badgeText,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE5F7F8) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color:
-                isSelected ? const Color(0xFF00AABC) : const Color(0xFFE4E4E4),
-            width: isSelected ? 1.4 : 0.8,
+    return Material(
+      color: isSelected
+          ? AppColors.primaryTint
+          : AppColors.surfaceContainerLowest,
+      borderRadius: FoamRadius.allXl,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: FoamRadius.allXl,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOut,
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            borderRadius: FoamRadius.allXl,
+            border: Border.all(
+              color: isSelected ? AppColors.primary : Colors.transparent,
+              width: 2,
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF212828),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FoamText.titleLg(color: AppColors.onSurface),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  priceText,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF212828),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      priceText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: FoamText.titleMd(color: AppColors.onSurface),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                metaText,
+                style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+              ),
+              if (badgeText != null) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Text(
+                    badgeText.toUpperCase(),
+                    style: FoamText.labelSm(color: AppColors.onPrimary)
+                        .copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.6),
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              metaText,
-              style: GoogleFonts.dmSans(
-                fontSize: 13,
-                fontWeight: FontWeight.w400,
-                color: const Color(0xFF5E5E5E),
-              ),
-            ),
-            if (badgeText != null) ...[
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF00AABC),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  badgeText,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );
