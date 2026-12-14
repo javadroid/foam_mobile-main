@@ -30,6 +30,11 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
   final _passwordController = TextEditingController();
   final _licenseController = TextEditingController();
   final _plateController = TextEditingController();
+  final _homeAddressController = TextEditingController();
+  final _guarantorNameController = TextEditingController();
+  final _guarantorPhoneController = TextEditingController();
+  final _guarantorRelationshipController = TextEditingController();
+  final _guarantorAddressController = TextEditingController();
   double _coverageLatitude = 4.8633;
   double _coverageLongitude = 7.0292;
   double _coverageRadiusKm = 5.0;
@@ -38,6 +43,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
   String _selectedVehicleType = 'Motorcycle';
   final List<String> _vehicleTypes = ['Motorcycle', 'Bicycle', 'Car', 'Van'];
   bool _isLoggedIn = false;
+  bool _obscurePassword = true;
 
   File? _profileImageFile;
   String? _profileImageUrl;
@@ -88,6 +94,11 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
     _passwordController.dispose();
     _licenseController.dispose();
     _plateController.dispose();
+    _homeAddressController.dispose();
+    _guarantorNameController.dispose();
+    _guarantorPhoneController.dispose();
+    _guarantorRelationshipController.dispose();
+    _guarantorAddressController.dispose();
 
     super.dispose();
   }
@@ -232,6 +243,11 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
       licenseNumber: _licenseController.text.trim().isNotEmpty
           ? _licenseController.text.trim()
           : null,
+      homeAddress: _homeAddressController.text.trim(),
+      guarantorName: _guarantorNameController.text.trim(),
+      guarantorPhone: _guarantorPhoneController.text.trim(),
+      guarantorRelationship: _guarantorRelationshipController.text.trim(),
+      guarantorAddress: _guarantorAddressController.text.trim(),
       coverageLatitude: _coverageLatitude,
       coverageLongitude: _coverageLongitude,
       coverageRadiusKm: _coverageRadiusKm,
@@ -556,15 +572,42 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                         const SizedBox(height: 8),
                         TextFormField(
                           controller: _passwordController,
-                          obscureText: true,
+                          obscureText: _obscurePassword,
                           style: FoamText.bodyLg(),
-                          decoration: _inputDecoration(hint: '••••••••'),
+                          decoration: _inputDecoration(
+                            hint: '••••••••',
+                            suffixIcon: IconButton(
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+                              tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                              icon: Icon(
+                                _obscurePassword ? AppIcons.visibilityOff : AppIcons.visibility,
+                                color: AppColors.onSurfaceVariant,
+                                size: 20,
+                              ),
+                              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                            ),
+                          ),
                           validator: (v) => (v == null || v.length < 6) ? 'Password must be at least 6 characters' : null,
                         ),
                       ],
+                      const SizedBox(height: 16),
+                      _fieldLabel('Home Address'),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _homeAddressController,
+                        maxLines: 2,
+                        style: FoamText.bodyLg(),
+                        decoration: _inputDecoration(hint: 'e.g. 12 Woji Road, G.R.A Phase 2, Port Harcourt'),
+                        validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your home address' : null,
+                      ),
                     ],
                   ),
                 ),
+
+                const SizedBox(height: 24),
+                // Guarantor / Referee
+                _buildGuarantorSection(),
 
                 const SizedBox(height: 24),
                 // Identity & Verification Documents
@@ -629,6 +672,65 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                 style: FoamText.labelLg(color: AppColors.onPrimary),
               ),
       ),
+    );
+  }
+
+  Widget _buildGuarantorSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader('Guarantor / Referee'),
+        const SizedBox(height: 12),
+        Text(
+          'Provide a guarantor who can vouch for you. Foam may contact them during verification.',
+          style: FoamText.bodyMd(),
+        ),
+        const SizedBox(height: 12),
+        _buildCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _fieldLabel('Guarantor Full Name'),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _guarantorNameController,
+                style: FoamText.bodyLg(),
+                decoration: _inputDecoration(hint: 'e.g. Ngozi Okafor'),
+                validator: (v) => (v == null || v.trim().isEmpty) ? "Enter your guarantor's full name" : null,
+              ),
+              const SizedBox(height: 16),
+              _fieldLabel('Guarantor Phone Number'),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _guarantorPhoneController,
+                keyboardType: TextInputType.phone,
+                style: FoamText.bodyLg(),
+                decoration: _inputDecoration(hint: '+234 801 234 5678'),
+                validator: (v) => (v == null || v.trim().length < 10) ? 'Enter a valid guarantor phone number' : null,
+              ),
+              const SizedBox(height: 16),
+              _fieldLabel('Relationship to Rider'),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _guarantorRelationshipController,
+                style: FoamText.bodyLg(),
+                decoration: _inputDecoration(hint: 'e.g. Brother, Friend, Colleague'),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your relationship with the guarantor' : null,
+              ),
+              const SizedBox(height: 16),
+              _fieldLabel('Guarantor Address'),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _guarantorAddressController,
+                maxLines: 2,
+                style: FoamText.bodyLg(),
+                decoration: _inputDecoration(hint: "e.g. 8 Rumuola Road, Port Harcourt"),
+                validator: (v) => (v == null || v.trim().isEmpty) ? "Enter your guarantor's address" : null,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

@@ -25,6 +25,11 @@ class RiderProfile {
   final String vehicleType;
   final String? vehiclePlate;
   final String? licenseNumber;
+  final String? homeAddress;
+  final String? guarantorName;
+  final String? guarantorPhone;
+  final String? guarantorRelationship;
+  final String? guarantorAddress;
   final double? coverageLatitude;
   final double? coverageLongitude;
   final double coverageRadiusKm;
@@ -46,6 +51,11 @@ class RiderProfile {
     this.vehicleType = 'MOTORCYCLE',
     this.vehiclePlate,
     this.licenseNumber,
+    this.homeAddress,
+    this.guarantorName,
+    this.guarantorPhone,
+    this.guarantorRelationship,
+    this.guarantorAddress,
     this.coverageLatitude,
     this.coverageLongitude,
     this.coverageRadiusKm = 10.0,
@@ -74,6 +84,11 @@ class RiderProfile {
       vehicleType: json['vehicleType']?.toString() ?? 'MOTORCYCLE',
       vehiclePlate: json['vehiclePlate']?.toString(),
       licenseNumber: json['licenseNumber']?.toString(),
+      homeAddress: json['homeAddress']?.toString(),
+      guarantorName: json['guarantorName']?.toString(),
+      guarantorPhone: json['guarantorPhone']?.toString(),
+      guarantorRelationship: json['guarantorRelationship']?.toString(),
+      guarantorAddress: json['guarantorAddress']?.toString(),
       coverageLatitude: json['coverageLatitude'] != null
           ? double.tryParse(json['coverageLatitude'].toString())
           : null,
