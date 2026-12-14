@@ -8,14 +8,11 @@ class MyMessageHandler {
     scaffoldKey.currentState!.showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 2),
-        backgroundColor: AppColors.primaryAccentColor,
+        backgroundColor: AppColors.inverseSurface,
         content: Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 18,
-            color: Colors.white,
-          ),
+          style: FoamText.bodyLg(color: AppColors.inverseOnSurface),
         ),
       ),
     );

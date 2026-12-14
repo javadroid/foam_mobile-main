@@ -119,7 +119,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         child: InkWell(
                           customBorder: const CircleBorder(),
                           onTap: _goBack,
-                          child: const SizedBox(
+                          child: SizedBox(
                             width: 32,
                             height: 32,
                             child: Icon(Icons.arrow_back_rounded,
@@ -270,7 +270,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Container(
             width: 80,
             height: 80,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.primaryTint,
               shape: BoxShape.circle,
             ),

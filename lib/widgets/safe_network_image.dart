@@ -204,10 +204,10 @@ class _SafeNetworkImageState extends State<SafeNetworkImage> {
           Container(
             width: widget.width,
             height: widget.height,
-            color: const Color(0xFFF1F5F9),
-            child: const Icon(
+            color: AppColors.surfaceContainerLow,
+            child: Icon(
               Icons.image_not_supported_outlined,
-              color: Colors.grey,
+              color: AppColors.onSurfaceVariant,
             ),
           );
     } else if (_isLoading && _bytes == null) {
@@ -215,7 +215,7 @@ class _SafeNetworkImageState extends State<SafeNetworkImage> {
           Container(
             width: widget.width,
             height: widget.height,
-            color: const Color(0xFFF1F5F9),
+            color: AppColors.surfaceContainerLow,
             child: const Center(
               child: SizedBox(
                 width: 18,

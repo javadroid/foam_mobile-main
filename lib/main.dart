@@ -16,6 +16,8 @@ import 'package:foam_mobile/feature/wallet/controller/wallet_provider.dart';
 import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
 import 'package:foam_mobile/feature/cleaning/controller/cleaning_customer_provider.dart';
 import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
+import 'package:foam_mobile/feature/disputes/controller/dispute_provider.dart';
+import 'package:foam_mobile/theme/theme.dart';
 import 'package:foam_mobile/theme/theme_main_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -80,6 +82,9 @@ void main() async {
         ChangeNotifierProvider(
           create: (_) => ServiceProviderProvider(),
         ),
+        ChangeNotifierProvider(
+          create: (_) => DisputeProvider(),
+        ),
       ],
       child: const MyApp(),
     ),
@@ -102,7 +107,9 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Foam',
-      theme: mainProvider.themeData,
+      theme: lightMode,
+      darkTheme: darkMode,
+      themeMode: mainProvider.themeMode,
       themeAnimationCurve: Curves.decelerate,
       themeAnimationDuration: const Duration(milliseconds: 500),
       navigatorKey: AppRouter.navigatorKey,

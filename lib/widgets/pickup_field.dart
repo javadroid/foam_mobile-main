@@ -29,13 +29,11 @@ class _PickupTextFieldState extends State<PickupTextField> {
       child: TextField(
         enabled: false,
         decoration: InputDecoration(
-          border: const OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.transparent),
-            borderRadius: BorderRadius.all(
-              Radius.circular(12.0),
-            ),
+          border: OutlineInputBorder(
+            borderSide: BorderSide.none,
+            borderRadius: FoamRadius.all,
           ),
-          fillColor: AppColors.shadeGreyAccentColor,
+          fillColor: AppColors.surfaceContainerLow,
           filled: true,
           prefixIcon: widget.isLink
               ? null
@@ -45,12 +43,11 @@ class _PickupTextFieldState extends State<PickupTextField> {
                   ),
                   child: Icon(
                     widget.prefixIcon,
+                    color: AppColors.onSurfaceVariant,
                   ),
                 ),
           hintText: widget.hinText,
-          hintStyle: Constants.subHeadingStyle.copyWith(
-            fontSize: MediaQuery.sizeOf(context).height / 58,
-          ),
+          hintStyle: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
           suffixIcon: widget.isLink
               ? Transform.rotate(
                   angle: 0,
@@ -59,7 +56,7 @@ class _PickupTextFieldState extends State<PickupTextField> {
                     icon: const Icon(
                       Icons.edit,
                     ),
-                    color: Colors.grey[800],
+                    color: AppColors.onSurfaceVariant,
                   ),
                 )
               : Padding(
@@ -69,9 +66,7 @@ class _PickupTextFieldState extends State<PickupTextField> {
                   ),
                   child: Text(
                     widget.suffixText!,
-                    style: Constants.subHeadingStyle.copyWith(
-                      fontSize: MediaQuery.sizeOf(context).height / 58,
-                    ),
+                    style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
                   ),
                 ),
         ),

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/store_setup/vendor_store_details_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
+import 'package:foam_mobile/widgets/foam_back_scope.dart';
 import 'package:provider/provider.dart';
 
 class VendorApprovedScreen extends StatelessWidget {
@@ -29,8 +30,9 @@ class VendorApprovedScreen extends StatelessWidget {
     final last4 =
         accNum.length >= 4 ? accNum.substring(accNum.length - 4) : '4821';
 
-    return Scaffold(
-      backgroundColor: Colors.white,
+    return FoamBackScope(
+      child: Scaffold(
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16.0, 36.0, 16.0, 32.0),
@@ -41,17 +43,18 @@ class VendorApprovedScreen extends StatelessWidget {
               Container(
                 width: 88,
                 height: 88,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF00AABC),
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   '✓',
-                  style: GoogleFonts.dmSans(
+                  style: FoamText.headlineLg(
+                    color: AppColors.onPrimary,
+                  ).copyWith(
                     fontSize: 40,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
                     height: 1.0,
                   ),
                 ),
@@ -61,23 +64,18 @@ class VendorApprovedScreen extends StatelessWidget {
               // Title
               Text(
                 '$businessName is verified',
-                style: GoogleFonts.dmSans(
-                  color: const Color(0xFF212828),
-                  fontSize: 31,
-                  fontWeight: FontWeight.w500,
-                  height: 1.2,
-                ),
+                style: FoamText.headlineLg(
+                  color: AppColors.onSurface,
+                ).copyWith(height: 1.2, fontSize: 31),
               ),
               const SizedBox(height: 10),
 
               // Subtitle
               Text(
                 'Your wallet is ready and payouts go to $bankName •••• $last4. Next, set up your first branch so customers can find you.',
-                style: GoogleFonts.dmSans(
-                  color: const Color(0xFF5E5E5E),
-                  fontSize: 16,
-                  height: 1.45,
-                ),
+                style: FoamText.bodyLg(
+                  color: AppColors.onSurfaceVariant,
+                ).copyWith(height: 1.45, fontSize: 16),
               ),
               const SizedBox(height: 32),
 
@@ -87,7 +85,7 @@ class VendorApprovedScreen extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5F7F8),
+                  color: AppColors.primaryTint,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(
@@ -119,11 +117,8 @@ class VendorApprovedScreen extends StatelessWidget {
                 height: 53,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF00AABC),
-                      Color(0xFFC5EFF3),
-                    ],
+                  gradient: LinearGradient(
+                    colors: AppColors.primaryGradient,
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                   ),
@@ -144,10 +139,11 @@ class VendorApprovedScreen extends StatelessWidget {
                     child: Center(
                       child: Text(
                         'Create your first branch',
-                        style: GoogleFonts.dmSans(
+                        style: FoamText.titleLg(
+                          color: AppColors.onPrimary,
+                        ).copyWith(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
                           letterSpacing: 1.44,
                         ),
                       ),
@@ -158,6 +154,7 @@ class VendorApprovedScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -171,9 +168,9 @@ class VendorApprovedScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 14.0),
       decoration: BoxDecoration(
         border: hasDivider
-            ? const Border(
+            ? Border(
                 bottom: BorderSide(
-                  color: Color(0xFFC5EFF3),
+                  color: AppColors.outlineVariant,
                   width: 0.8,
                 ),
               )
@@ -183,20 +180,16 @@ class VendorApprovedScreen extends StatelessWidget {
         children: [
           Text(
             number,
-            style: GoogleFonts.dmMono(
-              fontSize: 13,
-              fontWeight: FontWeight.normal,
-              color: const Color(0xFF00AABC),
+            style: FoamText.monoMd(
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               title,
-              style: GoogleFonts.dmSans(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF212828),
+              style: FoamText.titleLg(
+                color: AppColors.onSurface,
               ),
             ),
           ),

@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:foam_mobile/core/hive/hive.dart';
 import 'package:foam_mobile/feature/rider/models/rider_models.dart';
@@ -63,6 +62,28 @@ class RiderProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Clear the whole rider session (sign out).
+  void clearSession() {
+    _currentRider = null;
+    _token = null;
+    _currentActiveRide = null;
+    _availableRides = [];
+    _history = [];
+    _transactions = [];
+    _walletBalance = 0.0;
+    _reviews = [];
+    _ratingSummary = const RatingSummary();
+    _errorMessage = null;
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  /// Drop a stale local active ride without touching the backend.
+  void discardActiveRide() {
+    _currentActiveRide = null;
+    notifyListeners();
+  }
+
   void setCurrentRiderForTesting(RiderProfile profile, {String? token}) {
     _currentRider = profile;
     _token = token ?? 'mock_rider_token';
@@ -121,8 +142,8 @@ class RiderProvider extends ChangeNotifier {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => const Center(
-        child: CircularProgressIndicator(color: Color(0xFF00AABC)),
+      builder: (ctx) => Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
       ),
     );
 
@@ -142,11 +163,11 @@ class RiderProvider extends ChangeNotifier {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             title: Row(
               children: [
-                const Icon(Icons.hourglass_top_rounded, color: Color(0xFFFFA000), size: 28),
+                Icon(Icons.hourglass_top_rounded, color: AppColors.tertiary, size: 28),
                 const SizedBox(width: 8),
                 Text(
                   'Application Pending',
-                  style: GoogleFonts.dmSans(fontWeight: FontWeight.bold, fontSize: 18),
+                  style: FoamText.titleLg(),
                 ),
               ],
             ),
@@ -156,19 +177,19 @@ class RiderProvider extends ChangeNotifier {
               children: [
                 Text(
                   'Your rider application has been received and is currently under administrative review.',
-                  style: GoogleFonts.dmSans(fontSize: 14, color: const Color(0xFF212828)),
+                  style: FoamText.bodyLg(),
                 ),
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8E1),
+                    color: AppColors.tertiaryContainer,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFFFECB3)),
+                    border: Border.all(color: AppColors.onTertiaryContainer),
                   ),
                   child: Text(
                     'Once approved by Foam Administrators, dispatch broadcast rides will become available to accept.',
-                    style: GoogleFonts.dmSans(fontSize: 12, color: const Color(0xFF795548)),
+                    style: FoamText.bodyMd(color: AppColors.onTertiaryContainer),
                   ),
                 ),
               ],
@@ -176,11 +197,11 @@ class RiderProvider extends ChangeNotifier {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text('Dismiss', style: GoogleFonts.dmSans(color: Colors.black54)),
+                child: Text('Dismiss', style: FoamText.labelMd(color: AppColors.onSurfaceVariant)),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00AABC),
+                  backgroundColor: AppColors.primary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
                 onPressed: () {
@@ -189,7 +210,7 @@ class RiderProvider extends ChangeNotifier {
                 },
                 child: Text(
                   'View Dashboard',
-                  style: GoogleFonts.dmSans(color: Colors.white, fontWeight: FontWeight.bold),
+                  style: FoamText.titleMd(color: AppColors.onPrimary),
                 ),
               ),
             ],
@@ -202,26 +223,26 @@ class RiderProvider extends ChangeNotifier {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             title: Row(
               children: [
-                const Icon(Icons.cancel_rounded, color: Colors.redAccent, size: 28),
+                Icon(Icons.cancel_rounded, color: AppColors.error, size: 28),
                 const SizedBox(width: 8),
                 Text(
                   'Application Declined',
-                  style: GoogleFonts.dmSans(fontWeight: FontWeight.bold, fontSize: 18),
+                  style: FoamText.titleLg(),
                 ),
               ],
             ),
             content: Text(
               'Your rider application was not approved. You can review your details and re-apply.',
-              style: GoogleFonts.dmSans(fontSize: 14, color: const Color(0xFF212828)),
+              style: FoamText.bodyLg(),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text('Close', style: GoogleFonts.dmSans(color: Colors.black54)),
+                child: Text('Close', style: FoamText.labelMd(color: AppColors.onSurfaceVariant)),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00AABC),
+                  backgroundColor: AppColors.primary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
                 onPressed: () {
@@ -230,7 +251,7 @@ class RiderProvider extends ChangeNotifier {
                 },
                 child: Text(
                   'Update & Reapply',
-                  style: GoogleFonts.dmSans(color: Colors.white, fontWeight: FontWeight.bold),
+                  style: FoamText.titleMd(color: AppColors.onPrimary),
                 ),
               ),
             ],
@@ -626,13 +647,11 @@ class RiderProvider extends ChangeNotifier {
         notifyListeners();
         return false;
       }
-    } catch (_) {
-      // Local fallback for offline demo
-      _currentActiveRide = ActiveRide.fromAvailable(ride);
-      _availableRides.removeWhere((r) => r.id == ride.id);
+    } catch (e) {
+      _errorMessage = 'Could not reach the server. Ride was not accepted: $e';
       _isLoading = false;
       notifyListeners();
-      return true;
+      return false;
     }
   }
 
@@ -662,6 +681,14 @@ class RiderProvider extends ChangeNotifier {
         _isLoading = false;
         notifyListeners();
         return true;
+      } else if (response.statusCode == 404 || response.statusCode == 409) {
+        // The backend already released this ride (e.g. auto-release watcher):
+        // clear the stale local ride instead of trapping the rider on it.
+        _currentActiveRide = null;
+        await fetchAvailableRides();
+        _isLoading = false;
+        notifyListeners();
+        return true;
       } else {
         _errorMessage = data['error'] ?? data['message'] ?? 'Failed to cancel ride';
         _isLoading = false;
@@ -669,11 +696,10 @@ class RiderProvider extends ChangeNotifier {
         return false;
       }
     } catch (e) {
-      // Local fallback for offline mode
-      _currentActiveRide = null;
+      _errorMessage = 'Could not reach the server. Ride was not cancelled: $e';
       _isLoading = false;
       notifyListeners();
-      return true;
+      return false;
     }
   }
 
@@ -707,7 +733,8 @@ class RiderProvider extends ChangeNotifier {
           if (data['newWalletBalance'] != null) {
             _walletBalance = double.tryParse(data['newWalletBalance'].toString()) ?? _walletBalance;
           } else {
-            _walletBalance += _currentActiveRide!.earnings;
+            // Never credit the wallet locally; refresh from the server ledger.
+            await fetchWallet();
           }
           // Add to local history
           _history.insert(
@@ -737,10 +764,9 @@ class RiderProvider extends ChangeNotifier {
         return false;
       }
     } catch (_) {
-      // Local fallback
+      // Local fallback (UI only; wallet stays untouched until the server confirms)
       _currentActiveRide!.stage = nextStage;
       if (nextStage == 'DELIVERED') {
-        _walletBalance += _currentActiveRide!.earnings;
         _history.insert(
           0,
           RiderDeliveryHistoryItem(
@@ -851,48 +877,12 @@ class RiderProvider extends ChangeNotifier {
               .map((t) => RiderTransactionItem.fromJson(t))
               .toList();
         }
-      } else {
-        _populateMockTransactionsIfEmpty();
       }
     } catch (_) {
-      _populateMockTransactionsIfEmpty();
+      // Keep the last server-known wallet state; never invent a balance.
     } finally {
       _isLoading = false;
       notifyListeners();
-    }
-  }
-
-  void _populateMockTransactionsIfEmpty() {
-    if (_walletBalance == 0.0) {
-      _walletBalance = 15400.0;
-    }
-    if (_transactions.isEmpty) {
-      _transactions = [
-        RiderTransactionItem(
-          id: '1',
-          type: 'CREDIT',
-          amount: 1850,
-          description: 'Earnings for Order #FOAM-8412',
-          status: 'COMPLETED',
-          createdAt: DateTime.now().subtract(const Duration(hours: 3)),
-        ),
-        RiderTransactionItem(
-          id: '2',
-          type: 'CREDIT',
-          amount: 2100,
-          description: 'Earnings for Order #FOAM-8399',
-          status: 'COMPLETED',
-          createdAt: DateTime.now().subtract(const Duration(days: 1)),
-        ),
-        RiderTransactionItem(
-          id: '3',
-          type: 'DEBIT',
-          amount: 5000,
-          description: 'Withdrawal to Access Bank (0123456789)',
-          status: 'COMPLETED',
-          createdAt: DateTime.now().subtract(const Duration(days: 3)),
-        ),
-      ];
     }
   }
 
@@ -930,9 +920,10 @@ class RiderProvider extends ChangeNotifier {
       if (response.statusCode == 201 || response.statusCode == 200) {
         final data = jsonDecode(response.body);
         if (data['newBalance'] != null) {
-          _walletBalance = double.tryParse(data['newBalance'].toString()) ?? (_walletBalance - amount);
+          _walletBalance = double.tryParse(data['newBalance'].toString()) ?? _walletBalance;
         } else {
-          _walletBalance -= amount;
+          // Balance is server-owned; never guess it locally.
+          await fetchWallet();
         }
 
         _transactions.insert(
@@ -958,22 +949,11 @@ class RiderProvider extends ChangeNotifier {
         return false;
       }
     } catch (_) {
-      // Offline fallback
-      _walletBalance -= amount;
-      _transactions.insert(
-        0,
-        RiderTransactionItem(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          type: 'DEBIT',
-          amount: amount,
-          description: 'Withdrawal to $bankName ($accountNumber)',
-          status: 'PENDING',
-          createdAt: DateTime.now(),
-        ),
-      );
+      // Never pretend an offline withdrawal succeeded or debit locally.
+      _errorMessage = 'Network error: withdrawal was not submitted';
       _isLoading = false;
       notifyListeners();
-      return true;
+      return false;
     }
   }
 

@@ -33,19 +33,15 @@ class _CustomButtonState extends State<CustomButton> {
           width: widget.mainProvider.width * 0.9,
           height: 50,
           decoration: BoxDecoration(
-            color: AppColors.primaryAccentColor,
-            borderRadius: BorderRadius.circular(10),
+            color: AppColors.primary,
+            borderRadius: FoamRadius.all,
           ),
           child: Stack(
             children: [
               Center(
                 child: Text(
                   widget.title,
-                  style: Constants.textStyle.copyWith(
-                    color: AppColors.primaryBackgroundColor,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                  ),
+                  style: FoamText.titleLg(color: AppColors.onPrimary),
                 ),
               ),
               if (widget.loading)
@@ -53,7 +49,7 @@ class _CustomButtonState extends State<CustomButton> {
                   right: 10,
                   top: 56 / 4,
                   child: LoadingAnimationWidget.fourRotatingDots(
-                    color: Colors.white,
+                    color: AppColors.onPrimary,
                     // rightDotColor: Constant.generalColor,
                     size: 20,
                   ),

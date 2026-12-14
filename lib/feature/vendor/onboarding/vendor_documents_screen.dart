@@ -6,7 +6,6 @@ import 'package:foam_mobile/feature/vendor/models/vendor_models.dart';
 import 'package:foam_mobile/feature/vendor/onboarding/vendor_payout_bank_screen.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -68,10 +67,12 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
               uploadUrl != null
                   ? '$displayName uploaded successfully'
                   : '$displayName attached',
-              style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+              style: FoamText.bodyLg(color: AppColors.onPrimary),
             ),
             behavior: SnackBarBehavior.floating,
-            backgroundColor: uploadUrl != null ? const Color(0xFF10B981) : Colors.black87,
+            backgroundColor: uploadUrl != null
+                ? AppColors.primary
+                : AppColors.onSurface,
             duration: const Duration(seconds: 2),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -87,9 +88,9 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
           SnackBar(
             content: Text(
               'Failed to process file: $e',
-              style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+              style: FoamText.bodyLg(color: AppColors.onPrimary),
             ),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -104,7 +105,7 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -119,22 +120,15 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                 child: Text(
                   isUploaded ? 'Update $docTitle' : 'Upload $docTitle',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: VendorColors.textMain,
-                  ),
+                  style: FoamText.titleLg(color: VendorColors.textMain),
                 ),
               ),
               const Divider(),
               ListTile(
-                leading: const Icon(Icons.photo_library_outlined, color: VendorColors.primary),
+                leading: Icon(Icons.photo_library_outlined, color: VendorColors.primary),
                 title: Text(
                   'Choose from Gallery',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.w600,
-                    color: VendorColors.textMain,
-                  ),
+                  style: FoamText.titleMd(color: VendorColors.textMain),
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -142,13 +136,10 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.camera_alt_outlined, color: VendorColors.primary),
+                leading: Icon(Icons.camera_alt_outlined, color: VendorColors.primary),
                 title: Text(
                   'Take a Photo',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.w600,
-                    color: VendorColors.textMain,
-                  ),
+                  style: FoamText.titleMd(color: VendorColors.textMain),
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -157,13 +148,10 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
               ),
               if (isUploaded)
                 ListTile(
-                  leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                  leading: Icon(Icons.delete_outline, color: AppColors.error),
                   title: Text(
                     'Remove Document',
-                    style: GoogleFonts.dmSans(
-                      fontWeight: FontWeight.w600,
-                      color: Colors.redAccent,
-                    ),
+                    style: FoamText.titleMd(color: AppColors.error),
                   ),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -196,10 +184,10 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
           success
               ? 'Draft saved successfully.'
               : (vendorProvider.lastError ?? 'Draft saved locally.'),
-          style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+          style: FoamText.bodyLg(color: AppColors.onPrimary),
         ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: success ? const Color(0xFF10B981) : Colors.black87,
+        backgroundColor: success ? AppColors.primary : AppColors.onSurface,
         duration: const Duration(seconds: 2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -242,7 +230,7 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
                               child: InkWell(
                                 customBorder: const CircleBorder(),
                                 onTap: () => Navigator.pop(context),
-                                child: const SizedBox(
+                                child: SizedBox(
                                   width: 44,
                                   height: 44,
                                   child: Icon(
@@ -300,7 +288,7 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
                             widthFactor: 0.5,
                             child: Container(
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(
+                                gradient: LinearGradient(
                                   colors: AppColors.primaryGradient,
                                 ),
                                 borderRadius: BorderRadius.circular(100),
@@ -366,7 +354,7 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
                           height: 54,
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
+                              gradient: LinearGradient(
                                 colors: AppColors.primaryGradient,
                               ),
                               borderRadius: FoamRadius.allMd,
@@ -384,13 +372,12 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
                                             SnackBar(
                                               content: Text(
                                                 'Please upload your CAC registration and Owner\'s ID to proceed',
-                                                style: GoogleFonts.dmSans(
-                                                    fontWeight: FontWeight.w500),
+                                                style: FoamText.bodyLg(
+                                                    color: AppColors.onPrimary),
                                               ),
                                               behavior:
                                                   SnackBarBehavior.floating,
-                                              backgroundColor:
-                                                  const Color(0xFFEF4444),
+                                              backgroundColor: AppColors.error,
                                               shape: RoundedRectangleBorder(
                                                   borderRadius:
                                                       BorderRadius.circular(10)),
@@ -419,13 +406,12 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
                                             SnackBar(
                                               content: Text(
                                                 'Failed to submit documents. Please verify your connection and try again.',
-                                                style: GoogleFonts.dmSans(
-                                                    fontWeight: FontWeight.w500),
+                                                style: FoamText.bodyLg(
+                                                    color: AppColors.onPrimary),
                                               ),
                                               behavior:
                                                   SnackBarBehavior.floating,
-                                              backgroundColor:
-                                                  const Color(0xFFEF4444),
+                                              backgroundColor: AppColors.error,
                                               shape: RoundedRectangleBorder(
                                                   borderRadius:
                                                       BorderRadius.circular(10)),
@@ -444,12 +430,12 @@ class _VendorDocumentsScreenState extends State<VendorDocumentsScreen> {
                                       },
                                 child: Center(
                                   child: (_isSubmitting || _isUploading)
-                                      ? const SizedBox(
+                                      ? SizedBox(
                                           width: 20,
                                           height: 20,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2,
-                                            color: Colors.white,
+                                            color: AppColors.onPrimary,
                                           ),
                                         )
                                       : Text(

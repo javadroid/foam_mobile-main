@@ -39,13 +39,13 @@ class _ServiceDetailsState extends State<ServiceDetails> {
           child: Container(
             width: 40,
             height: 40,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surfaceContainerLow,
               shape: BoxShape.circle,
             ),
             child: IconButton(
               onPressed: () => Navigator.pop(context),
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back,
                 size: 20,
                 color: AppColors.onSurface,
@@ -75,7 +75,7 @@ class _ServiceDetailsState extends State<ServiceDetails> {
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
                     color: AppColors.surfaceContainerHigh,
-                    child: const Icon(
+                    child: Icon(
                       Icons.image_outlined,
                       color: AppColors.onSurfaceVariant,
                     ),
@@ -133,7 +133,7 @@ class _ServiceDetailsState extends State<ServiceDetails> {
                           color: AppColors.primaryTint,
                           borderRadius: FoamRadius.allLg,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.schedule,
                           size: 20,
                           color: AppColors.primary,
@@ -156,9 +156,8 @@ class _ServiceDetailsState extends State<ServiceDetails> {
       ),
       bottomNavigationBar: Container(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surfaceContainerLowest,
-          border: Border(top: BorderSide(color: AppColors.outlineVariant)),
         ),
         child: SafeArea(
           top: false,
@@ -167,7 +166,7 @@ class _ServiceDetailsState extends State<ServiceDetails> {
             borderRadius: FoamRadius.allMd,
             child: Ink(
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   colors: AppColors.primaryGradient,
                 ),
                 borderRadius: FoamRadius.allMd,
@@ -187,7 +186,7 @@ class _ServiceDetailsState extends State<ServiceDetails> {
                         style: FoamText.labelLg(color: AppColors.onPrimary),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward,
                         size: 18,
                         color: AppColors.onPrimary,

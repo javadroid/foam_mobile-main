@@ -482,8 +482,8 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
         content: Row(
           children: [
             Icon(
-              isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
-              color: Colors.white,
+              isError ? AppIcons.error : AppIcons.accepted,
+              color: AppColors.onPrimary,
               size: 20,
             ),
             const SizedBox(width: 12),
@@ -1008,11 +1008,11 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
                   _saveDraftAndExit();
                 }
               },
-              child: const SizedBox(
+              child: SizedBox(
                 width: 40,
                 height: 40,
                 child: Icon(
-                  Icons.arrow_back_rounded,
+                  AppIcons.back,
                   size: 20,
                   color: AppColors.onSurfaceVariant,
                 ),
@@ -1048,7 +1048,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline_rounded, size: 20, color: AppColors.error),
+          Icon(AppIcons.error, size: 20, color: AppColors.error),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -1059,7 +1059,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
           const SizedBox(width: 6),
           GestureDetector(
             onTap: () => setState(() => _stepError = null),
-            child: const Icon(Icons.close_rounded, size: 18, color: AppColors.onErrorContainer),
+            child: Icon(AppIcons.close, size: 18, color: AppColors.onErrorContainer),
           ),
         ],
       ),
@@ -1136,9 +1136,9 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
           keyboardType: TextInputType.emailAddress,
           readOnly: _isLoggedIn,
           suffixIcon: _isLoggedIn
-              ? const Tooltip(
+              ? Tooltip(
                   message: 'Email locked to current account',
-                  child: Icon(Icons.lock_outline, size: 20, color: AppColors.onSurfaceVariant),
+                  child: Icon(AppIcons.secure, size: 20, color: AppColors.onSurfaceVariant),
                 )
               : null,
         ),
@@ -1156,7 +1156,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
               icon: Icon(
-                _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                _obscurePassword ? AppIcons.visibilityOff : AppIcons.visibility,
                 color: AppColors.onSurfaceVariant,
                 size: 20,
               ),
@@ -1173,7 +1173,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.check_circle_rounded, size: 20, color: AppColors.primary),
+                Icon(AppIcons.completed, size: 20, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -1226,7 +1226,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
             ),
             TextButton.icon(
               onPressed: _addCoverageArea,
-              icon: const Icon(Icons.add_rounded, size: 16, color: AppColors.primary),
+              icon: Icon(AppIcons.add, size: 16, color: AppColors.primary),
               label: Text(
                 'Add area',
                 style: FoamText.labelMd(color: AppColors.primary),
@@ -1286,13 +1286,13 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(
-              borderRadius: FoamRadius.all,
-              border: Border.all(color: AppColors.primary),
+              color: AppColors.primaryTint,
+              borderRadius: FoamRadius.allMd,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.add_rounded, size: 20, color: AppColors.primary),
+                Icon(AppIcons.add, size: 20, color: AppColors.primary),
                 const SizedBox(width: 6),
                 Text(
                   'Add a service',
@@ -1344,7 +1344,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.search_rounded, size: 18, color: AppColors.onSurfaceVariant),
+          Icon(AppIcons.search, size: 18, color: AppColors.onSurfaceVariant),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
@@ -1363,7 +1363,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
             ),
           ),
           if (_isSearchingCoverage)
-            const SizedBox(
+            SizedBox(
               width: 16,
               height: 16,
               child: CircularProgressIndicator(
@@ -1382,11 +1382,10 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
       constraints: const BoxConstraints(maxHeight: 220),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
-        borderRadius: FoamRadius.all,
-        border: Border.all(color: AppColors.outlineVariant),
+        borderRadius: FoamRadius.allLg,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
+            color: AppColors.onSurface.withValues(alpha: 0.06),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
@@ -1401,7 +1400,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
           final suggestion = _coverageSuggestions[idx];
           return ListTile(
             dense: true,
-            leading: const Icon(Icons.location_on_outlined, size: 20, color: AppColors.primary),
+            leading: Icon(AppIcons.location, size: 20, color: AppColors.primary),
             title: Text(
               suggestion.title,
               style: FoamText.labelMd(color: AppColors.onSurface),
@@ -1457,10 +1456,10 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
                 if (_coverageAreas.length > 1)
                   InkWell(
                     onTap: () => _removeCoverageArea(index),
-                    borderRadius: BorderRadius.circular(20),
-                    child: const Padding(
+                    borderRadius: FoamRadius.allXl,
+                    child: Padding(
                       padding: EdgeInsets.only(left: 10),
-                      child: Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.error),
+                      child: Icon(AppIcons.delete, size: 18, color: AppColors.error),
                     ),
                   ),
               ],
@@ -1471,7 +1470,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
                 Expanded(
                   child: Row(
                     children: [
-                      const Icon(Icons.location_on_outlined, color: AppColors.primary, size: 18),
+                      Icon(AppIcons.location, color: AppColors.primary, size: 18),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
@@ -1544,7 +1543,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
                 child: Checkbox(
                   value: isSelected,
                   activeColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.outline),
+                  side: BorderSide(color: AppColors.outline),
                   shape: RoundedRectangleBorder(borderRadius: FoamRadius.allSm),
                   onChanged: (val) => _toggleOffering(key, val ?? false),
                 ),
@@ -1567,8 +1566,8 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
               const SizedBox(width: 8),
               InkWell(
                 onTap: () => _removeOffering(key),
-                borderRadius: BorderRadius.circular(20),
-                child: const Icon(Icons.close_rounded, size: 18, color: AppColors.error),
+                borderRadius: FoamRadius.allXl,
+                child: Icon(AppIcons.close, size: 18, color: AppColors.error),
               ),
             ],
           ),
@@ -1650,7 +1649,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
           value: offering['pricingUnit'] as String,
           isDense: true,
           isExpanded: true,
-          icon: const Icon(Icons.expand_more_rounded, size: 16, color: AppColors.onSurfaceVariant),
+          icon: Icon(AppIcons.expandMore, size: 16, color: AppColors.onSurfaceVariant),
           style: FoamText.labelMd(color: AppColors.onSurface),
           items: _pricingUnits.entries
               .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
@@ -1751,7 +1750,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const SizedBox(
+                  SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
@@ -1841,7 +1840,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(Icons.expand_more_rounded, color: AppColors.onSurfaceVariant, size: 20),
+                Icon(AppIcons.expandMore, color: AppColors.onSurfaceVariant, size: 20),
               ],
             ),
           ),
@@ -1881,7 +1880,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
             ),
             child: Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
@@ -1908,7 +1907,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.verified_rounded, color: AppColors.primary, size: 20),
+                Icon(AppIcons.verified, color: AppColors.primary, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -1928,7 +1927,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20),
+                Icon(AppIcons.error, color: AppColors.error, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -1955,7 +1954,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
                   child: Checkbox(
                     value: _isAgreed,
                     activeColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.outline),
+                    side: BorderSide(color: AppColors.outline),
                     shape: RoundedRectangleBorder(borderRadius: FoamRadius.allSm),
                     onChanged: (val) => setState(() => _isAgreed = val ?? false),
                   ),
@@ -2026,7 +2025,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: FoamRadius.allMd,
-              borderSide: const BorderSide(color: AppColors.primary, width: 2),
+              borderSide: BorderSide(color: AppColors.primary, width: 2),
             ),
           ),
         ),
@@ -2102,7 +2101,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
               border: isUploaded ? null : Border.all(color: AppColors.outline),
             ),
             child: Icon(
-              isUploaded ? Icons.check_rounded : Icons.add_rounded,
+              isUploaded ? AppIcons.check : AppIcons.add,
               size: 18,
               color: isUploaded ? AppColors.onPrimary : AppColors.onSurfaceVariant,
             ),
@@ -2141,7 +2140,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
   Widget _buildGradientButton({required String text, required VoidCallback? onPressed}) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: AppColors.primaryGradient),
+        gradient: LinearGradient(colors: AppColors.primaryGradient),
         borderRadius: FoamRadius.allMd,
         boxShadow: [
           BoxShadow(
@@ -2180,7 +2179,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
-        icon: const Icon(Icons.bookmark_outline_rounded, size: 18, color: AppColors.onSurfaceVariant),
+        icon: Icon(AppIcons.bookmark, size: 18, color: AppColors.onSurfaceVariant),
         label: Text(
           'Save as Draft & Finish Later',
           style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
@@ -2233,7 +2232,7 @@ class _SPBankPickerSheetState extends State<_SPBankPickerSheet> {
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.sizeOf(context).height * 0.75,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
       ),
@@ -2243,7 +2242,7 @@ class _SPBankPickerSheetState extends State<_SPBankPickerSheet> {
           Container(
             width: 40,
             height: 4,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.outlineVariant,
               borderRadius: BorderRadius.all(Radius.circular(2)),
             ),
@@ -2277,8 +2276,8 @@ class _SPBankPickerSheetState extends State<_SPBankPickerSheet> {
                 decoration: InputDecoration(
                   hintText: 'Search Nigerian banks...',
                   hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
-                  prefixIcon: const Icon(
-                    Icons.search_rounded,
+                  prefixIcon: Icon(
+                    AppIcons.search,
                     color: AppColors.onSurfaceVariant,
                     size: 20,
                   ),
@@ -2290,12 +2289,12 @@ class _SPBankPickerSheetState extends State<_SPBankPickerSheet> {
             ),
           ),
           const SizedBox(height: 8),
-          const Divider(height: 1, color: AppColors.outlineVariant),
+          Divider(height: 1, color: AppColors.outlineVariant),
           Expanded(
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: _filtered.length,
-              separatorBuilder: (_, __) => const Divider(
+              separatorBuilder: (_, __) => Divider(
                 height: 1,
                 indent: 20,
                 endIndent: 20,
@@ -2314,8 +2313,8 @@ class _SPBankPickerSheetState extends State<_SPBankPickerSheet> {
                         : FoamText.bodyLg(color: AppColors.onSurface),
                   ),
                   trailing: isSelected
-                      ? const Icon(
-                          Icons.check_circle_rounded,
+                      ? Icon(
+                          AppIcons.completed,
                           color: AppColors.primary,
                           size: 20,
                         )

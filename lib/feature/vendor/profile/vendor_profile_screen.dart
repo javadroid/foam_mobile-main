@@ -8,6 +8,7 @@ import 'package:foam_mobile/core/services/socket_service.dart';
 import 'package:foam_mobile/core/services/upload_service.dart';
 import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
 import 'package:foam_mobile/feature/authentication/model/log_out_model.dart';
+import 'package:foam_mobile/feature/disputes/views/my_disputes_screen.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/onboarding/vendor_documents_screen.dart';
 import 'package:foam_mobile/feature/vendor/profile/vendor_bank_settings_screen.dart';
@@ -62,7 +63,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                     color: AppColors.primaryTint,
                     borderRadius: FoamRadius.all,
                   ),
-                  child: const Icon(Icons.photo_library_outlined,
+                  child: Icon(Icons.photo_library_outlined,
                       color: AppColors.primary),
                 ),
                 title: Text(
@@ -81,7 +82,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                     color: AppColors.primaryTint,
                     borderRadius: FoamRadius.all,
                   ),
-                  child: const Icon(Icons.camera_alt_outlined,
+                  child: Icon(Icons.camera_alt_outlined,
                       color: AppColors.primary),
                 ),
                 title: Text(
@@ -128,7 +129,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 'Profile photo updated successfully!',
                 style: FoamText.bodyMd(color: AppColors.onError),
               ),
-              backgroundColor: const Color(0xFF10B981),
+              backgroundColor: AppColors.primary,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
                   borderRadius: FoamRadius.all),
@@ -174,8 +175,8 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
   }
 
   Widget _buildVerifiedPartnerBadge() {
-    return const Icon(Icons.check_circle_rounded,
-        size: 18.5, color: Color(0xFF16A34A));
+    return Icon(Icons.check_circle_rounded,
+        size: 18.5, color: AppColors.primary);
   }
 
   void _showLogoutDialog() {
@@ -306,7 +307,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                           Container(
                             width: 64,
                             height: 64,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: LinearGradient(
                                 colors: AppColors.primaryGradient,
@@ -316,7 +317,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                             ),
                             child: ClipOval(
                               child: _isUploadingPhoto
-                                  ? const Center(
+                                  ? Center(
                                       child: SizedBox(
                                         width: 24,
                                         height: 24,
@@ -353,7 +354,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                                 border: Border.all(
                                     color: AppColors.surface, width: 2),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.photo_camera_outlined,
                                 size: 14,
                                 color: AppColors.primary,
@@ -509,6 +510,23 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
 
               const SizedBox(height: 24),
 
+              // Disputes
+              _buildSectionHeader('Support & Disputes'),
+              const SizedBox(height: 8),
+              _buildMenuCard([
+                _buildMenuItem(
+                  icon: Icons.report_problem_outlined,
+                  iconBgColor: AppColors.primaryTint,
+                  iconColor: AppColors.primary,
+                  title: 'My Disputes',
+                  subtitle: 'Track issues you raised on orders and payouts',
+                  onTap: () =>
+                      Navigator.pushNamed(context, MyDisputesScreen.id),
+                ),
+              ]),
+
+              const SizedBox(height: 24),
+
               // 5. App Mode & Preferences
               _buildSectionHeader('App Mode & Preferences'),
               const SizedBox(height: 8),
@@ -544,7 +562,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.logout_rounded,
+                        Icon(Icons.logout_rounded,
                             color: AppColors.error, size: 20),
                         const SizedBox(width: 8),
                         Text(
@@ -607,7 +625,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
   }
 
   Widget _buildCardDivider() {
-    return const Divider(
+    return Divider(
       height: 1,
       thickness: 1,
       color: AppColors.outlineVariant,
@@ -659,7 +677,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
             ),
           ),
           if (showChevron)
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               size: 22,
               color: AppColors.onSurfaceVariant,
@@ -733,7 +751,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                   ),
                 ),
               ] else ...[
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   size: 22,
                   color: AppColors.onSurfaceVariant,

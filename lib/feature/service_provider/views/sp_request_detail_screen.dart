@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+﻿﻿﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:foam_mobile/feature/cleaning/models/cleaning_models.dart';
 import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
+import 'package:foam_mobile/utils/values.dart';
 
 class SPRequestDetailScreen extends StatefulWidget {
   static const String id = '/service_provider/request_detail';
@@ -40,9 +40,9 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainerLowest,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
           ),
           padding: const EdgeInsets.all(24.0),
           child: SingleChildScrollView(
@@ -55,7 +55,7 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE2E8F0),
+                      color: AppColors.outlineVariant,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -63,16 +63,12 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
                 const SizedBox(height: 16),
                 Text(
                   'Submit Quote to Customer',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F172A),
-                  ),
+                  style: FoamText.titleLg(color: AppColors.onSurface),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'Enter your proposed price and turnaround time for this job.',
-                  style: GoogleFonts.dmSans(fontSize: 13, color: const Color(0xFF64748B)),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 ),
                 const SizedBox(height: 18),
                 TextFormField(
@@ -83,10 +79,10 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
                     hintText: 'e.g. 25000',
                     prefixText: '₦ ',
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFB),
+                    fillColor: AppColors.surfaceContainerLow,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                      borderRadius: FoamRadius.allLg,
+                      borderSide: BorderSide.none,
                     ),
                   ),
                 ),
@@ -99,10 +95,10 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
                     hintText: 'e.g. 3.5',
                     suffixText: 'hrs',
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFB),
+                    fillColor: AppColors.surfaceContainerLow,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                      borderRadius: FoamRadius.allLg,
+                      borderSide: BorderSide.none,
                     ),
                   ),
                 ),
@@ -113,10 +109,10 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
                     labelText: 'Scope / Breakdown (Optional)',
                     hintText: 'e.g. Living room, 2 bedrooms, kitchen, 2 baths',
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFB),
+                    fillColor: AppColors.surfaceContainerLow,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                      borderRadius: FoamRadius.allLg,
+                      borderSide: BorderSide.none,
                     ),
                   ),
                 ),
@@ -128,10 +124,10 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
                     labelText: 'Message to Client (Optional)',
                     hintText: 'e.g. We will arrive with industrial scrubbers and vacuum...',
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFB),
+                    fillColor: AppColors.surfaceContainerLow,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                      borderRadius: FoamRadius.allLg,
+                      borderSide: BorderSide.none,
                     ),
                   ),
                 ),
@@ -168,26 +164,22 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
 
                       if (ok && mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             content: Text('Quote submitted to customer successfully!'),
-                            backgroundColor: Color(0xFF10B981),
+                            backgroundColor: AppColors.primary,
                           ),
                         );
                         Navigator.pop(context);
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00AABC),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      backgroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(borderRadius: FoamRadius.all),
                       elevation: 0,
                     ),
                     child: Text(
                       'Send Binding Quote',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      style: FoamText.labelLg(color: AppColors.onPrimary),
                     ),
                   ),
                 ),
@@ -206,21 +198,18 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
     final quotes = req.quotes;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFB),
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF0F172A), size: 18),
+          icon: Icon(AppIcons.back, color: AppColors.onSurface, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'Request Details',
-          style: GoogleFonts.dmSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
-          ),
+          style: FoamText.titleLg(color: AppColors.onSurface),
         ),
       ),
       body: SafeArea(
@@ -234,9 +223,8 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  color: AppColors.surfaceContainerLowest,
+                  borderRadius: FoamRadius.allXl,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,10 +234,10 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE5F7F8),
-                            borderRadius: BorderRadius.circular(10),
+                            color: AppColors.primaryTint,
+                            borderRadius: FoamRadius.allSm,
                           ),
-                          child: const Icon(Icons.cleaning_services_rounded, color: Color(0xFF00AABC), size: 22),
+                          child: Icon(AppIcons.cleaningService, color: AppColors.primary, size: 22),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -258,34 +246,24 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
                             children: [
                               Text(
                                 req.serviceName,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF0F172A),
-                                ),
+                                style: FoamText.titleLg(color: AppColors.onSurface),
                               ),
                               Text(
                                 'Status: ${req.status}',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: req.status == 'ACCEPTED'
-                                      ? const Color(0xFF10B981)
-                                      : const Color(0xFF00AABC),
-                                ),
+                                style: FoamText.bodyMd(color: AppColors.primary),
                               ),
                             ],
                           ),
                         ),
                       ],
                     ),
-                    const Divider(height: 24, color: Color(0xFFE2E8F0)),
-                    _infoRow(Icons.person_outline_rounded, 'Client', req.customerName),
+                    Divider(height: 24, color: AppColors.outlineVariant),
+                    _infoRow(AppIcons.person, 'Client', req.customerName),
                     const SizedBox(height: 8),
-                    _infoRow(Icons.location_on_outlined, 'Location', req.customerAddress),
+                    _infoRow(AppIcons.location, 'Location', req.customerAddress),
                     const SizedBox(height: 8),
                     _infoRow(
-                      Icons.calendar_today_outlined,
+                      AppIcons.calendar,
                       'Preferred Date',
                       '${DateFormat('EEE, MMM d, yyyy').format(req.scheduledDate)} (${req.scheduledTimeSlot ?? 'Flexible'})',
                     ),
@@ -299,25 +277,20 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  color: AppColors.surfaceContainerLowest,
+                  borderRadius: FoamRadius.allXl,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Client Requirements',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0F172A),
-                      ),
+                      style: FoamText.titleMd(color: AppColors.onSurface),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       req.description.isNotEmpty ? req.description : 'No additional description provided.',
-                      style: GoogleFonts.dmSans(fontSize: 13.5, height: 1.5, color: const Color(0xFF475569)),
+                      style: FoamText.bodyLg(color: AppColors.onSurfaceVariant).copyWith(height: 1.5),
                     ),
                   ],
                 ),
@@ -327,11 +300,7 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
               // Quote History Thread
               Text(
                 'Quote History & Negotiation',
-                style: GoogleFonts.dmSans(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF0F172A),
-                ),
+                style: FoamText.titleMd(color: AppColors.onSurface),
               ),
               const SizedBox(height: 10),
 
@@ -340,14 +309,13 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    color: AppColors.surfaceContainerLowest,
+                    borderRadius: FoamRadius.allXl,
                   ),
                   child: Center(
                     child: Text(
                       'No quotes sent yet. Submit your first quote below.',
-                      style: GoogleFonts.dmSans(fontSize: 13, color: const Color(0xFF64748B)),
+                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                     ),
                   ),
                 )
@@ -357,24 +325,20 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
               const SizedBox(height: 24),
 
               // Action button to send / revise quote if not completed/accepted
-              if (req.status == 'PENDING' || req.status == 'QUOTE_SENT')
+              if (req.isPendingQuote || req.isQuoted)
                 SizedBox(
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton.icon(
                     onPressed: () => _showQuoteModal(context),
-                    icon: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                    icon: Icon(AppIcons.send, color: AppColors.onPrimary, size: 18),
                     label: Text(
                       quotes.isEmpty ? 'Send Quote' : 'Submit Revised Quote',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      style: FoamText.labelLg(color: AppColors.onPrimary),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00AABC),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      backgroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(borderRadius: FoamRadius.all),
                       elevation: 0,
                     ),
                   ),
@@ -390,16 +354,16 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: const Color(0xFF00AABC)),
+        Icon(icon, size: 16, color: AppColors.primary),
         const SizedBox(width: 8),
         Text(
           '$label: ',
-          style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF64748B)),
+          style: FoamText.labelLg(color: AppColors.onSurfaceVariant),
         ),
         Expanded(
           child: Text(
             value,
-            style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w500, color: const Color(0xFF0F172A)),
+            style: FoamText.bodyMd(color: AppColors.onSurface),
           ),
         ),
       ],
@@ -411,19 +375,19 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
     String statusLabel;
     switch (q.status) {
       case 'ACCEPTED':
-        statusColor = const Color(0xFF10B981);
+        statusColor = AppColors.primary;
         statusLabel = 'Accepted by Customer';
         break;
       case 'DECLINED':
-        statusColor = const Color(0xFFEF4444);
+        statusColor = AppColors.error;
         statusLabel = 'Declined / Counter Requested';
         break;
       case 'SUPERSEDED':
-        statusColor = const Color(0xFF94A3B8);
+        statusColor = AppColors.onSurfaceVariant;
         statusLabel = 'Superseded';
         break;
       default:
-        statusColor = const Color(0xFF00AABC);
+        statusColor = AppColors.primary;
         statusLabel = 'Pending Review';
     }
 
@@ -431,9 +395,8 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allXl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -442,26 +405,18 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '₦${_currencyFormat.format(q.amount)}',
-                style: GoogleFonts.dmSans(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF0F172A),
-                ),
+                q.amount != null ? '₦${_currencyFormat.format(q.amount)}' : 'Counter / Note',
+                style: FoamText.titleLg(color: AppColors.onSurface),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(20),
+                  color: statusColor.withValues(alpha: 0.12),
+                  borderRadius: FoamRadius.allXl,
                 ),
                 child: Text(
                   statusLabel,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    color: statusColor,
-                  ),
+                  style: FoamText.labelLg(color: statusColor),
                 ),
               ),
             ],
@@ -470,21 +425,22 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
             const SizedBox(height: 4),
             Text(
               'Est. Duration: ${q.estimatedHours} hours',
-              style: GoogleFonts.dmSans(fontSize: 12.5, color: const Color(0xFF64748B)),
+              style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
             ),
           ],
           if (q.breakdown != null && q.breakdown!.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
               'Scope: ${q.breakdown}',
-              style: GoogleFonts.dmSans(fontSize: 12.5, color: const Color(0xFF475569)),
+              style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
             ),
           ],
           if (q.message.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
               'Message: "${q.message}"',
-              style: GoogleFonts.dmSans(fontSize: 12.5, fontStyle: FontStyle.italic, color: const Color(0xFF64748B)),
+              style: FoamText.bodyMd(color: AppColors.onSurfaceVariant)
+                  .copyWith(fontStyle: FontStyle.italic),
             ),
           ],
           if (q.declineReason != null && q.declineReason!.isNotEmpty) ...[
@@ -492,21 +448,18 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFFEE2E2),
-                borderRadius: BorderRadius.circular(8),
+                color: AppColors.error.withValues(alpha: 0.12),
+                borderRadius: FoamRadius.allSm,
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline, color: Color(0xFFEF4444), size: 16),
+                  Icon(AppIcons.info, color: AppColors.error, size: 16),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Customer reason: ${q.declineReason}',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF991B1B),
-                      ),
+                      style: FoamText.bodyMd(color: AppColors.error)
+                          .copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -518,3 +471,4 @@ class _SPRequestDetailScreenState extends State<SPRequestDetailScreen> {
     );
   }
 }
+

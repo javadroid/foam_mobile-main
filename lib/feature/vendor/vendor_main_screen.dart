@@ -5,8 +5,9 @@ import 'package:foam_mobile/feature/vendor/profile/vendor_profile_screen.dart';
 import 'package:foam_mobile/feature/vendor/stores/vendor_stores_list_screen.dart';
 import 'package:foam_mobile/feature/vendor/wallet/vendor_revenue_screen.dart';
 import 'package:foam_mobile/feature/vendor/wallet/vendor_wallet_screen.dart';
-import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
+import 'package:foam_mobile/widgets/foam_back_scope.dart';
+import 'package:foam_mobile/widgets/foam_bottom_nav.dart';
 import 'package:provider/provider.dart';
 
 class VendorMainScreen extends StatefulWidget {
@@ -39,25 +40,20 @@ class _VendorMainScreenState extends State<VendorMainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
+    return FoamBackScope(
+      onBackToHome: () {
         if (_currentIndex != 0) {
           setState(() => _currentIndex = 0);
+          return true;
         }
+        return false;
       },
       child: Scaffold(
         body: IndexedStack(
           index: _currentIndex,
           children: _screens,
         ),
-        bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: VendorColors.border, width: 1.0)),
-        ),
-        child: BottomNavigationBar(
+        bottomNavigationBar: FoamBottomNav(
           currentIndex: _currentIndex,
           onTap: (index) {
             setState(() => _currentIndex = index);
@@ -66,49 +62,35 @@ class _VendorMainScreenState extends State<VendorMainScreen> {
                   .fetchVendorWallet();
             }
           },
-          backgroundColor: Colors.white,
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: VendorColors.primary,
-          unselectedItemColor: VendorColors.textMuted,
-          selectedLabelStyle: GoogleFonts.dmSans(
-            fontWeight: FontWeight.w700,
-            fontSize: 11.5,
-          ),
-          unselectedLabelStyle: GoogleFonts.dmSans(
-            fontWeight: FontWeight.w600,
-            fontSize: 11.5,
-          ),
-          elevation: 0,
           items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.receipt_long_outlined),
-              activeIcon: Icon(Icons.receipt_long),
+            FoamNavItem(
+              icon: AppIcons.orders,
+              activeIcon: AppIcons.ordersActive,
               label: 'Orders',
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.storefront_outlined),
-              activeIcon: Icon(Icons.storefront),
+            FoamNavItem(
+              icon: AppIcons.stores,
+              activeIcon: AppIcons.storesActive,
               label: 'Stores',
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.trending_up_rounded),
-              activeIcon: Icon(Icons.trending_up_rounded),
+            FoamNavItem(
+              icon: AppIcons.revenue,
+              activeIcon: AppIcons.revenue,
               label: 'Revenue',
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.account_balance_wallet_outlined),
-              activeIcon: Icon(Icons.account_balance_wallet),
+            FoamNavItem(
+              icon: AppIcons.wallet,
+              activeIcon: AppIcons.walletActive,
               label: 'Wallet',
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline_rounded),
-              activeIcon: Icon(Icons.person_rounded),
+            FoamNavItem(
+              icon: AppIcons.profile,
+              activeIcon: AppIcons.profileActive,
               label: 'Profile',
             ),
           ],
         ),
       ),
-    ),
-  );
+    );
   }
 }

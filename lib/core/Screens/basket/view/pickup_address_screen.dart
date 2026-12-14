@@ -247,9 +247,9 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
-              primary: AppColors.primaryAccentColor,
-              onPrimary: Colors.white,
-              onSurface: AppColors.blackAccentColor,
+              primary: AppColors.primary,
+              onPrimary: AppColors.onPrimary,
+              onSurface: AppColors.onSurface,
             ),
           ),
           child: child!,
@@ -281,9 +281,9 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
-              primary: AppColors.primaryAccentColor,
-              onPrimary: Colors.white,
-              onSurface: AppColors.blackAccentColor,
+              primary: AppColors.primary,
+              onPrimary: AppColors.onPrimary,
+              onSurface: AppColors.onSurface,
             ),
           ),
           child: child!,
@@ -306,9 +306,9 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
-              primary: AppColors.primaryAccentColor,
-              onPrimary: Colors.white,
-              onSurface: AppColors.blackAccentColor,
+              primary: AppColors.primary,
+              onPrimary: AppColors.onPrimary,
+              onSurface: AppColors.onSurface,
             ),
           ),
           child: child!,
@@ -346,7 +346,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () => _goBack(context),
-              child: const SizedBox(
+              child: SizedBox(
                 width: 32,
                 height: 32,
                 child: Icon(
@@ -420,7 +420,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Icon(
+              Icon(
                 Icons.chevron_right,
                 size: 20,
                 color: AppColors.onSurfaceVariant,
@@ -489,7 +489,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
 
   Widget _buildFooter(int effectiveAmount, NumberFormat currencyFormatter) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         border: Border(top: BorderSide(color: AppColors.outlineVariant)),
       ),
@@ -530,7 +530,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
             child: Ink(
               decoration: BoxDecoration(
                 gradient:
-                    const LinearGradient(colors: AppColors.primaryGradient),
+                    LinearGradient(colors: AppColors.primaryGradient),
                 borderRadius: FoamRadius.allMd,
               ),
               child: InkWell(
@@ -541,7 +541,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                   width: double.infinity,
                   child: Center(
                     child: isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 22,
                             height: 22,
                             child: CircularProgressIndicator(
@@ -591,7 +591,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
       child: ScaffoldMessenger(
         key: scaffoldKey,
         child: Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: AppColors.surface,
           body: SafeArea(
             bottom: false,
             child: Column(
@@ -625,7 +625,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                                     color: AppColors.primaryTint,
                                     borderRadius: FoamRadius.allLg,
                                   ),
-                                  child: const Icon(Icons.home,
+                                  child: Icon(Icons.home,
                                       color: AppColors.primary, size: 20),
                                 ),
                                 const SizedBox(width: 12),
@@ -701,7 +701,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   if (_isDetectingLocation)
-                                    const SizedBox(
+                                    SizedBox(
                                       width: 18,
                                       height: 18,
                                       child: CircularProgressIndicator(
@@ -710,7 +710,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                                       ),
                                     )
                                   else
-                                    const Icon(
+                                    Icon(
                                       Icons.my_location,
                                       color: AppColors.primary,
                                       size: 18,
@@ -743,7 +743,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                             hintStyle: FoamText.bodyMd(
                               color: AppColors.onSurfaceVariant,
                             ),
-                            prefixIcon: const Padding(
+                            prefixIcon: Padding(
                               padding: EdgeInsets.only(left: 16, right: 8),
                               child: Icon(
                                 Icons.location_on,
@@ -755,7 +755,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                                 minWidth: 0, minHeight: 0),
                             suffixIcon: _addressController.text.isNotEmpty
                                 ? IconButton(
-                                    icon: const Icon(Icons.clear,
+                                    icon: Icon(Icons.clear,
                                         size: 18,
                                         color: AppColors.onSurfaceVariant),
                                     onPressed: () {
@@ -784,7 +784,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: FoamRadius.allMd,
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                   color: AppColors.primary, width: 2),
                             ),
                           ),
@@ -792,12 +792,12 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
 
                 if (_isSearchingSuggestions) ...[
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4.0),
+                    padding: EdgeInsets.symmetric(vertical: 4.0),
                     child: LinearProgressIndicator(
                       minHeight: 2,
-                      backgroundColor: Colors.grey[200],
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                          Color(0xFF00AABC)),
+                      backgroundColor: AppColors.surfaceContainerHigh,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.primary),
                     ),
                   ),
                 ],
@@ -811,7 +811,7 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                       border: Border.all(color: AppColors.outlineVariant),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
+                          color: AppColors.onSurface.withValues(alpha: 0.04),
                           blurRadius: 8,
                           offset: const Offset(0, 3),
                         ),
@@ -838,20 +838,20 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                                     _addressSuggestions = <AddressSuggestion>[];
                                   });
                                 },
-                                child: const Icon(Icons.close,
+                                child: Icon(Icons.close,
                                     size: 16,
                                     color: AppColors.onSurfaceVariant),
                               ),
                             ],
                           ),
                         ),
-                        const Divider(
+                        Divider(
                             height: 1, color: AppColors.outlineVariant),
                         ListView.separated(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: _addressSuggestions.length,
-                          separatorBuilder: (_, __) => const Divider(
+                          separatorBuilder: (_, __) => Divider(
                               height: 1, color: AppColors.outlineVariant),
                           itemBuilder: (context, index) {
                             final suggestion = _addressSuggestions[index];
@@ -861,11 +861,11 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
                                   horizontal: 12.0, vertical: 2.0),
                               leading: Container(
                                 padding: const EdgeInsets.all(5),
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: AppColors.primaryTint,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.location_on_outlined,
                                   size: 16,
                                   color: AppColors.primary,
@@ -1032,6 +1032,9 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
       if (result != null) {
         if (result.success) {
           if (mounted) {
+            // The ordered items leave the basket so they never leak into the next order.
+            await context.read<BasketProvider>().clearBasket(scaffoldKey);
+            if (!mounted) return;
             Navigator.pushReplacementNamed(
                 context, ScheduleOrderPlacedScreen.id);
           }

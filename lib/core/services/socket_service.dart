@@ -81,6 +81,15 @@ class SocketService {
     _socket!.on('subscription_activated', (data) {
       debugPrint('[Socket.io] Event received: subscription_activated -> $data');
     });
+
+    // Listen for dispute lifecycle events (created / status updates)
+    _socket!.on('dispute_created', (data) {
+      debugPrint('[Socket.io] Event received: dispute_created -> $data');
+    });
+
+    _socket!.on('dispute_resolved', (data) {
+      debugPrint('[Socket.io] Event received: dispute_resolved -> $data');
+    });
   }
 
   /// Register custom listener for payment_succeeded event
@@ -109,6 +118,22 @@ class SocketService {
   /// Remove subscription_activated listener
   static void offSubscriptionActive() {
     _socket?.off('subscription_activated');
+  }
+
+  /// Register custom listener for dispute lifecycle events
+  static void onDisputeUpdated(Function(Map<String, dynamic>) handler) {
+    _socket?.on('dispute_created', (data) {
+      if (data is Map) handler(Map<String, dynamic>.from(data));
+    });
+    _socket?.on('dispute_resolved', (data) {
+      if (data is Map) handler(Map<String, dynamic>.from(data));
+    });
+  }
+
+  /// Remove dispute lifecycle listeners
+  static void offDisputeUpdated() {
+    _socket?.off('dispute_created');
+    _socket?.off('dispute_resolved');
   }
 
   /// Disconnect socket on logout

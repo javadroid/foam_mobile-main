@@ -64,7 +64,7 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: () => Navigator.pop(context),
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 32,
                         height: 32,
                         child: Icon(
@@ -105,7 +105,7 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                               Container(
                                 width: 10,
                                 height: 10,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: AppColors.primary,
                                   shape: BoxShape.circle,
                                 ),
@@ -134,7 +134,7 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              const Icon(
+                              Icon(
                                 Icons.expand_more,
                                 color: AppColors.onSurfaceVariant,
                                 size: 20,
@@ -245,7 +245,7 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                                 foreground: AppColors.primary,
                               ),
                               const SizedBox(width: 4),
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right,
                                 size: 18,
                                 color: AppColors.onSurfaceVariant,
@@ -274,7 +274,7 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                     color: Colors.transparent,
                     child: Ink(
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: AppColors.primaryGradient,
                         ),
                         borderRadius: FoamRadius.allMd,
@@ -327,7 +327,7 @@ class _HowToChooseScreenState extends State<HowToChooseScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.cleaning_services,
+                            Icon(Icons.cleaning_services,
                                 color: AppColors.primary, size: 20),
                             const SizedBox(width: 8),
                             Flexible(
@@ -506,7 +506,7 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
         top: 16,
         bottom: MediaQuery.of(context).viewInsets.bottom + 16,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(FoamRadius.sheet),
@@ -523,7 +523,7 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
                 style: FoamText.titleLg(color: AppColors.onSurface),
               ),
               IconButton(
-                icon: const Icon(Icons.close,
+                icon: Icon(Icons.close,
                     color: AppColors.onSurfaceVariant, size: 20),
                 onPressed: () => Navigator.pop(context),
               ),
@@ -560,16 +560,15 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F8EE),
+                      color: AppColors.primaryTint,
                       borderRadius: FoamRadius.all,
                       border: Border.all(
-                          color: const Color(0xFF16A34A)
-                              .withValues(alpha: 0.25)),
+                          color: AppColors.primary.withValues(alpha: 0.25)),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.bookmark_added_rounded,
-                            color: Color(0xFF16A34A), size: 22),
+                        Icon(Icons.bookmark_added_rounded,
+                            color: AppColors.primary, size: 22),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -614,7 +613,7 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.my_location,
+                  Icon(Icons.my_location,
                       color: AppColors.primary, size: 22),
                   const SizedBox(width: 12),
                   Expanded(
@@ -637,7 +636,7 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
                     ),
                   ),
                   if (_isDetecting)
-                    const SizedBox(
+                    SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
@@ -660,7 +659,7 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
               hintStyle: FoamText.bodyMd(
                 color: AppColors.onSurfaceVariant,
               ),
-              prefixIcon: const Icon(Icons.search, color: AppColors.primary),
+              prefixIcon: Icon(Icons.search, color: AppColors.primary),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.clear, size: 18),
@@ -676,21 +675,21 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
               fillColor: AppColors.background,
               enabledBorder: OutlineInputBorder(
                 borderRadius: FoamRadius.all,
-                borderSide: const BorderSide(color: AppColors.outlineVariant),
+                borderSide: BorderSide(color: AppColors.outlineVariant),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: FoamRadius.all,
-                borderSide: const BorderSide(color: AppColors.primary),
+                borderSide: BorderSide(color: AppColors.primary),
               ),
               border: OutlineInputBorder(
                 borderRadius: FoamRadius.all,
-                borderSide: const BorderSide(color: AppColors.outlineVariant),
+                borderSide: BorderSide(color: AppColors.outlineVariant),
               ),
             ),
           ),
           const SizedBox(height: 12),
           if (_isSearching || _isResolving)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 20),
               child: Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
@@ -719,13 +718,13 @@ class _LocationPickerModalState extends State<_LocationPickerModal> {
                   : ListView.separated(
                       itemCount: _suggestions.length,
                       separatorBuilder: (_, __) =>
-                          const Divider(height: 1, color: AppColors.outlineVariant),
+                          Divider(height: 1, color: AppColors.outlineVariant),
                       itemBuilder: (context, index) {
                         final item = _suggestions[index];
                         return ListTile(
                           contentPadding: const EdgeInsets.symmetric(
                               horizontal: 4, vertical: 2),
-                          leading: const Icon(Icons.location_on_outlined,
+                          leading: Icon(Icons.location_on_outlined,
                               color: AppColors.primary),
                           title: Text(
                             item.title,

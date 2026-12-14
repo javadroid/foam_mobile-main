@@ -232,6 +232,7 @@ class VendorOrder {
   bool get isNew => status == 'NEW';
   bool get isActive => [
         'ACCEPTED',
+        'AT_STORE',
         'RECEIVED_AT_STORE',
         'WASHING',
         'READY',

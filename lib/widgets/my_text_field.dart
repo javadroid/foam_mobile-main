@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class MyTextField extends StatefulWidget {
   final TextEditingController controller;
@@ -55,20 +54,16 @@ class _MyTextFieldState extends State<MyTextField> {
           if (widget.labelText != null) ...[
             Text(
               widget.labelText!,
-              style: GoogleFonts.dmSans(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF475569),
-              ),
+              style: FoamText.labelLg(color: AppColors.onSurfaceVariant),
             ),
             const SizedBox(height: 6),
           ],
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(14.0),
+              color: AppColors.surfaceContainerLow,
+              borderRadius: FoamRadius.allMd,
               border: Border.all(
-                color: const Color(0xFFE2E8F0),
+                color: AppColors.outlineVariant,
                 width: 1.2,
               ),
             ),
@@ -82,11 +77,7 @@ class _MyTextFieldState extends State<MyTextField> {
               readOnly: widget.readOnly,
               onTap: widget.onTap,
               onChanged: widget.onChanged,
-              style: GoogleFonts.dmSans(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF0F172A),
-              ),
+              style: FoamText.bodyLg(),
               decoration: InputDecoration(
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16.0,
@@ -95,19 +86,15 @@ class _MyTextFieldState extends State<MyTextField> {
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14.0),
+                  borderRadius: FoamRadius.allMd,
                   borderSide: BorderSide(
-                    color: AppColors.primaryAccentColor,
+                    color: AppColors.primary,
                     width: 1.8,
                   ),
                 ),
                 prefixIcon: widget.prefixIcon,
                 hintText: widget.hinText,
-                hintStyle: GoogleFonts.dmSans(
-                  color: const Color(0xFF94A3B8),
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                ),
+                hintStyle: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
                 suffixIcon: widget.isPassword
                     ? IconButton(
                         onPressed: () {
@@ -119,7 +106,7 @@ class _MyTextFieldState extends State<MyTextField> {
                           obscureTxt
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.onSurfaceVariant,
                           size: 20,
                         ),
                       )

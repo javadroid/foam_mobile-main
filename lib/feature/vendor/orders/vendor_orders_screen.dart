@@ -7,8 +7,8 @@ import 'package:foam_mobile/feature/vendor/orders/vendor_new_order_screen.dart';
 import 'package:foam_mobile/feature/vendor/profile/vendor_profile_screen.dart';
 import 'package:foam_mobile/feature/vendor/stores/vendor_store_switcher_sheet.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/app_skeleton_loader.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -50,7 +50,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
     final doneOrders = provider.doneOrders;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -72,18 +72,14 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                     child: Container(
                       width: 44,
                       height: 44,
-                      decoration: const BoxDecoration(
-                        color: VendorColors.darkBg,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                       child: Center(
                         child: Text(
                           initials,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
+                          style: FoamText.titleLg(color: AppColors.onPrimary),
                         ),
                       ),
                     ),
@@ -104,29 +100,22 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                                 Flexible(
                                   child: Text(
                                     currentStore.name,
-                                    style: GoogleFonts.dmSans(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 17,
-                                      color: VendorColors.textMain,
-                                    ),
+                                    style: FoamText.titleLg(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                const Icon(
+                                Icon(
                                   Icons.keyboard_arrow_down,
                                   size: 20,
-                                  color: VendorColors.textMain,
+                                  color: AppColors.onSurface,
                                 ),
                               ],
                             ),
                             Text(
                               '$businessName · ${provider.stores.length} ${provider.stores.length == 1 ? "store" : "stores"}',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 12,
-                                color: VendorColors.textMuted,
-                              ),
+                              style: FoamText.bodyMd(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -139,8 +128,8 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                   VendorStatusPill(status: currentStore.status),
                   const SizedBox(width: 6),
                   IconButton(
-                    icon: const Icon(Icons.person_outline_rounded,
-                        color: VendorColors.textMain, size: 22),
+                    icon: Icon(Icons.person_outline_rounded,
+                        color: AppColors.onSurface, size: 22),
                     tooltip: 'Vendor Profile & Logout',
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
@@ -166,29 +155,22 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: VendorColors.lightBg,
+                        color: AppColors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: VendorColors.border),
+                        border: Border.all(color: AppColors.outlineVariant),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             "Today's net",
-                            style: GoogleFonts.dmSans(
-                              fontSize: 12,
-                              color: VendorColors.textMuted,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: FoamText.labelLg(
+                                color: AppColors.onSurfaceVariant),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             '₦${currencyFormatter.format(provider.todayNetEarnings.toInt())}',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: VendorColors.textMain,
-                            ),
+                            style: FoamText.headlineMd(),
                           ),
                         ],
                       ),
@@ -199,29 +181,22 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: VendorColors.lightBg,
+                        color: AppColors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: VendorColors.border),
+                        border: Border.all(color: AppColors.outlineVariant),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'In progress',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 12,
-                              color: VendorColors.textMuted,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: FoamText.labelLg(
+                                color: AppColors.onSurfaceVariant),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             '${provider.inProgressOrdersCount} orders',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: VendorColors.primary,
-                            ),
+                            style: FoamText.headlineMd(color: AppColors.primary),
                           ),
                         ],
                       ),
@@ -238,7 +213,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: VendorColors.lightBg,
+                  color: AppColors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -278,12 +253,12 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.transparent,
+            color: isSelected ? AppColors.surfaceContainerLowest : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
+                      color: AppColors.onSurface.withValues(alpha: 0.04),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -293,11 +268,9 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
           child: Center(
             child: Text(
               label,
-              style: GoogleFonts.dmSans(
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                fontSize: 13,
-                color: isSelected ? VendorColors.textMain : VendorColors.textMuted,
-              ),
+              style: isSelected
+                  ? FoamText.labelLg(color: AppColors.onSurface)
+                  : FoamText.labelLg(color: AppColors.onSurfaceVariant),
             ),
           ),
         ),
@@ -327,23 +300,16 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.inbox_outlined, size: 48, color: VendorColors.textMuted.withValues(alpha: 0.5)),
+                    Icon(Icons.inbox_outlined, size: 48, color: AppColors.onSurfaceVariant.withValues(alpha: 0.5)),
                     const SizedBox(height: 12),
                     Text(
                       'No orders in this queue',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: VendorColors.textMuted,
-                      ),
+                      style: FoamText.titleMd(color: AppColors.onSurfaceVariant),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'Orders from customers will appear here.',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 13,
-                        color: VendorColors.textMuted,
-                      ),
+                      style: FoamText.labelLg(color: AppColors.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -368,9 +334,9 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surfaceContainerLowest,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: VendorColors.border),
+            border: Border.all(color: AppColors.outlineVariant),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
@@ -401,11 +367,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                     children: [
                       Text(
                         order.displayId,
-                        style: GoogleFonts.dmSans(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                          color: VendorColors.textMain,
-                        ),
+                        style: FoamText.titleLg(),
                       ),
                       if (order.isNew)
                         VendorCountdownBadge(
@@ -415,16 +377,12 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: VendorColors.lightBg,
+                            color: AppColors.primaryTint,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             order.status,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: VendorColors.primary,
-                            ),
+                            style: FoamText.labelMd(color: AppColors.primary),
                           ),
                         ),
                     ],
@@ -432,29 +390,22 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                   const SizedBox(height: 8),
                   Text(
                     order.serviceType,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: VendorColors.textMain,
-                    ),
+                    style: FoamText.titleLg(),
                   ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.person_outline_rounded,
                         size: 15,
-                        color: VendorColors.textMuted,
+                        color: AppColors.onSurfaceVariant,
                       ),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
                           order.customerName,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: VendorColors.textMuted,
-                          ),
+                          style: FoamText.labelLg(
+                              color: AppColors.onSurfaceVariant),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -467,18 +418,12 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                     children: [
                       Text(
                         order.pickupSlot,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13,
-                          color: VendorColors.textMuted,
-                        ),
+                        style: FoamText.labelLg(
+                            color: AppColors.onSurfaceVariant),
                       ),
                       Text(
                         '₦${currencyFormatter.format(order.vendorEarnings)}',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: VendorColors.textMain,
-                        ),
+                        style: FoamText.titleLg(),
                       ),
                     ],
                   ),

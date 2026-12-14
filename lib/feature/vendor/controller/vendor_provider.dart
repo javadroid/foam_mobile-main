@@ -938,29 +938,15 @@ class VendorProvider extends ChangeNotifier {
     return false;
   }
 
-  bool withdraw(double amount, String ref) {
-    if (amount > 0 && amount <= _availableBalance) {
-      _availableBalance -= amount;
-      final bank =
-          _kycStatus.bankName.isNotEmpty ? _kycStatus.bankName : 'Bank';
-      final acc = _kycStatus.accountNumber;
-      final last4 = acc.length >= 4 ? acc.substring(acc.length - 4) : '••••';
-      _transactions.insert(
-        0,
-        VendorTransactionItem(
-          id: ref,
-          title: 'Withdrawal',
-          subtitle: '$bank •••• $last4 · Today',
-          amount: amount,
-          isCredit: false,
-          dateString: 'Today',
-        ),
-      );
-      notifyListeners();
-      return true;
-    }
-    return false;
+  /// Mirror the balance the backend reports after a server-side operation
+  /// (e.g. a withdrawal). The wallet balance itself is owned by the backend.
+  void applyServerBalance(double balance) {
+    _availableBalance = balance;
+    notifyListeners();
   }
+
+  /// Reload the wallet from the backend (alias used by wallet screens).
+  Future<void> refreshWallet() => fetchVendorWallet();
 
   void setKycDocument(String docType, String fileName, {String? url}) {
     if (docType == 'CAC') {

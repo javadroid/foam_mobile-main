@@ -3,7 +3,7 @@ import 'package:foam_mobile/feature/cleaning/controller/cleaning_customer_provid
 import 'package:foam_mobile/feature/cleaning/models/cleaning_models.dart';
 import 'package:foam_mobile/feature/cleaning/views/05_payment_screen.dart';
 import 'package:foam_mobile/feature/cleaning/views/06_job_tracking_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -34,10 +34,10 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
         title: Text(
           'Decline or Counter Quote',
-          style: GoogleFonts.dmSans(fontSize: 17, fontWeight: FontWeight.w700),
+          style: FoamText.titleLg(color: AppColors.onSurface),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -45,16 +45,16 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
           children: [
             Text(
               'Let the provider know why or suggest a counter price (e.g. "Can we do ₦30,000?").',
-              style: GoogleFonts.dmSans(fontSize: 13, color: const Color(0xFF64748B)),
+              style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: reasonController,
               maxLines: 3,
-              style: GoogleFonts.dmSans(fontSize: 14),
+              style: FoamText.bodyLg(color: AppColors.onSurface),
               decoration: InputDecoration(
                 hintText: 'Enter reason or counter offer...',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                border: OutlineInputBorder(borderRadius: FoamRadius.allSm),
               ),
             ),
           ],
@@ -66,8 +66,8 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.onError,
             ),
             onPressed: () async {
               final reason = reasonController.text.trim();
@@ -91,109 +91,112 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
     final latestQuote = req?.latestQuote;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF212828), size: 18),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: AppColors.surface,
+      body: SafeArea(
+        child: Column(
           children: [
-            Text(
-              req?.serviceTitle ?? 'Quote Negotiation',
-              style: GoogleFonts.dmSans(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF0F172A),
-              ),
-            ),
-            if (req != null)
-              Text(
-                req.requestNumber,
-                style: GoogleFonts.dmSans(fontSize: 11, color: const Color(0xFF64748B)),
-              ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh, color: Color(0xFF00AABC)),
-            onPressed: () {
-              if (_requestId != null) {
-                provider.fetchThread(_requestId!);
-              }
-            },
-          ),
-        ],
-      ),
-      body: provider.isLoading && req == null
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF00AABC)))
-          : SafeArea(
-              child: Column(
+            // Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+              child: Row(
                 children: [
-                  // Top Status Banner
-                  if (req != null)
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      color: _getStatusBgColor(req.status),
-                      child: Row(
-                        children: [
-                          Icon(_getStatusIcon(req.status), size: 18, color: _getStatusTextColor(req.status)),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              _getStatusMessage(req),
-                              style: GoogleFonts.dmSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: _getStatusTextColor(req.status),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                  // Messages list
+                  IconButton(
+                    icon: Icon(AppIcons.back, color: AppColors.onSurface, size: 20),
+                    onPressed: () => Navigator.pop(context),
+                  ),
                   Expanded(
-                    child: RefreshIndicator(
-                      color: const Color(0xFF00AABC),
-                      onRefresh: () async {
-                        if (_requestId != null) await provider.fetchThread(_requestId!);
-                      },
-                      child: ListView(
-                        padding: const EdgeInsets.all(16),
-                        children: [
-                          // 1. Initial Customer Request Card
-                          if (req != null) _buildRequestSummaryCard(req),
-
-                          const SizedBox(height: 16),
-
-                          // 2. Thread of Negotiation Messages
-                          ...messages.map((msg) => _buildMessageBubble(msg)),
-                        ],
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          req?.provider?.businessName ?? req?.serviceTitle ?? 'Quote conversation',
+                          style: FoamText.titleLg(color: AppColors.onSurface),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          'Quote conversation',
+                          style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                        ),
+                      ],
                     ),
                   ),
-
-                  // Bottom Action Bar based on request status
-                  if (req != null) _buildBottomBar(context, provider, req, latestQuote),
+                  IconButton(
+                    icon: Icon(AppIcons.refresh, color: AppColors.onSurface, size: 22),
+                    onPressed: () {
+                      if (_requestId != null) {
+                        provider.fetchThread(_requestId!);
+                      }
+                    },
+                  ),
                 ],
               ),
             ),
+
+            if (provider.isLoading && req == null)
+              Expanded(child: Center(child: CircularProgressIndicator(color: AppColors.primary)))
+            else ...[
+              // Top Status Banner
+              if (req != null)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: _getStatusBgColor(req.status),
+                    borderRadius: FoamRadius.all,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(_getStatusIcon(req.status), size: 18, color: _getStatusTextColor(req.status)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _getStatusMessage(req),
+                          style: FoamText.labelLg(color: _getStatusTextColor(req.status)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+              // Messages list
+              Expanded(
+                child: RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: () async {
+                    if (_requestId != null) await provider.fetchThread(_requestId!);
+                  },
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    children: [
+                      // 1. Initial Customer Request Card
+                      if (req != null) _buildRequestSummaryCard(req),
+
+                      const SizedBox(height: 16),
+
+                      // 2. Thread of Negotiation Messages
+                      ...messages.map((msg) => _buildMessageBubble(msg, req)),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Bottom Action Bar based on request status
+              if (req != null) _buildBottomBar(context, provider, req, latestQuote),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildRequestSummaryCard(ServiceRequestModel req) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allXl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,33 +206,29 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
             children: [
               Text(
                 'YOUR REQUEST',
-                style: GoogleFonts.dmSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF00AABC),
-                  letterSpacing: 0.5,
-                ),
+                style: FoamText.labelMd(color: AppColors.onSurfaceVariant)
+                    .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.8),
               ),
               Text(
-                DateFormat('MMM d, yyyy').format(req.preferredDate),
-                style: GoogleFonts.dmSans(fontSize: 12, color: const Color(0xFF64748B)),
+                DateFormat('EEE, d MMM').format(req.preferredDate),
+                style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             req.description,
-            style: GoogleFonts.dmSans(fontSize: 13.5, color: const Color(0xFF1E293B)),
+            style: FoamText.bodyLg(color: AppColors.onSurface),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.location_on, size: 14, color: Color(0xFF94A3B8)),
+              Icon(AppIcons.location, size: 14, color: AppColors.onSurfaceVariant),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   req.serviceAddress,
-                  style: GoogleFonts.dmSans(fontSize: 12, color: const Color(0xFF64748B)),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -241,85 +240,100 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
     );
   }
 
-  Widget _buildMessageBubble(QuoteMessage msg) {
-    if (msg.isProviderQuote) {
-      // Highlighted Provider Quote Card
-      return Container(
-        margin: const EdgeInsets.only(top: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF00AABC), width: 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF00AABC).withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
+  Widget _avatar(String name, {double size = 30}) {
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    final initials = words.take(2).map((w) => w[0].toUpperCase()).join();
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: AppColors.primaryTint,
+        shape: BoxShape.circle,
+      ),
+      child: Center(
+        child: Text(
+          initials.isEmpty ? 'P' : initials,
+          style: FoamText.labelLg(color: AppColors.primary),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE5F7F8),
-                    borderRadius: BorderRadius.circular(6),
+      ),
+    );
+  }
+
+  Widget _buildMessageBubble(QuoteMessage msg, ServiceRequestModel? req) {
+    final providerName = req?.provider?.businessName ?? 'Service provider';
+
+    if (msg.isProviderQuote) {
+      // Provider quote bubble with avatar
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _avatar(providerName),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceContainerLowest,
+                borderRadius: FoamRadius.allLg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    providerName,
+                    style: FoamText.labelLg(color: AppColors.onSurface),
                   ),
-                  child: Text(
-                    'OFFICIAL QUOTE',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF00AABC),
+                  const SizedBox(height: 6),
+                  Text(
+                    msg.message,
+                    style: FoamText.bodyMd(color: AppColors.onSurface),
+                  ),
+                  if (msg.breakdown != null && msg.breakdown!.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      msg.breakdown!,
+                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainerLow,
+                      borderRadius: FoamRadius.all,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Total quote',
+                          style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
+                        ),
+                        Text(
+                          '₦${msg.amount?.toInt() ?? 0}',
+                          style: FoamText.monoMd(color: AppColors.onSurface),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                Text(
-                  DateFormat('h:mm a').format(msg.createdAt),
-                  style: GoogleFonts.dmSans(fontSize: 11, color: const Color(0xFF94A3B8)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              '₦${msg.amount?.toInt() ?? 0}',
-              style: GoogleFonts.dmSans(
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF0F172A),
+                  if (msg.estimatedHours != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Estimated duration: ${msg.estimatedHours} hours',
+                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                    ),
+                  ],
+                  const SizedBox(height: 6),
+                  Text(
+                    DateFormat('h:mm a').format(msg.createdAt),
+                    style: FoamText.labelSm(color: AppColors.onSurfaceVariant),
+                  ),
+                ],
               ),
             ),
-            if (msg.breakdown != null && msg.breakdown!.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                msg.breakdown!,
-                style: GoogleFonts.dmSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF334155),
-                ),
-              ),
-            ],
-            if (msg.estimatedHours != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                'Estimated duration: ${msg.estimatedHours} hours',
-                style: GoogleFonts.dmSans(fontSize: 12, color: const Color(0xFF64748B)),
-              ),
-            ],
-            const SizedBox(height: 8),
-            Text(
-              msg.message,
-              style: GoogleFonts.dmSans(fontSize: 13, color: const Color(0xFF475569)),
-            ),
-          ],
-        ),
+          ),
+        ],
       );
     } else if (msg.isCustomerDecline) {
       // Customer decline message
@@ -329,20 +343,20 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
           margin: const EdgeInsets.only(top: 10),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFFFEE2E2),
-            borderRadius: BorderRadius.circular(12),
+            color: AppColors.errorContainer,
+            borderRadius: FoamRadius.allLg,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
                 msg.message,
-                style: GoogleFonts.dmSans(fontSize: 13, color: const Color(0xFF991B1B)),
+                style: FoamText.bodyMd(color: AppColors.onErrorContainer),
               ),
               const SizedBox(height: 2),
               Text(
                 DateFormat('h:mm a').format(msg.createdAt),
-                style: GoogleFonts.dmSans(fontSize: 10, color: const Color(0xFFB91C1C)),
+                style: FoamText.labelSm(color: AppColors.onErrorContainer),
               ),
             ],
           ),
@@ -351,24 +365,65 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
     } else {
       // General chat message
       final isCustomer = msg.senderType == 'CUSTOMER';
-      return Align(
-        alignment: isCustomer ? Alignment.centerRight : Alignment.centerLeft,
-        child: Container(
-          margin: const EdgeInsets.only(top: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: isCustomer ? const Color(0xFF00AABC) : Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: isCustomer ? null : Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: Text(
-            msg.message,
-            style: GoogleFonts.dmSans(
-              fontSize: 13,
-              color: isCustomer ? Colors.white : const Color(0xFF1E293B),
+      if (isCustomer) {
+        return Align(
+          alignment: Alignment.centerRight,
+          child: Container(
+            margin: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: FoamRadius.allLg,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  msg.message,
+                  style: FoamText.bodyMd(color: AppColors.onPrimary),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  DateFormat('h:mm a').format(msg.createdAt),
+                  style: FoamText.labelSm(
+                    color: AppColors.onPrimary.withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _avatar(providerName),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Container(
+              margin: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceContainerLowest,
+                borderRadius: FoamRadius.allLg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    msg.message,
+                    style: FoamText.bodyMd(color: AppColors.onSurface),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    DateFormat('h:mm a').format(msg.createdAt),
+                    style: FoamText.labelSm(color: AppColors.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       );
     }
   }
@@ -382,26 +437,30 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
     if (req.job != null || req.isPaid) {
       // Order already paid & job active
       return Container(
-        padding: const EdgeInsets.all(16),
-        color: Colors.white,
-        child: ElevatedButton(
-          onPressed: () {
-            if (req.job != null) {
-              Navigator.of(context).pushNamed(
-                JobTrackingScreen.id,
-                arguments: req.job!.id,
-              );
-            }
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF00AABC),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-          child: Text(
-            'Track Service Job',
-            style: GoogleFonts.dmSans(fontSize: 15, fontWeight: FontWeight.w700),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        color: AppColors.surface,
+        child: SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton(
+            onPressed: () {
+              if (req.job != null) {
+                Navigator.of(context).pushNamed(
+                  JobTrackingScreen.id,
+                  arguments: req.job!.id,
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.onPrimary,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
+            ),
+            child: Text(
+              'Track Service Job',
+              style: FoamText.titleMd(color: AppColors.onPrimary),
+            ),
           ),
         ),
       );
@@ -410,38 +469,22 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
     if (req.isQuoted && latestQuote != null) {
       // Provider sent quote -> Customer can accept or decline
       return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -4),
-            ),
-          ],
-        ),
-        child: Row(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        color: AppColors.surface,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              flex: 1,
-              child: OutlinedButton(
-                onPressed: () => _showDeclineDialog(context, provider, req.id),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFFDC2626),
-                  side: const BorderSide(color: Color(0xFFFCA5A5)),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-                child: Text(
-                  'Decline / Counter',
-                  style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w700),
-                ),
+            TextButton(
+              onPressed: () => _showDeclineDialog(context, provider, req.id),
+              child: Text(
+                'Decline or counter quote',
+                style: FoamText.labelLg(color: AppColors.error),
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 2,
+            const SizedBox(height: 4),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
               child: ElevatedButton(
                 onPressed: () async {
                   final ok = await provider.acceptQuote(
@@ -456,15 +499,14 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00AABC),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
                   elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
                 ),
                 child: Text(
                   'Accept & Pay ₦${latestQuote.amount?.toInt() ?? 0}',
-                  style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700),
+                  style: FoamText.titleMd(color: AppColors.onPrimary),
                 ),
               ),
             ),
@@ -475,24 +517,28 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
 
     if (req.isAccepted) {
       return Container(
-        padding: const EdgeInsets.all(16),
-        color: Colors.white,
-        child: ElevatedButton(
-          onPressed: () {
-            Navigator.of(context).pushNamed(
-              CleaningPaymentScreen.id,
-              arguments: req.id,
-            );
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF00AABC),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-          child: Text(
-            'Complete Payment (₦${req.acceptedAmount?.toInt() ?? 0})',
-            style: GoogleFonts.dmSans(fontSize: 15, fontWeight: FontWeight.w700),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        color: AppColors.surface,
+        child: SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton(
+            onPressed: () {
+              Navigator.of(context).pushNamed(
+                CleaningPaymentScreen.id,
+                arguments: req.id,
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.onPrimary,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
+            ),
+            child: Text(
+              'Pay ₦${req.acceptedAmount?.toInt() ?? 0}',
+              style: FoamText.titleMd(color: AppColors.onPrimary),
+            ),
           ),
         ),
       );
@@ -502,14 +548,10 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      color: Colors.white,
+      color: AppColors.surface,
       child: Text(
         'Waiting for provider to review and submit quote...',
-        style: GoogleFonts.dmSans(
-          fontSize: 13,
-          color: const Color(0xFF64748B),
-          fontWeight: FontWeight.w500,
-        ),
+        style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
         textAlign: TextAlign.center,
       ),
     );
@@ -518,42 +560,42 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
   Color _getStatusBgColor(String status) {
     switch (status) {
       case 'QUOTED':
-        return const Color(0xFFFEF3C7);
+        return AppColors.tertiaryContainer.withValues(alpha: 0.15);
       case 'ACCEPTED':
       case 'PAID':
-        return const Color(0xFFDCFCE7);
+        return AppColors.primaryTint;
       case 'DECLINED':
-        return const Color(0xFFFEE2E2);
+        return AppColors.errorContainer;
       default:
-        return const Color(0xFFE2E8F0);
+        return AppColors.surfaceContainerHigh;
     }
   }
 
   Color _getStatusTextColor(String status) {
     switch (status) {
       case 'QUOTED':
-        return const Color(0xFF92400E);
+        return AppColors.tertiary;
       case 'ACCEPTED':
       case 'PAID':
-        return const Color(0xFF166534);
+        return AppColors.primary;
       case 'DECLINED':
-        return const Color(0xFF991B1B);
+        return AppColors.onErrorContainer;
       default:
-        return const Color(0xFF475569);
+        return AppColors.onSurfaceVariant;
     }
   }
 
   IconData _getStatusIcon(String status) {
     switch (status) {
       case 'QUOTED':
-        return Icons.request_quote_outlined;
+        return AppIcons.quote;
       case 'ACCEPTED':
       case 'PAID':
-        return Icons.check_circle_outline;
+        return AppIcons.accepted;
       case 'DECLINED':
-        return Icons.cancel_outlined;
+        return AppIcons.declined;
       default:
-        return Icons.hourglass_empty;
+        return AppIcons.pending;
     }
   }
 

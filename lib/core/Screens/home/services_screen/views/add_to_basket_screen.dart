@@ -149,7 +149,7 @@ class _AddToBasketState extends State<AddToBasket> {
             child: Container(
               width: 40,
               height: 40,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLowest,
                 shape: BoxShape.circle,
               ),
@@ -368,7 +368,7 @@ class _AddToBasketState extends State<AddToBasket> {
                                                         decoration:
                                                             BoxDecoration(
                                                           gradient:
-                                                              const LinearGradient(
+                                                              LinearGradient(
                                                             colors: AppColors
                                                                 .primaryGradient,
                                                           ),
@@ -565,7 +565,7 @@ class _AddToBasketState extends State<AddToBasket> {
                                                             child: _loadingItemIds
                                                                     .contains(
                                                                         item.id)
-                                                                ? const SizedBox(
+                                                                ? SizedBox(
                                                                     width: 16,
                                                                     height: 16,
                                                                     child:
@@ -624,7 +624,7 @@ class _AddToBasketState extends State<AddToBasket> {
               ),
               Container(
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.background,
                   border: Border(
                     top: BorderSide(color: AppColors.outlineVariant),
@@ -635,7 +635,7 @@ class _AddToBasketState extends State<AddToBasket> {
                   borderRadius: FoamRadius.allLg,
                   child: Ink(
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: AppColors.primaryGradient,
                       ),
                       borderRadius: FoamRadius.allLg,
@@ -649,7 +649,7 @@ class _AddToBasketState extends State<AddToBasket> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.shopping_bag_outlined,
+                            Icon(Icons.shopping_bag_outlined,
                                 color: AppColors.onPrimary, size: 20),
                             const SizedBox(width: 8),
                             Text(

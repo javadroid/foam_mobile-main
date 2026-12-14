@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
+import 'package:foam_mobile/utils/values.dart';
 
 class SPWalletScreen extends StatefulWidget {
   static const String id = '/service_provider/wallet';
@@ -42,9 +42,9 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainerLowest,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
           ),
           padding: const EdgeInsets.all(24.0),
           child: Column(
@@ -56,7 +56,7 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2E8F0),
+                    color: AppColors.outlineVariant,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -64,20 +64,12 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
               const SizedBox(height: 16),
               Text(
                 'Withdraw Earnings',
-                style: GoogleFonts.dmSans(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF0F172A),
-                ),
+                style: FoamText.titleLg(color: AppColors.onSurface),
               ),
               const SizedBox(height: 4),
               Text(
                 'Available: ₦${_currencyFormat.format(balance)}',
-                style: GoogleFonts.dmSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF00AABC),
-                ),
+                style: FoamText.labelLg(color: AppColors.primary),
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -88,17 +80,17 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
                   hintText: 'e.g. 20000',
                   prefixText: '₦ ',
                   filled: true,
-                  fillColor: const Color(0xFFF8FAFB),
+                  fillColor: AppColors.surfaceContainerLow,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                    borderRadius: FoamRadius.allLg,
+                    borderSide: BorderSide.none,
                   ),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 'Funds will be deposited to your verified bank account.',
-                style: GoogleFonts.dmSans(fontSize: 12, color: const Color(0xFF64748B)),
+                style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -124,25 +116,21 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
                     final ok = await spProvider.requestWithdrawal(amount);
                     if (ok && mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text('Withdrawal submitted successfully!'),
-                          backgroundColor: Color(0xFF10B981),
+                          backgroundColor: AppColors.primary,
                         ),
                       );
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00AABC),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    backgroundColor: AppColors.primary,
+                    shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
                     elevation: 0,
                   ),
                   child: Text(
                     'Confirm Withdrawal',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
+                    style: FoamText.titleLg(color: AppColors.onPrimary),
                   ),
                 ),
               ),
@@ -158,26 +146,24 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
   Widget build(BuildContext context) {
     final provider = Provider.of<ServiceProviderProvider>(context);
     final balance = provider.walletBalance;
+    final pendingEscrow = provider.pendingEscrow;
     final transactions = provider.transactions;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFB),
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: Text(
           'Provider Wallet',
-          style: GoogleFonts.dmSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
-          ),
+          style: FoamText.headlineMd(color: AppColors.primary),
         ),
       ),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () => provider.fetchWallet(),
-          color: const Color(0xFF00AABC),
+          color: AppColors.primary,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(20.0),
@@ -189,15 +175,15 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF00AABC), Color(0xFF008A99)],
+                    gradient: LinearGradient(
+                      colors: AppColors.primaryGradient,
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: FoamRadius.allLg,
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF00AABC).withOpacity(0.3),
+                        color: AppColors.primary.withValues(alpha: 0.3),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -208,38 +194,47 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
                     children: [
                       Text(
                         'Available Balance',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white.withOpacity(0.9),
+                        style: FoamText.labelLg(
+                          color: AppColors.onPrimary.withValues(alpha: 0.9),
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         '₦${_currencyFormat.format(balance)}',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
+                        style: FoamText.displayLgMobile(
+                            color: AppColors.onPrimary),
                       ),
+                      if (pendingEscrow > 0) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Icon(AppIcons.escrow,
+                                size: 14,
+                                color: AppColors.onPrimary.withValues(alpha: 0.9)),
+                            const SizedBox(width: 6),
+                            Text(
+                              '₦${_currencyFormat.format(pendingEscrow)} pending escrow',
+                              style: FoamText.bodyMd(
+                                color: AppColors.onPrimary.withValues(alpha: 0.9),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       SizedBox(
                         height: 42,
                         child: ElevatedButton(
                           onPressed: balance > 0 ? () => _showWithdrawalModal(context) : null,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: const Color(0xFF00AABC),
+                            backgroundColor: AppColors.surfaceContainerLowest,
+                            foregroundColor: AppColors.primary,
                             elevation: 0,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
                           ),
                           child: Text(
                             'Withdraw to Bank',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: FoamText.labelLg(color: AppColors.primary),
                           ),
                         ),
                       ),
@@ -251,11 +246,7 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
                 // Transactions Header
                 Text(
                   'Transaction History',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F172A),
-                  ),
+                  style: FoamText.titleLg(color: AppColors.onSurface),
                 ),
                 const SizedBox(height: 12),
 
@@ -264,18 +255,19 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(32),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      color: AppColors.surfaceContainerLowest,
+                      borderRadius: FoamRadius.allXl,
                     ),
                     child: Center(
                       child: Column(
                         children: [
-                          Icon(Icons.receipt_long_outlined, size: 40, color: Colors.grey.shade400),
+                          Icon(AppIcons.orders,
+                              size: 40, color: AppColors.onSurfaceVariant),
                           const SizedBox(height: 10),
                           Text(
                             'No transactions yet',
-                            style: GoogleFonts.dmSans(fontSize: 14, color: const Color(0xFF64748B)),
+                            style: FoamText.bodyLg(
+                                color: AppColors.onSurfaceVariant),
                           ),
                         ],
                       ),
@@ -288,9 +280,8 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        color: AppColors.surfaceContainerLowest,
+                        borderRadius: FoamRadius.allXl,
                       ),
                       child: Row(
                         children: [
@@ -298,13 +289,13 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: isEarning
-                                  ? const Color(0xFF10B981).withOpacity(0.12)
-                                  : const Color(0xFFEF4444).withOpacity(0.12),
+                                  ? AppColors.primary.withValues(alpha: 0.12)
+                                  : AppColors.error.withValues(alpha: 0.12),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
-                              isEarning ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded,
-                              color: isEarning ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                              isEarning ? AppIcons.moneyIn : AppIcons.moneyOut,
+                              color: isEarning ? AppColors.primary : AppColors.error,
                               size: 18,
                             ),
                           ),
@@ -315,26 +306,24 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
                               children: [
                                 Text(
                                   tx.description.isNotEmpty ? tx.description : tx.type,
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF0F172A),
-                                  ),
+                                  style: FoamText.labelLg(
+                                      color: AppColors.onSurface),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   DateFormat('MMM d, yyyy • hh:mm a').format(tx.createdAt),
-                                  style: GoogleFonts.dmSans(fontSize: 11.5, color: const Color(0xFF64748B)),
+                                  style: FoamText.bodyMd(
+                                      color: AppColors.onSurfaceVariant),
                                 ),
                               ],
                             ),
                           ),
                           Text(
                             '${isEarning ? '+' : '-'}₦${_currencyFormat.format(tx.amount)}',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                              color: isEarning ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                            style: FoamText.titleMd(
+                              color: isEarning
+                                  ? AppColors.primary
+                                  : AppColors.error,
                             ),
                           ),
                         ],

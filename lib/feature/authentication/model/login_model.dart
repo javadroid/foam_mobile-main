@@ -28,6 +28,7 @@ import 'package:foam_mobile/feature/rider/views/rider_dashboard_screen.dart';
 import 'package:foam_mobile/feature/authentication/view/verify_pages/verification_screen.dart';
 import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
 import 'package:foam_mobile/feature/service_provider/views/sp_main_screen.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_pending_screen.dart';
 import 'package:foam_mobile/feature/service_provider/views/sp_registration_screen.dart';
 
 class LoginClass {
@@ -238,7 +239,7 @@ class LoginClass {
         } else if (spProfile.isApproved) {
           spTarget = SPMainScreen.id;
         } else {
-          spTarget = VendorPendingVerificationScreen.id;
+          spTarget = SPPendingScreen.id;
         }
         Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(
           spTarget,

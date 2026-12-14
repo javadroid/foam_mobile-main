@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/store_setup/vendor_pricing_items_screen.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class VendorPricingFoldScreen extends StatelessWidget {
@@ -21,12 +21,12 @@ class VendorPricingFoldScreen extends StatelessWidget {
         .length;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: VendorColors.textMain),
+          icon: Icon(Icons.arrow_back, color: VendorColors.textMain),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -38,39 +38,22 @@ class VendorPricingFoldScreen extends StatelessWidget {
             children: [
               Text(
                 serviceType,
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.primary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: FoamText.labelLg(color: VendorColors.primary),
               ),
               const SizedBox(height: 4),
               Text(
                 '${store.name} · $serviceType',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMain,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
+                style: FoamText.headlineMd(color: VendorColors.textMain),
               ),
               const SizedBox(height: 6),
               Text(
                 'Folding or non-folding?',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMain,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: FoamText.titleLg(color: VendorColors.textMain),
               ),
               const SizedBox(height: 4),
               Text(
                 'Customers choose one when they book. Price each service so customers can book with clarity.',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMuted,
-                  fontSize: 14,
-                  height: 1.4,
-                ),
+                style: FoamText.bodyLg(color: VendorColors.textMuted),
               ),
               const SizedBox(height: 28),
 
@@ -164,29 +147,17 @@ class VendorPricingFoldScreen extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.dmSans(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 17,
-                      color: VendorColors.textMain,
-                    ),
+                    style: FoamText.titleLg(color: VendorColors.textMain),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      color: VendorColors.textMuted,
-                      height: 1.3,
-                    ),
+                    style: FoamText.labelLg(color: VendorColors.textMuted),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     status,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: VendorColors.primary,
-                    ),
+                    style: FoamText.labelLg(color: VendorColors.primary),
                   ),
                 ],
               ),
@@ -195,17 +166,13 @@ class VendorPricingFoldScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: VendorColors.border),
               ),
               child: Text(
                 'Edit',
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                  color: VendorColors.primary,
-                ),
+                style: FoamText.labelLg(color: VendorColors.primary),
               ),
             ),
           ],

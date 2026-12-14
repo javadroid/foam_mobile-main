@@ -3,8 +3,7 @@ import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/models/vendor_models.dart';
 import 'package:foam_mobile/feature/vendor/store_setup/vendor_pricing_items_screen.dart';
 import 'package:foam_mobile/feature/vendor/store_setup/vendor_store_details_screen.dart';
-import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class VendorManageStoreScreen extends StatelessWidget {
@@ -32,27 +31,23 @@ class VendorManageStoreScreen extends StatelessWidget {
     final provider = Provider.of<VendorProvider>(context);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceContainerLowest,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: VendorColors.textMain),
+          icon: Icon(Icons.arrow_back, color: AppColors.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           store.name,
-          style: GoogleFonts.dmSans(
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-            color: VendorColors.textMain,
-          ),
+          style: FoamText.titleLg(color: AppColors.onSurface),
         ),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit_location_alt_outlined,
-                color: VendorColors.primary),
+            icon: Icon(Icons.edit_location_alt_outlined,
+                color: AppColors.primary),
             tooltip: 'Edit Store Profile',
             onPressed: () {
               Navigator.push(
@@ -77,24 +72,21 @@ class VendorManageStoreScreen extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFF1F5F9)),
+                  border: Border.all(color: AppColors.surfaceContainerLow),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.location_on_outlined,
-                        size: 15, color: VendorColors.textMuted),
+                    Icon(Icons.location_on_outlined,
+                        size: 15, color: AppColors.onSurfaceVariant),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         store.address.isNotEmpty
                             ? store.address
                             : 'Branch location',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12.5,
-                          color: VendorColors.textMuted,
-                        ),
+                        style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -104,23 +96,19 @@ class VendorManageStoreScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3.5),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF0FDF4),
+                        color: AppColors.primaryTint,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFDCFCE7)),
+                        border: Border.all(color: AppColors.outlineVariant),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.check_circle_rounded,
-                              size: 12, color: Color(0xFF16A34A)),
+                          Icon(Icons.check_circle_rounded,
+                              size: 12, color: AppColors.primary),
                           const SizedBox(width: 4),
                           Text(
                             'Verified Partner',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF15803D),
-                            ),
+                            style: FoamText.labelMd(color: AppColors.primary),
                           ),
                         ],
                       ),
@@ -133,9 +121,9 @@ class VendorManageStoreScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: VendorColors.lightBg,
+                  color: AppColors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: VendorColors.border),
+                  border: Border.all(color: AppColors.outlineVariant),
                 ),
                 child: Row(
                   children: [
@@ -148,7 +136,7 @@ class VendorManageStoreScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             color: store.isLive
-                                ? VendorColors.liveBg
+                                ? AppColors.primaryTint
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -159,20 +147,18 @@ class VendorManageStoreScreen extends StatelessWidget {
                                 Container(
                                   width: 6,
                                   height: 6,
-                                  decoration: const BoxDecoration(
-                                    color: VendorColors.liveText,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Live',
-                                  style: GoogleFonts.dmSans(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 14,
+                                  style: FoamText.titleMd(
                                     color: store.isLive
-                                        ? VendorColors.liveText
-                                        : VendorColors.textMuted,
+                                        ? AppColors.primary
+                                        : AppColors.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -190,7 +176,7 @@ class VendorManageStoreScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             color: store.isPaused
-                                ? VendorColors.pausedBg
+                                ? AppColors.surfaceContainerHigh
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -201,20 +187,18 @@ class VendorManageStoreScreen extends StatelessWidget {
                                 Container(
                                   width: 6,
                                   height: 6,
-                                  decoration: const BoxDecoration(
-                                    color: VendorColors.pausedText,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.onSurfaceVariant,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Paused',
-                                  style: GoogleFonts.dmSans(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 14,
+                                  style: FoamText.titleMd(
                                     color: store.isPaused
-                                        ? VendorColors.pausedText
-                                        : VendorColors.textMuted,
+                                        ? AppColors.onSurface
+                                        : AppColors.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -231,11 +215,7 @@ class VendorManageStoreScreen extends StatelessWidget {
               // Prices section
               Text(
                 'Prices',
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
-                  color: VendorColors.textMain,
-                ),
+                style: FoamText.titleLg(color: AppColors.onSurface),
               ),
               const SizedBox(height: 12),
 
@@ -256,7 +236,7 @@ class VendorManageStoreScreen extends StatelessWidget {
                   );
                 },
               ),
-              const Divider(height: 16, color: VendorColors.border),
+              Divider(height: 16, color: AppColors.outlineVariant),
               _buildManagePriceRow(
                 title: 'Dry cleaning',
                 subtitle: _getPriceSummary(
@@ -274,7 +254,7 @@ class VendorManageStoreScreen extends StatelessWidget {
                   );
                 },
               ),
-              const Divider(height: 16, color: VendorColors.border),
+              Divider(height: 16, color: AppColors.outlineVariant),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4.0),
                 child: Row(
@@ -285,26 +265,19 @@ class VendorManageStoreScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Skip Folding',
-                            style: GoogleFonts.dmSans(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
-                              color: VendorColors.textMain,
-                            ),
+                            style: FoamText.titleLg(color: AppColors.onSurface),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'Wash, dry, iron and fold by default (customers can opt out at checkout)',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 12.5,
-                              color: VendorColors.textMuted,
-                            ),
+                            style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                           ),
                         ],
                       ),
                     ),
                     Switch(
                       value: provider.getStoreIncludeFolding(store.id),
-                      activeThumbColor: const Color(0xFF16A34A),
+                      activeThumbColor: AppColors.primary,
                       onChanged: (val) {
                         provider.setStoreIncludeFolding(store.id, val);
                       },
@@ -318,11 +291,7 @@ class VendorManageStoreScreen extends StatelessWidget {
               // Details section
               Text(
                 'Details',
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
-                  color: VendorColors.textMain,
-                ),
+                style: FoamText.titleLg(color: AppColors.onSurface),
               ),
               const SizedBox(height: 12),
 
@@ -338,7 +307,7 @@ class VendorManageStoreScreen extends StatelessWidget {
                   );
                 },
               ),
-              const Divider(height: 16, color: VendorColors.border),
+              Divider(height: 16, color: AppColors.outlineVariant),
               _buildManagePriceRow(
                 title: 'Operating hours',
                 subtitle: '${store.hoursMonFri} (Mon–Fri)',
@@ -357,15 +326,12 @@ class VendorManageStoreScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: VendorColors.lightBg,
+                  color: AppColors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   'Price changes apply to new orders only. Orders already placed keep their original price.',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 12,
-                    color: VendorColors.textMuted,
-                  ),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 ),
               ),
               const SizedBox(height: 24),
@@ -392,19 +358,12 @@ class VendorManageStoreScreen extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: VendorColors.textMain,
-                  ),
+                  style: FoamText.titleMd(color: AppColors.onSurface),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13,
-                    color: VendorColors.textMuted,
-                  ),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -415,11 +374,7 @@ class VendorManageStoreScreen extends StatelessWidget {
             onPressed: onEdit,
             child: Text(
               'Edit',
-              style: GoogleFonts.dmSans(
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-                color: VendorColors.primary,
-              ),
+              style: FoamText.titleMd(color: AppColors.primary),
             ),
           ),
         ],

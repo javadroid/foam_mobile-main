@@ -110,7 +110,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                         borderRadius: FoamRadius.allMd,
                       ),
                       alignment: Alignment.center,
-                      child: const Icon(
+                      child: Icon(
                         Icons.pin,
                         color: AppColors.primary,
                         size: 20,
@@ -154,7 +154,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                     focusedBorder: OutlineInputBorder(
                       borderRadius: FoamRadius.allMd,
                       borderSide:
-                          const BorderSide(color: AppColors.primary, width: 2),
+                          BorderSide(color: AppColors.primary, width: 2),
                     ),
                     contentPadding:
                         const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
@@ -168,7 +168,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                     child: Ink(
                       decoration: BoxDecoration(
                         borderRadius: FoamRadius.allMd,
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                             colors: AppColors.primaryGradient),
                       ),
                       child: InkWell(
@@ -214,7 +214,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(provider.errorMessage!),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.error,
         ),
       );
     }
@@ -243,7 +243,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: () => Navigator.pop(context),
-                child: const SizedBox(
+                child: SizedBox(
                   width: 40,
                   height: 40,
                   child: Icon(
@@ -358,7 +358,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
         polylineId: PolylineId(
             isHeadingToStore ? 'route_to_store' : 'route_to_customer'),
         points: [riderPos, targetPos],
-        color: const Color(0xFF00AABC),
+        color: AppColors.primary,
         width: 4,
         patterns: [PatternItem.dash(14), PatternItem.gap(6)],
       ),
@@ -406,7 +406,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.my_location,
+                            Icon(Icons.my_location,
                                 size: 14, color: AppColors.primary),
                             const SizedBox(width: 4),
                             Text(
@@ -463,7 +463,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.schedule,
+                          Icon(Icons.schedule,
                               color: AppColors.aquaMist, size: 16),
                           const SizedBox(width: 6),
                           Text(
@@ -499,7 +499,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.primaryTint,
                       shape: BoxShape.circle,
                     ),
@@ -605,7 +605,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.schedule,
+                  Icon(Icons.schedule,
                       color: AppColors.tertiary, size: 16),
                   const SizedBox(width: 8),
                   Expanded(
@@ -631,14 +631,14 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                 decoration: BoxDecoration(
                   borderRadius: FoamRadius.allMd,
                   gradient:
-                      const LinearGradient(colors: AppColors.primaryGradient),
+                      LinearGradient(colors: AppColors.primaryGradient),
                 ),
                 child: InkWell(
                   borderRadius: FoamRadius.allMd,
                   onTap: provider.isLoading ? null : onAction,
                   child: Center(
                     child: provider.isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 24,
                             height: 24,
                             child: CircularProgressIndicator(
@@ -690,7 +690,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.close,
+                        Icon(Icons.close,
                             size: 18, color: AppColors.error),
                         const SizedBox(width: 6),
                         Flexible(
@@ -720,7 +720,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
         shape: RoundedRectangleBorder(borderRadius: FoamRadius.allXl),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded,
+            Icon(Icons.warning_amber_rounded,
                 color: AppColors.error, size: 26),
             const SizedBox(width: 8),
             Text('Cancel This Ride?', style: FoamText.titleLg()),
@@ -752,10 +752,10 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
               if (!mounted) return;
               if (ok) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text(
                         'Ride cancelled. Order released to nearby riders.'),
-                    backgroundColor: Colors.green,
+                    backgroundColor: AppColors.primary,
                   ),
                 );
                 Navigator.pop(context);
@@ -764,7 +764,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                   SnackBar(
                     content:
                         Text(provider.errorMessage ?? 'Failed to cancel ride'),
-                    backgroundColor: Colors.redAccent,
+                    backgroundColor: AppColors.error,
                   ),
                 );
               }
@@ -792,11 +792,11 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.primaryTint,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.check_circle_rounded,
               color: AppColors.primary,
               size: 48,
@@ -849,7 +849,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                 decoration: BoxDecoration(
                   borderRadius: FoamRadius.allMd,
                   gradient:
-                      const LinearGradient(colors: AppColors.primaryGradient),
+                      LinearGradient(colors: AppColors.primaryGradient),
                 ),
                 child: InkWell(
                   borderRadius: FoamRadius.allMd,
@@ -890,7 +890,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
             title: ride.storeName,
             subtitle: ride.pickupAddress,
           ),
-          const Divider(height: 24, thickness: 1, color: AppColors.outlineVariant),
+          Divider(height: 24, thickness: 1, color: AppColors.outlineVariant),
           _buildDetailRow(
             icon: Icons.location_on,
             label: 'Customer Drop-off',
@@ -898,7 +898,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
             subtitle: ride.deliveryAddress,
             phone: ride.customerPhone,
           ),
-          const Divider(height: 24, thickness: 1, color: AppColors.outlineVariant),
+          Divider(height: 24, thickness: 1, color: AppColors.outlineVariant),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -957,7 +957,7 @@ class _RiderActiveRideScreenState extends State<RiderActiveRideScreen> {
                   SnackBar(content: Text('Calling customer $phone...')),
                 );
               },
-              child: const SizedBox(
+              child: SizedBox(
                 width: 40,
                 height: 40,
                 child: Icon(Icons.call, color: AppColors.primary, size: 20),

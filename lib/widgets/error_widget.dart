@@ -2,6 +2,7 @@ import 'package:dialog_alert/dialog_alert.dart';
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/authentication/model/log_out_model.dart';
 import 'package:foam_mobile/theme/theme_main_provider.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/custom_button.dart';
 import 'package:foam_mobile/widgets/custom_textfield.dart';
 import 'package:provider/provider.dart';
@@ -38,12 +39,12 @@ class _ErrorScreenState extends State<ErrorScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Column(
+              Column(
                 children: [
                   Icon(
-                    Icons.error,
-                    size: 120,
-                    color: Colors.redAccent,
+                    Icons.error_outline_rounded,
+                    size: 96,
+                    color: AppColors.error,
                   ),
                 ],
               ),
@@ -55,8 +56,7 @@ class _ErrorScreenState extends State<ErrorScreen> {
                     Text(
                       widget.message,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 20),
+                      style: FoamText.headlineMd(),
                     ),
                     CustomButton(
                       loading: loading,
@@ -74,11 +74,11 @@ class _ErrorScreenState extends State<ErrorScreen> {
                             message: 'Do you want to Log Out?',
                             actionButtonTitle: 'Log out',
                             cancelButtonTitle: 'Cancel',
-                            actionButtonTextStyle: const TextStyle(
-                              color: Colors.red,
+                            actionButtonTextStyle: TextStyle(
+                              color: AppColors.error,
                             ),
-                            cancelButtonTextStyle: const TextStyle(
-                              color: Colors.black,
+                            cancelButtonTextStyle: TextStyle(
+                              color: AppColors.onSurface,
                             ),
                           );
                           if (result == ButtonActionType.action) {

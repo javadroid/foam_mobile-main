@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 class ClickButton extends StatelessWidget {
@@ -24,6 +24,7 @@ class ClickButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onPressed,
+      borderRadius: FoamRadius.allMd,
       child: Container(
         padding: const EdgeInsets.symmetric(
           vertical: 18.0,
@@ -31,25 +32,20 @@ class ClickButton extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: color,
-          borderRadius: const BorderRadius.all(
-            Radius.circular(
-              8.0,
-            ),
-          ),
+          borderRadius: FoamRadius.allMd,
         ),
         child: (isLoading == false || isLoading == null)
             ? Text(
                 text,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.dmSans(
+                style: FoamText.titleLg(color: textColor).copyWith(
                   fontSize: fontSize,
-                  fontWeight: FontWeight.w700,
-                  color: textColor,
+                  fontWeight: FontWeight.w600,
                 ),
               )
             : LoadingAnimationWidget.fourRotatingDots(
-                color: Colors.white,
+                color: AppColors.onPrimary,
                 size: 30,
               ),
       ),

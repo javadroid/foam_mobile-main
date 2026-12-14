@@ -6,7 +6,6 @@ import 'package:foam_mobile/feature/authentication/view/verify_pages/verificatio
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/gradient_button.dart';
 import 'package:foam_mobile/widgets/my_text_field.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
@@ -37,17 +36,18 @@ class _ForgotPasswordNumberState extends State<ForgotPasswordNumber> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.error_outline_rounded, color: Colors.white, size: 20),
+            Icon(Icons.error_outline_rounded,
+                color: AppColors.onPrimary, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 message,
-                style: GoogleFonts.dmSans(color: Colors.white, fontSize: 13.5),
+                style: FoamText.labelLg(color: AppColors.onPrimary),
               ),
             ),
           ],
         ),
-        backgroundColor: const Color(0xFFEF4444),
+        backgroundColor: AppColors.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
@@ -111,14 +111,14 @@ class _ForgotPasswordNumberState extends State<ForgotPasswordNumber> {
     return ScaffoldMessenger(
       key: _scaffoldKey,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceContainerLowest,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.surfaceContainerLowest,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: Color(0xFF0F172A),
+              color: AppColors.onSurface,
               size: 20,
             ),
             onPressed: () => Navigator.of(context).pop(),
@@ -141,14 +141,15 @@ class _ForgotPasswordNumberState extends State<ForgotPasswordNumber> {
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
+                          color: AppColors.primaryTint,
                           shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          border: Border.all(
+                              color: AppColors.outlineVariant),
                         ),
                         child: Icon(
                           Icons.phonelink_lock_rounded,
                           size: 40,
-                          color: AppColors.primaryAccentColor,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -162,22 +163,16 @@ class _ForgotPasswordNumberState extends State<ForgotPasswordNumber> {
                           Text(
                             'Forgot Password',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF0F172A),
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.6,
+                            style: FoamText.headlineLg(
+                              color: AppColors.onSurface,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             'Enter your registered phone number and we\'ll send you a verification code to reset your password.',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              height: 1.45,
+                            style: FoamText.bodyLg(
+                              color: AppColors.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -195,9 +190,9 @@ class _ForgotPasswordNumberState extends State<ForgotPasswordNumber> {
                       textInputAction: TextInputAction.done,
                       obscureText: false,
                       isPassword: false,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.phone_outlined,
-                        color: Color(0xFF94A3B8),
+                        color: AppColors.onSurfaceVariant,
                         size: 20,
                       ),
                     ),
@@ -217,10 +212,8 @@ class _ForgotPasswordNumberState extends State<ForgotPasswordNumber> {
                           padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 6.0),
                           child: Text(
                             'Use Email Address instead',
-                            style: GoogleFonts.dmSans(
-                              color: AppColors.primaryAccentColor,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                            style: FoamText.labelLg(
+                              color: AppColors.primary,
                             ),
                           ),
                         ),
@@ -249,9 +242,8 @@ class _ForgotPasswordNumberState extends State<ForgotPasswordNumber> {
                         children: [
                           Text(
                             'Remember your password?',
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B),
-                              fontSize: 14,
+                            style: FoamText.bodyLg(
+                              color: AppColors.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -259,10 +251,8 @@ class _ForgotPasswordNumberState extends State<ForgotPasswordNumber> {
                             onTap: () => Navigator.of(context).pop(),
                             child: Text(
                               'Sign In',
-                              style: GoogleFonts.dmSans(
-                                color: AppColors.primaryAccentColor,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
+                              style: FoamText.labelLg(
+                                color: AppColors.primary,
                               ),
                             ),
                           ),

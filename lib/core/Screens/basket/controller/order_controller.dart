@@ -1,9 +1,8 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/material.dart';
-import 'package:flutter_paystack_max/flutter_paystack_max.dart';
 import 'package:foam_mobile/core/hive/hive.dart';
-import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
+import 'package:foam_mobile/core/services/foam_payment_service.dart';
 import 'package:foam_mobile/feature/authentication/model/log_out_model.dart';
 import 'package:foam_mobile/feature/wallet/controller/wallet_provider.dart';
 import 'package:foam_mobile/utils/values.dart';
@@ -102,7 +101,6 @@ class PayStackOrderClass {
     String? storeId,
   }) async {
     final walletProvider = Provider.of<WalletProvider>(context, listen: false);
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
     // 1. Initialize deposit securely via backend
     final initData = await walletProvider.initializeDeposit(depositAmount);
@@ -113,31 +111,30 @@ class PayStackOrderClass {
     }
 
     final String reference = initData['reference'];
-    final String? accessCode = initData['access_code'];
+    final String? authUrl = initData['authorization_url'];
 
-    // 2. Open Paystack payment modal using access code or customer email
-    final request = PaystackTransactionRequest(
+    // 2. Collect payment through the Paystack checkout webview
+    if (!context.mounted) return false;
+    final completed = await FoamPaymentService.showPaystackCheckoutModal(
+      context: context,
+      title: 'Paystack Wallet Top-Up',
+      planName: 'Foam Wallet Top-Up',
+      amount: depositAmount,
+      authUrl: authUrl,
       reference: reference,
-      secretKey: '', // No secret key exposed on client!
-      email: authProvider.email.isNotEmpty
-          ? authProvider.email
-          : 'customer@foamlaundryapp.com',
-      amount: depositAmount * 100,
-      currency: PaystackCurrency.ngn,
-      channel: [
-        PaystackPaymentChannel.card,
-        PaystackPaymentChannel.bankTransfer,
-        PaystackPaymentChannel.bank,
-        PaystackPaymentChannel.ussd,
-      ],
     );
 
-    // Show modal or verify directly
+    if (!completed) {
+      MyMessageHandler.showSnackBar(scaffoldKey, "Top-up cancelled");
+      return false;
+    }
+
+    // 3. Verify with the backend - only the backend may credit the wallet
     final verified = await walletProvider.verifyDeposit(reference);
     if (!verified) {
-      // Re-check verification
-      await Future.delayed(const Duration(seconds: 2));
-      await walletProvider.verifyDeposit(reference);
+      MyMessageHandler.showSnackBar(
+          scaffoldKey, "Wallet top-up could not be verified");
+      return false;
     }
 
     // 3. Now that wallet is topped up, execute wallet order

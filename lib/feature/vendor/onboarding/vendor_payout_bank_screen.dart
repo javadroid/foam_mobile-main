@@ -142,7 +142,7 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => Navigator.pop(context),
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 40,
                         height: 40,
                         child: Icon(
@@ -173,10 +173,10 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                         SnackBar(
                           content: Text(
                             'Draft saved',
-                            style: FoamText.labelMd(color: Colors.white),
+                            style: FoamText.labelMd(color: AppColors.onPrimary),
                           ),
                           behavior: SnackBarBehavior.floating,
-                          backgroundColor: Colors.black87,
+                          backgroundColor: AppColors.onSurface,
                           shape: RoundedRectangleBorder(
                             borderRadius: FoamRadius.allSm,
                           ),
@@ -202,7 +202,7 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                 height: 4,
                 decoration: BoxDecoration(
                   borderRadius: FoamRadius.allSm,
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: AppColors.primaryGradient,
                   ),
                 ),
@@ -274,7 +274,7 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(
+                          Icon(
                             Icons.keyboard_arrow_down,
                             color: AppColors.onSurfaceVariant,
                           ),
@@ -324,7 +324,7 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                       vertical: 4.0, horizontal: 4.0),
                   child: Row(
                     children: [
-                      const SizedBox(
+                      SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
@@ -352,7 +352,7 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.verified_rounded,
+                      Icon(Icons.verified_rounded,
                           color: AppColors.primary, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
@@ -387,7 +387,7 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded,
+                      Icon(Icons.error_outline_rounded,
                           color: AppColors.error, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
@@ -413,7 +413,7 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                     child: Checkbox(
                       value: _isAgreed,
                       activeColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.outline),
+                      side: BorderSide(color: AppColors.outline),
                       shape: RoundedRectangleBorder(
                         borderRadius: FoamRadius.allSm,
                       ),
@@ -438,7 +438,7 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                 width: double.infinity,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       colors: AppColors.primaryGradient,
                     ),
                     borderRadius: FoamRadius.allMd,
@@ -458,10 +458,10 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                                     content: Text(
                                       'Please select a bank from the list',
                                       style: FoamText.labelMd(
-                                          color: Colors.white),
+                                          color: AppColors.onPrimary),
                                     ),
                                     behavior: SnackBarBehavior.floating,
-                                    backgroundColor: Colors.black87,
+                                    backgroundColor: AppColors.onSurface,
                                     shape: RoundedRectangleBorder(
                                         borderRadius: FoamRadius.allSm),
                                   ),
@@ -474,10 +474,10 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                                     content: Text(
                                       'Please enter a valid 10-digit account number',
                                       style: FoamText.labelMd(
-                                          color: Colors.white),
+                                          color: AppColors.onPrimary),
                                     ),
                                     behavior: SnackBarBehavior.floating,
-                                    backgroundColor: Colors.black87,
+                                    backgroundColor: AppColors.onSurface,
                                     shape: RoundedRectangleBorder(
                                         borderRadius: FoamRadius.allSm),
                                   ),
@@ -490,10 +490,10 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                                     content: Text(
                                       'Please agree to the vendor terms to proceed',
                                       style: FoamText.labelMd(
-                                          color: Colors.white),
+                                          color: AppColors.onPrimary),
                                     ),
                                     behavior: SnackBarBehavior.floating,
-                                    backgroundColor: Colors.black87,
+                                    backgroundColor: AppColors.onSurface,
                                     shape: RoundedRectangleBorder(
                                         borderRadius: FoamRadius.allSm),
                                   ),
@@ -542,7 +542,7 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                                     content: Text(
                                       'Failed to save payout bank details. Please check your network and try again.',
                                       style: FoamText.labelMd(
-                                          color: Colors.white),
+                                          color: AppColors.onPrimary),
                                     ),
                                     backgroundColor: AppColors.error,
                                     behavior: SnackBarBehavior.floating,
@@ -555,12 +555,12 @@ class _VendorPayoutBankScreenState extends State<VendorPayoutBankScreen> {
                             },
                       child: Center(
                         child: _isSubmitting
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: AppColors.onPrimary,
                                 ),
                               )
                             : Text(
@@ -634,7 +634,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
       padding: EdgeInsets.only(bottom: bottomInset),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
       ),
@@ -685,7 +685,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
                   hintText: 'Search bank name...',
                   hintStyle:
                       FoamText.bodyMd(color: AppColors.onSurfaceVariant),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search_rounded,
                     color: AppColors.onSurfaceVariant,
                     size: 20,
@@ -698,7 +698,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
             ),
           ),
           const SizedBox(height: 8),
-          const Divider(height: 1, color: AppColors.outlineVariant),
+          Divider(height: 1, color: AppColors.outlineVariant),
           // Bank list
           Expanded(
             child: _filteredBanks.isEmpty
@@ -712,7 +712,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
                 : ListView.separated(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     itemCount: _filteredBanks.length,
-                    separatorBuilder: (_, __) => const Divider(
+                    separatorBuilder: (_, __) => Divider(
                       height: 1,
                       indent: 20,
                       endIndent: 20,
@@ -732,7 +732,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
                               : FoamText.bodyLg(color: AppColors.onSurface),
                         ),
                         trailing: isSelected
-                            ? const Icon(
+                            ? Icon(
                                 Icons.check_circle_rounded,
                                 color: AppColors.primary,
                                 size: 20,

@@ -42,29 +42,12 @@ class Constants {
       '791114743359-8b6vbiairi8q619vcovm3h8dg5re9u9a.apps.googleusercontent.com';
   static const String googleClientId = googleWebClientId;
 
-  static TextStyle headingStyle = GoogleFonts.dmSans(
-    color: AppColors.blackAccentColor,
-    fontSize: 20,
-    fontWeight: FontWeight.w500,
-    textStyle: const TextStyle(
-      textBaseline: TextBaseline.ideographic,
-    ),
-  );
+  static TextStyle headingStyle = FoamText.headlineMd();
 
-  static TextStyle subHeadingStyle = GoogleFonts.dmSans(
-    color: AppColors.blackAccentColor,
-    fontSize: 15,
-    fontWeight: FontWeight.w300,
-    textStyle: const TextStyle(
-      textBaseline: TextBaseline.alphabetic,
-    ),
-  );
+  static TextStyle subHeadingStyle =
+      FoamText.bodyLg(color: AppColors.onSurfaceVariant);
 
-  static TextStyle textStyle = const TextStyle(
-    fontWeight: FontWeight.w300,
-    fontSize: 14,
-    textBaseline: TextBaseline.alphabetic,
-  );
+  static TextStyle textStyle = FoamText.bodyLg();
 
   static IndicatorEffect slideEffect1 = SlideEffect(
     spacing: 14,

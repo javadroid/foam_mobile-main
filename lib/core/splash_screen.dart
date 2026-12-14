@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/core/Screens/main_screen.dart';
 import 'package:foam_mobile/core/hive/hive.dart';
@@ -18,6 +16,7 @@ import 'package:foam_mobile/feature/service_provider/views/sp_main_screen.dart';
 import 'package:foam_mobile/feature/service_provider/views/sp_registration_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/error_widget.dart';
+import 'package:foam_mobile/widgets/foam_back_scope.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -130,7 +129,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return loadScreen ? const Loading() : const Splash();
+    return FoamBackScope(
+      child: loadScreen ? const Loading() : const Splash(),
+    );
   }
 }
 

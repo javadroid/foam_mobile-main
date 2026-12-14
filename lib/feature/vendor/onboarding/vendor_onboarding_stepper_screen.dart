@@ -253,14 +253,14 @@ class _VendorOnboardingStepperScreenState
               isError
                   ? Icons.error_outline_rounded
                   : Icons.check_circle_outline_rounded,
-              color: Colors.white,
+              color: AppColors.onPrimary,
               size: 20,
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 msg,
-                style: FoamText.labelMd(color: Colors.white),
+                style: FoamText.labelMd(color: AppColors.onPrimary),
               ),
             ),
           ],
@@ -286,7 +286,7 @@ class _VendorOnboardingStepperScreenState
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline_rounded,
+          Icon(Icons.error_outline_rounded,
               size: 20, color: AppColors.error),
           const SizedBox(width: 10),
           Expanded(
@@ -298,7 +298,7 @@ class _VendorOnboardingStepperScreenState
           const SizedBox(width: 6),
           GestureDetector(
             onTap: () => setState(() => _stepError = null),
-            child: const Icon(Icons.close_rounded,
+            child: Icon(Icons.close_rounded,
                 size: 18, color: AppColors.onErrorContainer),
           ),
         ],
@@ -782,11 +782,11 @@ class _VendorOnboardingStepperScreenState
             child: Container(
               width: 40,
               height: 40,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLow,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_back,
                 size: 20,
                 color: AppColors.onSurfaceVariant,
@@ -893,7 +893,7 @@ class _VendorOnboardingStepperScreenState
           keyboardType: TextInputType.emailAddress,
           readOnly: _isLoggedIn,
           suffixIcon: _isLoggedIn
-              ? const Tooltip(
+              ? Tooltip(
                   message: 'Email locked to current account',
                   child: Icon(Icons.lock_outline,
                       size: 20, color: AppColors.onSurfaceVariant),
@@ -934,7 +934,7 @@ class _VendorOnboardingStepperScreenState
             ),
             child: Row(
               children: [
-                const Icon(Icons.check_circle_rounded,
+                Icon(Icons.check_circle_rounded,
                     size: 20, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1056,7 +1056,7 @@ class _VendorOnboardingStepperScreenState
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const SizedBox(
+                  SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
@@ -1158,7 +1158,7 @@ class _VendorOnboardingStepperScreenState
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.keyboard_arrow_down_rounded,
                   color: AppColors.onSurfaceVariant,
                   size: 24,
@@ -1204,7 +1204,7 @@ class _VendorOnboardingStepperScreenState
             ),
             child: Row(
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
@@ -1233,11 +1233,11 @@ class _VendorOnboardingStepperScreenState
                 Container(
                   width: 22,
                   height: 22,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.primary,
                     shape: BoxShape.circle,
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Icons.check_rounded,
                       color: AppColors.onPrimary,
@@ -1266,7 +1266,7 @@ class _VendorOnboardingStepperScreenState
             ),
             child: Row(
               children: [
-                const Icon(Icons.error_outline_rounded,
+                Icon(Icons.error_outline_rounded,
                     color: AppColors.error, size: 18),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1498,7 +1498,7 @@ class _VendorOnboardingStepperScreenState
       width: double.infinity,
       height: 54,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: AppColors.primaryGradient,
         ),
         borderRadius: FoamRadius.allMd,
@@ -1510,7 +1510,7 @@ class _VendorOnboardingStepperScreenState
           borderRadius: FoamRadius.allMd,
           child: Center(
             child: isLoading
-                ? const SizedBox(
+                ? SizedBox(
                     width: 22,
                     height: 22,
                     child: CircularProgressIndicator(
@@ -1534,7 +1534,7 @@ class _VendorOnboardingStepperScreenState
     return Center(
       child: TextButton.icon(
         onPressed: _saveDraftAndExit,
-        icon: const Icon(
+        icon: Icon(
           Icons.bookmark_outline_rounded,
           size: 17,
           color: AppColors.primary,
@@ -1585,7 +1585,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.sizeOf(context).height * 0.75,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         borderRadius:
             BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
@@ -1610,7 +1610,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
               decoration: InputDecoration(
                 hintText: 'Search Nigerian banks...',
                 hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search,
                   color: AppColors.onSurfaceVariant,
                 ),
@@ -1626,7 +1626,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
           Expanded(
             child: ListView.separated(
               itemCount: _filtered.length,
-              separatorBuilder: (_, __) => const Divider(
+              separatorBuilder: (_, __) => Divider(
                 height: 1,
                 indent: 16,
                 endIndent: 16,
@@ -1645,7 +1645,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
                     ),
                   ),
                   trailing: isSelected
-                      ? const Icon(Icons.check, color: AppColors.primary)
+                      ? Icon(Icons.check, color: AppColors.primary)
                       : null,
                   onTap: () {
                     widget.onBankSelected(bank);

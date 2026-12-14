@@ -90,7 +90,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
     final tracking = provider.trackingData;
 
     if (provider.isLoading && tracking == null) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: AppColors.background,
         body: Center(
           child: CircularProgressIndicator(color: AppColors.primary),
@@ -160,7 +160,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                         Navigator.pushReplacementNamed(context, MainScreen.id);
                       }
                     },
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 32,
                       height: 32,
                       child: Icon(Icons.arrow_back_rounded,
@@ -204,11 +204,11 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                         Container(
                           width: 40,
                           height: 40,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: AppColors.surfaceContainerLow,
                             shape: BoxShape.circle,
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Icon(Icons.lock_outline_rounded,
                                 color: AppColors.onSurfaceVariant, size: 22),
                           ),
@@ -318,7 +318,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                                 color: AppColors.primaryTint,
                                 borderRadius: FoamRadius.allMd,
                               ),
-                              child: const Icon(Icons.storefront_rounded,
+                              child: Icon(Icons.storefront_rounded,
                                   color: AppColors.primary, size: 20),
                             ),
                             const SizedBox(width: 12),
@@ -354,7 +354,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.schedule,
+                                  Icon(Icons.schedule,
                                       size: 18, color: AppColors.primary),
                                   const SizedBox(width: 8),
                                   Text(
@@ -470,11 +470,11 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
       marker = Container(
         width: 24,
         height: 24,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.primary,
           shape: BoxShape.circle,
         ),
-        child: const Icon(Icons.check_rounded,
+        child: Icon(Icons.check_rounded,
             size: 16, color: AppColors.onPrimary),
       );
     } else if (isActive) {
@@ -490,7 +490,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
           child: Container(
             width: 8,
             height: 8,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.primary,
               shape: BoxShape.circle,
             ),
@@ -501,11 +501,11 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
       marker = Container(
         width: 24,
         height: 24,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surfaceContainerLow,
           shape: BoxShape.circle,
         ),
-        child: const Icon(Icons.lock_outline_rounded,
+        child: Icon(Icons.lock_outline_rounded,
             size: 14, color: AppColors.onSurfaceVariant),
       );
     } else {
@@ -681,7 +681,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                                       context, MainScreen.id);
                                 }
                               },
-                              child: const SizedBox(
+                              child: SizedBox(
                                 width: 32,
                                 height: 32,
                                 child: Icon(Icons.arrow_back_rounded,
@@ -738,7 +738,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
               offset: const Offset(0, -16),
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLowest,
                   borderRadius: BorderRadius.vertical(
                       top: Radius.circular(FoamRadius.sheet)),
@@ -807,7 +807,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                             Container(
                               width: 40,
                               height: 40,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,
                               ),
@@ -833,7 +833,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
                                   const SizedBox(height: 4),
                                   Row(
                                     children: [
-                                      const Icon(Icons.star_rounded,
+                                      Icon(Icons.star_rounded,
                                           size: 14, color: AppColors.primary),
                                       const SizedBox(width: 4),
                                       Text(
@@ -939,7 +939,7 @@ class _ScheduleTrackingScreenState extends State<ScheduleTrackingScreen> {
     return Container(
       width: 32,
       height: 32,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         shape: BoxShape.circle,
       ),

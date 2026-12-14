@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:foam_mobile/core/hive/hive.dart';
+import 'package:foam_mobile/core/Screens/main_screen.dart';
 import 'package:foam_mobile/core/services/upload_service.dart';
 import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
 import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
@@ -10,6 +11,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:foam_mobile/feature/rider/views/rider_dashboard_screen.dart';
 import 'package:foam_mobile/feature/rider/widgets/rider_coverage_map_widget.dart';
 import 'package:foam_mobile/utils/values.dart';
+import 'package:foam_mobile/widgets/foam_back_scope.dart';
 
 class RiderRegistrationScreen extends StatefulWidget {
   static const String id = '/rider/register';
@@ -133,9 +135,9 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
 
       if (uploadedUrl == null && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Failed to upload image. Please try again.'),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: AppColors.error,
           ),
         );
       }
@@ -151,7 +153,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error selecting image: $e'),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.error,
         ),
       );
     }
@@ -168,7 +170,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.camera_alt_outlined, color: AppColors.primary),
+              leading: Icon(Icons.camera_alt_outlined, color: AppColors.primary),
               title: Text('Take Photo', style: FoamText.titleMd()),
               onTap: () {
                 Navigator.pop(ctx);
@@ -176,7 +178,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+              leading: Icon(Icons.photo_library_outlined, color: AppColors.primary),
               title: Text('Choose from Gallery', style: FoamText.titleMd()),
               onTap: () {
                 Navigator.pop(ctx);
@@ -194,9 +196,9 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
 
     if (_profileImageUrl == null || _profileImageUrl!.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Please upload an image of yourself (Profile Photo)'),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.error,
         ),
       );
       return;
@@ -204,9 +206,9 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
 
     if (_driverLicenseUrl == null || _driverLicenseUrl!.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text("Please upload a photo of your Driver's License"),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.error,
         ),
       );
       return;
@@ -248,7 +250,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(provider.errorMessage ?? 'Registration failed'),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.error,
         ),
       );
     }
@@ -277,7 +279,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                       color: AppColors.tertiary.withValues(alpha: 0.15),
                       borderRadius: FoamRadius.allMd,
                     ),
-                    child: const Icon(Icons.hourglass_top_rounded,
+                    child: Icon(Icons.hourglass_top_rounded,
                         size: 22, color: AppColors.tertiary),
                   ),
                   const SizedBox(width: 12),
@@ -313,7 +315,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 4),
                       child: Icon(Icons.verified_user_outlined,
                           size: 20, color: AppColors.tertiary),
@@ -335,7 +337,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                 borderRadius: FoamRadius.allMd,
                 child: Ink(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                         colors: AppColors.primaryGradient),
                     borderRadius: FoamRadius.allMd,
                   ),
@@ -370,7 +372,21 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
   Widget build(BuildContext context) {
     final provider = Provider.of<RiderProvider>(context);
 
-    return Scaffold(
+    void goBack() {
+      final navigator = Navigator.of(context);
+      if (navigator.canPop()) {
+        navigator.pop();
+      } else {
+        navigator.pushNamedAndRemoveUntil(MainScreen.id, (route) => false);
+      }
+    }
+
+    return FoamBackScope(
+      onBackToHome: () {
+        goBack();
+        return true;
+      },
+      child: Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
@@ -386,8 +402,8 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
             shape: const CircleBorder(),
             child: InkWell(
               customBorder: const CircleBorder(),
-              onTap: () => Navigator.pop(context),
-              child: const SizedBox(
+              onTap: goBack,
+              child: SizedBox(
                 width: 40,
                 height: 40,
                 child: Icon(Icons.arrow_back, size: 20, color: AppColors.onSurfaceVariant),
@@ -427,7 +443,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                       DropdownButtonFormField<String>(
                         initialValue: _selectedVehicleType,
                         isExpanded: true,
-                        icon: const Icon(Icons.expand_more, color: AppColors.onSurfaceVariant),
+                        icon: Icon(Icons.expand_more, color: AppColors.onSurfaceVariant),
                         decoration: _inputDecoration(hint: 'Select Vehicle Type'),
                         items: _vehicleTypes.map((type) {
                           return DropdownMenuItem<String>(
@@ -526,7 +542,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                         decoration: _inputDecoration(
                           hint: 'rider@example.com',
                           suffixIcon: _isLoggedIn
-                              ? const Tooltip(
+                              ? Tooltip(
                                   message: 'Email cannot be changed once linked to account',
                                   child: Icon(Icons.lock_outline, size: 18, color: AppColors.onSurfaceVariant),
                                 )
@@ -563,6 +579,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -588,13 +605,13 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
       height: 54,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: AppColors.primaryGradient),
+        gradient: LinearGradient(colors: AppColors.primaryGradient),
         borderRadius: FoamRadius.allMd,
       ),
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.transparent,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onPrimary,
           surfaceTintColor: Colors.transparent,
           shadowColor: Colors.transparent,
           elevation: 0,
@@ -602,14 +619,14 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
         ),
         onPressed: provider.isLoading ? null : _submitRegistration,
         child: provider.isLoading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 22,
                 height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.onPrimary),
               )
             : Text(
                 'Submit Registration for Approval',
-                style: FoamText.labelLg(color: Colors.white),
+                style: FoamText.labelLg(color: AppColors.onPrimary),
               ),
       ),
     );
@@ -671,7 +688,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
           ),
           child: ClipOval(
             child: _isUploadingProfileImage
-                ? const Center(
+                ? Center(
                     child: SizedBox(
                       width: 26,
                       height: 26,
@@ -687,13 +704,13 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                         ? Image.network(
                             _profileImageUrl!,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
+                            errorBuilder: (_, __, ___) => Icon(
                               Icons.person,
                               size: 48,
                               color: AppColors.primary,
                             ),
                           )
-                        : const Icon(
+                        : Icon(
                             Icons.person_outline,
                             size: 48,
                             color: AppColors.primary,
@@ -709,11 +726,11 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                 : () => _showImageSourceActionSheet(isProfileImage: true),
             child: Container(
               padding: const EdgeInsets.all(7),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.camera_alt, size: 16, color: Colors.white),
+              child: Icon(Icons.camera_alt, size: 16, color: AppColors.onPrimary),
             ),
           ),
         ),
@@ -773,7 +790,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
             ? Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const SizedBox(
+                  SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
@@ -824,7 +841,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
                       ],
                     ),
                   ),
-                  const Icon(Icons.upload, color: AppColors.primary),
+                  Icon(Icons.upload, color: AppColors.primary),
                 ],
               ),
       ),

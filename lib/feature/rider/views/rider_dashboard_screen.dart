@@ -10,6 +10,8 @@ import 'package:foam_mobile/feature/rider/views/rider_history_screen.dart';
 import 'package:foam_mobile/feature/rider/views/rider_profile_screen.dart';
 import 'package:foam_mobile/feature/rider/views/rider_wallet_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
+import 'package:foam_mobile/widgets/foam_back_scope.dart';
+import 'package:foam_mobile/widgets/foam_bottom_nav.dart';
 
 class RiderDashboardScreen extends StatefulWidget {
   static const String id = '/rider/dashboard';
@@ -21,6 +23,7 @@ class RiderDashboardScreen extends StatefulWidget {
 
 class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
   final currencyFormatter = NumberFormat('#,###');
+  int _tab = 0;
 
   @override
   void initState() {
@@ -66,96 +69,147 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
     final isApproved = provider.isApproved;
     final isOnline = provider.isOnline;
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        if (Navigator.canPop(context)) {
-          Navigator.pop(context);
+    return FoamBackScope(
+      onBackToHome: () {
+        if (_tab != 0) {
+          setState(() => _tab = 0);
+          return true;
         }
+        return false;
       },
       child: Scaffold(
         backgroundColor: AppColors.surface,
-        body: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(
-                rider: rider,
-                isApproved: isApproved,
-                isOnline: isOnline,
-                provider: provider,
-              ),
-              Expanded(
-                child: RefreshIndicator(
-                  color: AppColors.primary,
-                  onRefresh: () async {
-                    await provider.fetchRiderProfile();
-                    if (provider.isApproved) {
-                      await provider.fetchAvailableRides();
-                      await provider.fetchWallet();
-                    }
-                  },
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+        body: IndexedStack(
+          index: _tab,
+          children: [
+            _buildDashboardTab(
+              rider: rider,
+              isApproved: isApproved,
+              isOnline: isOnline,
+              provider: provider,
+            ),
+            const RiderHistoryScreen(embedded: true),
+            const RiderWalletScreen(embedded: true),
+            const RiderProfileScreen(embedded: true),
+          ],
+        ),
+        bottomNavigationBar: FoamBottomNav(
+          currentIndex: _tab,
+          onTap: (index) {
+            setState(() => _tab = index);
+            if (index == 2) provider.fetchWallet();
+          },
+          items: const [
+            FoamNavItem(
+              icon: AppIcons.dashboard,
+              activeIcon: AppIcons.dashboardActive,
+              label: 'Dashboard',
+            ),
+            FoamNavItem(
+              icon: AppIcons.history,
+              activeIcon: AppIcons.historyActive,
+              label: 'History',
+            ),
+            FoamNavItem(
+              icon: AppIcons.wallet,
+              activeIcon: AppIcons.walletActive,
+              label: 'Wallet',
+            ),
+            FoamNavItem(
+              icon: AppIcons.profile,
+              activeIcon: AppIcons.profileActive,
+              label: 'Profile',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDashboardTab({
+    required RiderProfile? rider,
+    required bool isApproved,
+    required bool isOnline,
+    required RiderProvider provider,
+  }) {
+    return SafeArea(
+      child: Column(
+        children: [
+          _buildHeader(
+            rider: rider,
+            isApproved: isApproved,
+            isOnline: isOnline,
+            provider: provider,
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              color: AppColors.primary,
+              onRefresh: () async {
+                await provider.fetchRiderProfile();
+                if (provider.isApproved) {
+                  await provider.fetchAvailableRides();
+                  await provider.fetchWallet();
+                }
+              },
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. Pending Approval Banner
+                    if (!isApproved) ...[
+                      _buildPendingApprovalBanner(),
+                      const SizedBox(height: 24),
+                    ],
+
+                    // 2. Metrics Summary Row
+                    _buildMetricsRow(provider),
+                    const SizedBox(height: 24),
+
+                    // Coverage Zone & Radius Adjust Card
+                    _buildCoverageZoneCard(provider),
+                    const SizedBox(height: 24),
+
+                    // 3. Active Delivery Alert Banner (if ride active)
+                    if (provider.currentActiveRide != null) ...[
+                      _buildActiveRideBanner(provider.currentActiveRide!),
+                      const SizedBox(height: 24),
+                    ],
+
+                    // 4. Section Title & Broadcast Header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // 1. Pending Approval Banner
-                        if (!isApproved) ...[
-                          _buildPendingApprovalBanner(),
-                          const SizedBox(height: 24),
-                        ],
-
-                        // 2. Metrics Summary Row
-                        _buildMetricsRow(provider),
-                        const SizedBox(height: 24),
-
-                        // Coverage Zone & Radius Adjust Card
-                        _buildCoverageZoneCard(provider),
-                        const SizedBox(height: 24),
-
-                        // 3. Active Delivery Alert Banner (if ride active)
-                        if (provider.currentActiveRide != null) ...[
-                          _buildActiveRideBanner(provider.currentActiveRide!),
-                          const SizedBox(height: 24),
-                        ],
-
-                        // 4. Section Title & Broadcast Header
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Available Broadcast Rides',
-                              style: FoamText.titleLg(),
-                            ),
-                            if (isApproved)
-                              Text(
-                                '${provider.availableRides.length} Live',
-                                style: FoamText.labelMd(color: AppColors.primary),
-                              ),
-                          ],
+                        Text(
+                          'Available Broadcast Rides',
+                          style: FoamText.titleLg(),
                         ),
-                        const SizedBox(height: 12),
-
-                        // 5. Available Rides List or Gated / Empty State
-                        if (!isApproved)
-                          _buildGatedState()
-                        else if (provider.availableRides.isEmpty)
-                          _buildEmptyRidesState()
-                        else
-                          ...provider.availableRides
-                              .map((ride) => _buildRideCard(ride, provider)),
-
-                        const SizedBox(height: 40),
+                        if (isApproved)
+                          Text(
+                            '${provider.availableRides.length} Live',
+                            style: FoamText.labelMd(color: AppColors.primary),
+                          ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 12),
+
+                    // 5. Available Rides List or Gated / Empty State
+                    if (!isApproved)
+                      _buildGatedState()
+                    else if (provider.availableRides.isEmpty)
+                      _buildEmptyRidesState()
+                    else
+                      ...provider.availableRides
+                          .map((ride) => _buildRideCard(ride, provider)),
+
+                    const SizedBox(height: 40),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -231,36 +285,6 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
             _onlineToggle(isOnline: isOnline, provider: provider),
             const SizedBox(width: 6),
           ],
-          _headerIconButton(
-            Icons.account_balance_wallet_outlined,
-            color: AppColors.primary,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const RiderWalletScreen()),
-              );
-            },
-          ),
-          const SizedBox(width: 6),
-          _headerIconButton(
-            Icons.history,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const RiderHistoryScreen()),
-              );
-            },
-          ),
-          const SizedBox(width: 6),
-          _headerIconButton(
-            Icons.person_outline_rounded,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const RiderProfileScreen()),
-              );
-            },
-          ),
         ],
       ),
     );
@@ -277,7 +301,7 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
         width: 36,
         height: 36,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surfaceContainerLow,
           shape: BoxShape.circle,
         ),
@@ -323,7 +347,7 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
                 child: Container(
                   width: 14,
                   height: 14,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.onPrimary,
                     shape: BoxShape.circle,
                   ),
@@ -352,7 +376,7 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
     return Container(
       height: height,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: AppColors.primaryGradient),
+        gradient: LinearGradient(colors: AppColors.primaryGradient),
         borderRadius: FoamRadius.allMd,
       ),
       child: Material(
@@ -367,7 +391,7 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                 child: loading
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
@@ -537,17 +561,17 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
                 await p.fetchAvailableRides();
                 await p.fetchWallet();
                 messenger.showSnackBar(
-                  const SnackBar(
-                    content: Text('🎉 Your rider account is now approved!'),
-                    backgroundColor: Color(0xFF10B981),
+                  SnackBar(
+                    content: const Text('🎉 Your rider account is now approved!'),
+                    backgroundColor: AppColors.primary,
                   ),
                 );
               } else {
                 messenger.showSnackBar(
-                  const SnackBar(
-                    content: Text(
+                  SnackBar(
+                    content: const Text(
                         'Status refreshed. Account is still pending approval.'),
-                    backgroundColor: Color(0xFFFFA000),
+                    backgroundColor: AppColors.tertiary,
                   ),
                 );
               }
@@ -649,7 +673,7 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(Icons.directions_bike,
+                    Icon(Icons.directions_bike,
                         color: AppColors.primary),
                     const SizedBox(width: 8),
                     Expanded(
@@ -697,6 +721,54 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
               },
             ),
           ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.center,
+            child: TextButton.icon(
+              onPressed: () => _confirmClearActiveRide(ride),
+              icon: Icon(Icons.close, size: 16, color: AppColors.onSurfaceVariant),
+              label: Text(
+                'Clear stale ride',
+                style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmClearActiveRide(ActiveRide ride) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allXl),
+        title: Text('Clear this ride?', style: FoamText.titleLg()),
+        content: Text(
+          'Only do this if order ${ride.orderNumber} is already finished or was released on the server. It removes the ride from this device.',
+          style: FoamText.bodyMd(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Keep',
+                style: FoamText.labelMd(color: AppColors.onSurfaceVariant)),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.onError,
+              shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
+            ),
+            onPressed: () {
+              Provider.of<RiderProvider>(context, listen: false)
+                  .discardActiveRide();
+              Navigator.pop(ctx);
+            },
+            child: Text('Clear Ride',
+                style: FoamText.labelMd(color: AppColors.onError)),
+          ),
         ],
       ),
     );
@@ -732,9 +804,9 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.primaryTint,
-                  borderRadius: BorderRadius.all(Radius.circular(999)),
+                  borderRadius: const BorderRadius.all(Radius.circular(999)),
                 ),
                 child: Text(
                   '₦${currencyFormatter.format(ride.earnings)} Payout',
@@ -794,7 +866,7 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.schedule,
+                  Icon(Icons.schedule,
                       size: 16, color: AppColors.tertiary),
                   const SizedBox(width: 6),
                   Expanded(
@@ -813,7 +885,7 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.route,
+                  Icon(Icons.route,
                       size: 18, color: AppColors.onSurfaceVariant),
                   const SizedBox(width: 4),
                   Text(
@@ -855,11 +927,11 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
             width: 40,
             height: 40,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surfaceContainerLow,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.lock_clock,
+            child: Icon(Icons.lock_clock,
                 size: 24, color: AppColors.tertiary),
           ),
           const SizedBox(height: 12),
@@ -889,11 +961,11 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
             width: 40,
             height: 40,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surfaceContainerLow,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.motorcycle,
+            child: Icon(Icons.motorcycle,
                 size: 24, color: AppColors.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
@@ -959,7 +1031,7 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.location_on,
+              Icon(Icons.location_on,
                   size: 16, color: AppColors.onSurfaceVariant),
               const SizedBox(width: 4),
               Expanded(
@@ -1019,7 +1091,7 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
                     children: [
                       Text('Adjust Coverage Zone', style: FoamText.titleLg()),
                       IconButton(
-                        icon: const Icon(Icons.close,
+                        icon: Icon(Icons.close,
                             color: AppColors.onSurfaceVariant),
                         onPressed: () => Navigator.pop(modalCtx),
                       ),

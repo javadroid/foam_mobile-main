@@ -1153,9 +1153,9 @@ class FoamPaymentService {
           builder: (ctx) => AlertDialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            title: const Row(
+            title: Row(
               children: [
-                Icon(Icons.error_outline_rounded, color: Colors.red),
+                Icon(Icons.error_outline_rounded, color: AppColors.error),
                 SizedBox(width: 8),
                 Text('Paystack Error'),
               ],
@@ -1270,7 +1270,7 @@ class _PaystackCheckoutModalState extends State<PaystackCheckoutModal> {
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.90,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(28),
@@ -1293,7 +1293,7 @@ class _PaystackCheckoutModalState extends State<PaystackCheckoutModal> {
           // Header
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: AppColors.outlineVariant)),
             ),
             child: Row(
@@ -1301,11 +1301,11 @@ class _PaystackCheckoutModalState extends State<PaystackCheckoutModal> {
                 Container(
                   width: 32,
                   height: 32,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.primaryTint,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.lock_outline_rounded,
+                  child: Icon(Icons.lock_outline_rounded,
                       size: 18, color: AppColors.primary),
                 ),
                 const SizedBox(width: 12),
@@ -1347,13 +1347,13 @@ class _PaystackCheckoutModalState extends State<PaystackCheckoutModal> {
                 const SizedBox(width: 8),
                 Material(
                   color: AppColors.surfaceContainerLowest,
-                  shape: const CircleBorder(
+                  shape: CircleBorder(
                     side: BorderSide(color: AppColors.outlineVariant),
                   ),
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: () => Navigator.pop(context, false),
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 32,
                       height: 32,
                       child: Icon(Icons.close_rounded,
@@ -1366,7 +1366,7 @@ class _PaystackCheckoutModalState extends State<PaystackCheckoutModal> {
           ),
 
           if (_isLoading)
-            const LinearProgressIndicator(
+            LinearProgressIndicator(
               color: AppColors.primary,
               backgroundColor: AppColors.primaryTint,
             ),
@@ -1379,7 +1379,7 @@ class _PaystackCheckoutModalState extends State<PaystackCheckoutModal> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.wifi_off_rounded,
+                      Icon(Icons.wifi_off_rounded,
                           color: AppColors.error, size: 48),
                       const SizedBox(height: 12),
                       Text(
@@ -1424,13 +1424,13 @@ class _PaystackCheckoutModalState extends State<PaystackCheckoutModal> {
             width: double.infinity,
             padding: EdgeInsets.fromLTRB(
                 24, 12, 24, 12 + MediaQuery.of(context).padding.bottom),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(top: BorderSide(color: AppColors.outlineVariant)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.lock_outline_rounded,
+                Icon(Icons.lock_outline_rounded,
                     size: 16, color: AppColors.primary),
                 const SizedBox(width: 4),
                 Text.rich(

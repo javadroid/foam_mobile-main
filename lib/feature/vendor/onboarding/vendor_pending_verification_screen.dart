@@ -4,7 +4,6 @@ import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/onboarding/vendor_rejected_screen.dart';
 import 'package:foam_mobile/feature/vendor/vendor_main_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 class VendorPendingVerificationScreen extends StatelessWidget {
@@ -39,7 +38,7 @@ class VendorPendingVerificationScreen extends StatelessWidget {
                           color: AppColors.primaryTint,
                           borderRadius: FoamRadius.allLg,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.hourglass_top_rounded,
                           color: AppColors.primary,
                           size: 22,
@@ -161,15 +160,16 @@ class VendorPendingVerificationScreen extends StatelessWidget {
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.info_outline, color: Colors.white, size: 18),
+                Icon(Icons.info_outline,
+                    color: AppColors.onPrimary, size: 18),
                 const SizedBox(width: 10),
                 Text(
                   'Your application is still under review.',
-                  style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+                  style: FoamText.titleMd(color: AppColors.onPrimary),
                 ),
               ],
             ),
-            backgroundColor: const Color(0xFF0F172A),
+            backgroundColor: AppColors.onSurface,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -181,17 +181,18 @@ class VendorPendingVerificationScreen extends StatelessWidget {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.error_outline_rounded, color: Colors.white, size: 18),
+              Icon(Icons.error_outline_rounded,
+                  color: AppColors.onPrimary, size: 18),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'Unable to check status. Please check your network.',
-                  style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+                  style: FoamText.titleMd(color: AppColors.onPrimary),
                 ),
               ),
             ],
           ),
-          backgroundColor: const Color(0xFFDC2626),
+          backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
@@ -211,11 +212,11 @@ class VendorPendingVerificationScreen extends StatelessWidget {
       circle = Container(
         width: 24,
         height: 24,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.primary,
           shape: BoxShape.circle,
         ),
-        child: const Icon(Icons.check, size: 14, color: Colors.white),
+        child: Icon(Icons.check, size: 14, color: AppColors.onPrimary),
       );
     } else if (isActive) {
       circle = Container(
@@ -230,7 +231,7 @@ class VendorPendingVerificationScreen extends StatelessWidget {
           child: Container(
             width: 8,
             height: 8,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.primary,
               shape: BoxShape.circle,
             ),
@@ -310,7 +311,7 @@ class VendorPendingVerificationScreen extends StatelessWidget {
                   color: AppColors.primaryTint,
                   borderRadius: FoamRadius.allMd,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.shopping_bag_outlined,
                   color: AppColors.primary,
                   size: 20,
@@ -346,7 +347,7 @@ class VendorPendingVerificationScreen extends StatelessWidget {
               borderRadius: FoamRadius.allMd,
               child: Ink(
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: AppColors.primaryGradient,
@@ -365,7 +366,7 @@ class VendorPendingVerificationScreen extends StatelessWidget {
                   child: Center(
                     child: Text(
                       'Switch to Customer App',
-                      style: FoamText.labelLg(color: Colors.white),
+                      style: FoamText.labelLg(color: AppColors.onPrimary),
                     ),
                   ),
                 ),

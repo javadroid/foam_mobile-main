@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:foam_mobile/core/services/foam_payment_service.dart';
+import 'package:foam_mobile/utils/values.dart';
 
 enum PaymentSheetStep {
   methods,
@@ -182,8 +183,8 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       padding: EdgeInsets.fromLTRB(
@@ -217,7 +218,7 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
             width: 44,
             height: 4.5,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: AppColors.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(3),
             ),
           ),
@@ -228,18 +229,14 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Choose Payment Method',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
-                ),
+                style: FoamText.headlineMd(),
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.close_rounded, color: Colors.grey),
+              icon: Icon(Icons.close_rounded, color: AppColors.onSurfaceVariant),
               onPressed: _isProcessing ? null : () => Navigator.pop(context),
             ),
           ],
@@ -272,11 +269,11 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
             width: 52,
             height: 38,
             decoration: BoxDecoration(
-              color: Colors.grey.shade100,
+              color: AppColors.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Center(
-              child: Icon(Icons.apple, color: Colors.black, size: 24),
+            child: Center(
+              child: Icon(Icons.apple, color: AppColors.onSurface, size: 24),
             ),
           ),
           onTap: () {
@@ -295,12 +292,12 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
             width: 52,
             height: 38,
             decoration: BoxDecoration(
-              color: const Color(0xFFE0F2FE),
+              color: AppColors.primaryTint,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Center(
+            child: Center(
               child: Icon(Icons.credit_card_rounded,
-                  color: Color(0xFF0284C7), size: 24),
+                  color: AppColors.primary, size: 24),
             ),
           ),
           onTap: () {
@@ -329,15 +326,15 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surfaceContainerLowest,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: const Color(0xFFE2E8F0),
+              color: AppColors.outlineVariant,
               width: 1.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
+                color: AppColors.onSurface.withValues(alpha: 0.02),
                 blurRadius: 4,
                 offset: const Offset(0, 2),
               ),
@@ -350,16 +347,12 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF0F172A),
-                  ),
+                  style: FoamText.titleLg(),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: Color(0xFF94A3B8),
+                color: AppColors.onSurfaceVariant,
                 size: 24,
               ),
             ],
@@ -387,7 +380,7 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
             width: 44,
             height: 4.5,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: AppColors.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(3),
             ),
           ),
@@ -401,26 +394,22 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
             IconButton(
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                  size: 18, color: Color(0xFF0F172A)),
+              icon: Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 18, color: AppColors.onSurface),
               onPressed: _isProcessing
                   ? null
                   : () => setState(
                       () => _currentStep = PaymentSheetStep.methods),
             ),
             const SizedBox(width: 8),
-            const Expanded(
+            Expanded(
               child: Text(
                 'Order Summary',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
-                ),
+                style: FoamText.headlineMd(),
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.close_rounded, color: Colors.grey),
+              icon: Icon(Icons.close_rounded, color: AppColors.onSurfaceVariant),
               onPressed: _isProcessing ? null : () => Navigator.pop(context),
             ),
           ],
@@ -432,12 +421,12 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
           width: double.infinity,
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surfaceContainerLowest,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: AppColors.outlineVariant),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
+                color: AppColors.onSurface.withValues(alpha: 0.02),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
@@ -449,11 +438,7 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
               if (widget.itemTitle.isNotEmpty) ...[
                 Text(
                   widget.itemTitle,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
-                  ),
+                  style: FoamText.titleLg(),
                 ),
               ],
               if (widget.itemSubtitle != null &&
@@ -461,35 +446,29 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
                 const SizedBox(height: 3),
                 Text(
                   widget.itemSubtitle!,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: Colors.grey.shade600,
-                  ),
+                  style: FoamText.bodyMd(),
                 ),
               ],
               if (features.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                Divider(height: 1, color: AppColors.surfaceContainerLow),
                 const SizedBox(height: 10),
                 ...features.take(3).map(
                       (f) => Padding(
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.check_circle_rounded,
                               size: 15,
-                              color: Color(0xFF00AABC),
+                              color: AppColors.primary,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 f,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  color: Color(0xFF334155),
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                style: FoamText.labelMd(
+                                    color: AppColors.onSurfaceVariant),
                               ),
                             ),
                           ],
@@ -498,19 +477,16 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
                     ),
               ],
               const SizedBox(height: 12),
-              const Divider(height: 1, color: Color(0xFFE2E8F0)),
+              Divider(height: 1, color: AppColors.outlineVariant),
               const SizedBox(height: 14),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Flexible(
+                  Flexible(
                     child: Text(
                       'Total Payable',
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF64748B),
-                      ),
+                      style: FoamText.titleMd(
+                          color: AppColors.onSurfaceVariant),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -523,22 +499,14 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
                         Flexible(
                           child: Text(
                             '₦$formattedAmount',
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF0F172A),
-                            ),
+                            style: FoamText.headlineMd(),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         if (widget.cycleLabel != null)
                           Text(
                             ' ${widget.cycleLabel}',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF64748B),
-                            ),
+                            style: FoamText.bodyMd(),
                           ),
                       ],
                     ),
@@ -555,9 +523,9 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
+            color: AppColors.surfaceContainerLow,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: AppColors.outlineVariant),
           ),
           child: Row(
             children: [
@@ -566,11 +534,7 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
               Expanded(
                 child: Text(
                   _getMethodName(_selectedMethod),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF0F172A),
-                  ),
+                  style: FoamText.titleMd(),
                 ),
               ),
               TextButton(
@@ -583,14 +547,9 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
                     ? null
                     : () =>
                         setState(() => _currentStep = PaymentSheetStep.methods),
-                child: const Text(
+                child: Text(
                   'CHANGE',
-                  style: TextStyle(
-                    color: Color(0xFF00AABC),
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    letterSpacing: 0.5,
-                  ),
+                  style: FoamText.labelLg(color: AppColors.primary),
                 ),
               ),
             ],
@@ -619,11 +578,11 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
           width: 44,
           height: 32,
           decoration: BoxDecoration(
-            color: Colors.grey.shade200,
+            color: AppColors.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Center(
-            child: Icon(Icons.apple, color: Colors.black, size: 20),
+          child: Center(
+            child: Icon(Icons.apple, color: AppColors.onSurface, size: 20),
           ),
         );
       case FoamPaymentMethod.paystack:
@@ -632,12 +591,12 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
           width: 44,
           height: 32,
           decoration: BoxDecoration(
-            color: const Color(0xFFE0F2FE),
+            color: AppColors.primaryTint,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Center(
+          child: Center(
             child: Icon(Icons.credit_card_rounded,
-                color: Color(0xFF0284C7), size: 20),
+                color: AppColors.primary, size: 20),
           ),
         );
     }
@@ -653,8 +612,8 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
         height: 52,
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.black,
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.onSurface,
+            foregroundColor: AppColors.onPrimary,
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(26),
@@ -664,22 +623,23 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
               ? null
               : () => _handlePaymentFor(FoamPaymentMethod.googlePay),
           child: _isProcessing
-              ? const SizedBox(
+              ? SizedBox(
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    valueColor:
+                        AlwaysStoppedAnimation<Color>(AppColors.onPrimary),
                   ),
                 )
               : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
+                    Text(
                       'Pay with ',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.onPrimary,
                         fontSize: 16.5,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.1,
@@ -703,8 +663,8 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
         height: 52,
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.black,
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.onSurface,
+            foregroundColor: AppColors.onPrimary,
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(26),
@@ -714,31 +674,32 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
               ? null
               : () => _handlePaymentFor(FoamPaymentMethod.applePay),
           child: _isProcessing
-              ? const SizedBox(
+              ? SizedBox(
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    valueColor:
+                        AlwaysStoppedAnimation<Color>(AppColors.onPrimary),
                   ),
                 )
-              : const Row(
+              : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'Pay with ',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.onPrimary,
                         fontSize: 16.5,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    Icon(Icons.apple, color: Colors.white, size: 22),
+                    Icon(Icons.apple, color: AppColors.onPrimary, size: 22),
                     Text(
                       'Pay',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.onPrimary,
                         fontSize: 16.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -755,8 +716,8 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
       height: 52,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF00AABC),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -766,21 +727,17 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
             ? null
             : () => _handlePaymentFor(FoamPaymentMethod.paystack),
         child: _isProcessing
-            ? const SizedBox(
+            ? SizedBox(
                 width: 22,
                 height: 22,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.onPrimary),
                 ),
               )
             : Text(
                 'Pay ₦$formattedAmount',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
+                style: FoamText.titleLg(color: AppColors.onPrimary),
               ),
       ),
     );

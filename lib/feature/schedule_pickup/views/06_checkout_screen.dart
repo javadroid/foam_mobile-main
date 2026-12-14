@@ -17,59 +17,6 @@ class ScheduleCheckoutScreen extends StatefulWidget {
 }
 
 class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
-  void _showPickupSlotPicker(
-      BuildContext context, SchedulePickupProvider provider) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.surfaceContainerLowest,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(FoamRadius.sheet),
-        ),
-      ),
-      builder: (ctx) {
-        final slots = [
-          'Today, 3:00 – 4:00 PM',
-          'Today, 5:00 – 6:00 PM',
-          'Tomorrow, 9:00 – 10:00 AM',
-          'Tomorrow, 2:00 – 3:00 PM',
-        ];
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Select Pickup Slot',
-                  style: FoamText.titleLg(color: AppColors.onSurface),
-                ),
-                const SizedBox(height: 12),
-                ...slots.map(
-                  (s) => ListTile(
-                    title: Text(
-                      s,
-                      style: FoamText.bodyLg(color: AppColors.onSurface),
-                    ),
-                    trailing: provider.pickupSlot == s
-                        ? const Icon(Icons.check_circle,
-                            color: AppColors.primary)
-                        : null,
-                    onTap: () {
-                      provider.setPickupSlot(s);
-                      Navigator.pop(ctx);
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<SchedulePickupProvider>(context);
@@ -114,7 +61,7 @@ class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: () => Navigator.pop(context),
-            child: const SizedBox(
+            child: SizedBox(
               width: 32,
               height: 32,
               child: Icon(
@@ -173,7 +120,7 @@ class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.star_rounded,
                       size: 14,
                       color: AppColors.primary,
@@ -271,7 +218,7 @@ class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.check_circle,
                           size: 13,
                           color: AppColors.primary,
@@ -328,7 +275,7 @@ class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
                             child: Text(
                               item.userWantsFolding
                                   ? 'Folding (+₦${store.foldingPrice.round()})'
-                                  : '+ Add folding (+₦${store.foldingPrice.round()})',
+                                  : '+ Skip folding (+₦${store.foldingPrice.round()})',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: FoamText.labelSm(
@@ -407,7 +354,7 @@ class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
           Container(
             margin: const EdgeInsets.only(top: 4),
             padding: const EdgeInsets.only(top: 12),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
                 top: BorderSide(color: AppColors.outlineVariant),
               ),
@@ -450,7 +397,7 @@ class _ScheduleCheckoutScreenState extends State<ScheduleCheckoutScreen> {
         color: Colors.transparent,
         child: Ink(
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               colors: AppColors.primaryGradient,
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,

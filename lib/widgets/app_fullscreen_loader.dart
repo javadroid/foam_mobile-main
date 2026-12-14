@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 /// A full-screen, high-fidelity animated loader overlay.
@@ -21,7 +21,7 @@ class AppFullScreenLoader {
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
+      barrierColor: AppColors.onSurface.withValues(alpha: 0.65),
       builder: (BuildContext dialogContext) {
         return PopScope(
           canPop: false,
@@ -32,20 +32,20 @@ class AppFullScreenLoader {
                 margin: const EdgeInsets.symmetric(horizontal: 36),
                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A), // Dark slate brand background
-                  borderRadius: BorderRadius.circular(24),
+                  color: AppColors.inverseSurface,
+                  borderRadius: FoamRadius.allXl,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.12),
+                    color: AppColors.inverseOnSurface.withValues(alpha: 0.12),
                     width: 1,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.4),
+                      color: AppColors.onSurface.withValues(alpha: 0.4),
                       blurRadius: 30,
                       offset: const Offset(0, 10),
                     ),
                     BoxShadow(
-                      color: const Color(0xFF00A3FF).withValues(alpha: 0.15),
+                      color: AppColors.inversePrimary.withValues(alpha: 0.15),
                       blurRadius: 40,
                       spreadRadius: 2,
                     ),
@@ -65,20 +65,21 @@ class AppFullScreenLoader {
                             height: 72,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: const Color(0xFF00A3FF).withValues(alpha: 0.1),
+                              color: AppColors.inversePrimary
+                                  .withValues(alpha: 0.1),
                             ),
                           ),
                           LoadingAnimationWidget.threeArchedCircle(
-                            color: const Color(0xFF00A3FF),
+                            color: AppColors.inversePrimary,
                             size: 64,
                           ),
                           Image.asset(
                             'assets/images/logo.png',
                             width: 28,
                             height: 28,
-                            errorBuilder: (_, __, ___) => const Icon(
+                            errorBuilder: (_, __, ___) => Icon(
                               Icons.local_laundry_service_rounded,
-                              color: Color(0xFF00A3FF),
+                              color: AppColors.inversePrimary,
                               size: 24,
                             ),
                           ),
@@ -90,11 +91,8 @@ class AppFullScreenLoader {
                       Text(
                         message,
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.dmSans(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
+                        style: FoamText.titleLg(
+                          color: AppColors.inverseOnSurface,
                         ),
                       ),
 
@@ -103,11 +101,9 @@ class AppFullScreenLoader {
                         Text(
                           subtitle,
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.dmSans(
-                            color: const Color(0xFF94A3B8),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w400,
-                            height: 1.4,
+                          style: FoamText.bodyMd(
+                            color: AppColors.inverseOnSurface
+                                .withValues(alpha: 0.7),
                           ),
                         ),
                       ],

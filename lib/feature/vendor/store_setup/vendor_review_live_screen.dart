@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/vendor_main_screen.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class VendorReviewLiveScreen extends StatelessWidget {
@@ -25,12 +25,12 @@ class VendorReviewLiveScreen extends StatelessWidget {
     final includeFolding = vendorProvider.getStoreIncludeFolding(store.id);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: VendorColors.textMain),
+          icon: Icon(Icons.arrow_back, color: VendorColors.textMain),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -42,20 +42,12 @@ class VendorReviewLiveScreen extends StatelessWidget {
             children: [
               Text(
                 'Ready to go live',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMain,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
+                style: FoamText.headlineLg(color: VendorColors.textMain),
               ),
               const SizedBox(height: 6),
               Text(
                 'Confirm your store setup and publish to nearby customers.',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMuted,
-                  fontSize: 14,
-                ),
+                style: FoamText.bodyLg(color: VendorColors.textMuted),
               ),
               const SizedBox(height: 24),
 
@@ -72,15 +64,15 @@ class VendorReviewLiveScreen extends StatelessWidget {
                     Container(
                       width: 44,
                       height: 44,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: VendorColors.primary,
                         shape: BoxShape.circle,
                       ),
                       child: Center(
                         child: Text(
                           initials,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.onPrimary,
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
                           ),
@@ -94,19 +86,12 @@ class VendorReviewLiveScreen extends StatelessWidget {
                         children: [
                           Text(
                             store.name,
-                            style: GoogleFonts.dmSans(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16,
-                              color: VendorColors.textMain,
-                            ),
+                            style: FoamText.titleLg(color: VendorColors.textMain),
                           ),
                           const SizedBox(height: 3),
                           Text(
                             store.address,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 13,
-                              color: VendorColors.textMuted,
-                            ),
+                            style: FoamText.bodyMd(color: VendorColors.textMuted),
                           ),
                         ],
                       ),
@@ -139,7 +124,7 @@ class VendorReviewLiveScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.check_circle, color: VendorColors.liveText, size: 24),
+                    Icon(Icons.check_circle, color: VendorColors.liveText, size: 24),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -147,19 +132,13 @@ class VendorReviewLiveScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Store is live',
-                            style: GoogleFonts.dmSans(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
-                              color: VendorColors.liveText,
-                            ),
+                            style: FoamText.titleMd(color: VendorColors.liveText),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'Visible to customers nearby. You can pause anytime from store settings.',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 12,
-                              color: VendorColors.liveText.withValues(alpha: 0.85),
-                            ),
+                            style: FoamText.bodyMd(
+                                color: VendorColors.liveText.withValues(alpha: 0.85)),
                           ),
                         ],
                       ),
@@ -198,30 +177,23 @@ class VendorReviewLiveScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: VendorColors.border),
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle_outline, color: VendorColors.liveText, size: 20),
+          Icon(Icons.check_circle_outline, color: VendorColors.liveText, size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               title,
-              style: GoogleFonts.dmSans(
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-                color: VendorColors.textMain,
-              ),
+              style: FoamText.titleMd(color: VendorColors.textMain),
             ),
           ),
           Text(
             subtitle,
-            style: GoogleFonts.dmSans(
-              fontSize: 12,
-              color: VendorColors.textMuted,
-            ),
+            style: FoamText.bodyMd(color: VendorColors.textMuted),
           ),
         ],
       ),

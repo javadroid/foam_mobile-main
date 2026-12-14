@@ -43,11 +43,11 @@ class VendorWithdrawalSentScreen extends StatelessWidget {
                             Container(
                               width: 64,
                               height: 64,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: AppColors.primaryTint,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.check_rounded,
                                 color: AppColors.primary,
                                 size: 28,
@@ -98,7 +98,7 @@ class VendorWithdrawalSentScreen extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-                                  const Padding(
+                                  Padding(
                                     padding: EdgeInsets.only(top: 12),
                                     child: Divider(
                                       height: 1,
@@ -139,7 +139,7 @@ class VendorWithdrawalSentScreen extends StatelessWidget {
                     child: Ink(
                       decoration: BoxDecoration(
                         borderRadius: FoamRadius.allMd,
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: AppColors.primaryGradient,
                         ),
                       ),

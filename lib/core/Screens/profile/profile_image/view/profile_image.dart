@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/core/Screens/profile/profile_image/model/image_helper.dart';
 import 'package:foam_mobile/core/Screens/profile/profile_image/controller/profile_pic_auth.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:provider/provider.dart';
 
@@ -88,7 +87,7 @@ class _ProfileImageState extends State<ProfileImage> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(avatarSize),
                 child: Container(
-                  color: Colors.white,
+                  color: AppColors.surfaceContainerLowest,
                   child: _image != null
                       ? Image.file(
                           _image!,
@@ -103,11 +102,9 @@ class _ProfileImageState extends State<ProfileImage> {
                             widget.initials.trim().isEmpty
                                 ? 'U'
                                 : widget.initials.trim(),
-                            style: GoogleFonts.dmSans(
-                              fontSize: widget.radius * 0.75,
-                              fontWeight: FontWeight.w700,
+                            style: FoamText.titleLg(
                               color: AppColors.primaryAccentColor,
-                            ),
+                            ).copyWith(fontSize: widget.radius * 0.75),
                           ),
                         ),
                 ),
@@ -123,18 +120,18 @@ class _ProfileImageState extends State<ProfileImage> {
               decoration: BoxDecoration(
                 color: AppColors.primaryAccentColor,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(color: AppColors.onPrimary, width: 2),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.15),
+                    color: AppColors.onSurface.withValues(alpha: 0.15),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),
                 ],
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.camera_alt_rounded,
-                color: Colors.white,
+                color: AppColors.onPrimary,
                 size: 14,
               ),
             ),

@@ -5,6 +5,7 @@ import 'package:foam_mobile/core/Screens/home/services_screen/views/services_scr
 import 'package:foam_mobile/core/Screens/profile/profile_screen.dart';
 import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
 import 'package:foam_mobile/feature/authentication/model/log_out_model.dart';
+import 'package:foam_mobile/theme/theme_main_provider.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/safe_network_image.dart';
 import 'package:provider/provider.dart';
@@ -108,7 +109,7 @@ class MyDrawer extends StatelessWidget {
                     width: 44,
                     height: 44,
                     clipBehavior: Clip.antiAlias,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.primaryTint,
                       shape: BoxShape.circle,
                     ),
@@ -168,7 +169,7 @@ class MyDrawer extends StatelessWidget {
                             color: AppColors.outlineVariant,
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.close,
                           size: 20,
                           color: AppColors.onSurfaceVariant,
@@ -179,7 +180,7 @@ class MyDrawer extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              const Divider(
+              Divider(
                 height: 1,
                 thickness: 1,
                 color: AppColors.outlineVariant,
@@ -243,6 +244,10 @@ class MyDrawer extends StatelessWidget {
                 ),
               ),
 
+              // Appearance: light, dark or follow the device.
+              const SizedBox(height: 12),
+              const _ThemeModeSelector(),
+
               // Footer: log out CTA and version.
               const SizedBox(height: 16),
               Material(
@@ -272,7 +277,7 @@ class MyDrawer extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Icon(
+                        Icon(
                           Icons.logout_rounded,
                           size: 18,
                           color: AppColors.onPrimary,
@@ -373,6 +378,99 @@ class _DrawerNavItem extends StatelessWidget {
                 color: chevronColor,
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeModeSelector extends StatelessWidget {
+  const _ThemeModeSelector();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeProvider theme = context.watch<ThemeProvider>();
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: FoamRadius.allXl,
+      ),
+      child: Row(
+        children: [
+          _ThemeModeOption(
+            icon: Icons.light_mode_outlined,
+            label: 'Light',
+            isSelected: theme.themeMode == ThemeMode.light,
+            onTap: () => theme.setThemeMode(ThemeMode.light),
+          ),
+          _ThemeModeOption(
+            icon: Icons.dark_mode_outlined,
+            label: 'Dark',
+            isSelected: theme.themeMode == ThemeMode.dark,
+            onTap: () => theme.setThemeMode(ThemeMode.dark),
+          ),
+          _ThemeModeOption(
+            icon: Icons.brightness_auto_outlined,
+            label: 'System',
+            isSelected: theme.themeMode == ThemeMode.system,
+            onTap: () => theme.setThemeMode(ThemeMode.system),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ThemeModeOption extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _ThemeModeOption({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color =
+        isSelected ? AppColors.primary : AppColors.onSurfaceVariant;
+
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: '$label theme',
+        child: Material(
+          color: isSelected
+              ? AppColors.surfaceContainerLowest
+              : Colors.transparent,
+          borderRadius: FoamRadius.allLg,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: FoamRadius.allLg,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 18, color: color),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FoamText.labelSm(color: color),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

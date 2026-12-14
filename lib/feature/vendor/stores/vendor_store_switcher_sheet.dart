@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/store_setup/vendor_store_details_screen.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class VendorStoreSwitcherSheet extends StatelessWidget {
@@ -25,8 +25,8 @@ class VendorStoreSwitcherSheet extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -38,7 +38,7 @@ class VendorStoreSwitcherSheet extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: VendorColors.border,
+                color: AppColors.outlineVariant,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -46,11 +46,7 @@ class VendorStoreSwitcherSheet extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Switch store',
-            style: GoogleFonts.dmSans(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: VendorColors.textMain,
-            ),
+            style: FoamText.headlineMd(color: AppColors.onSurface),
           ),
           const SizedBox(height: 14),
 
@@ -60,7 +56,7 @@ class VendorStoreSwitcherSheet extends StatelessWidget {
               child: Center(
                 child: Text(
                   'No stores added yet',
-                  style: GoogleFonts.dmSans(color: VendorColors.textMuted, fontSize: 14),
+                  style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
                 ),
               ),
             )
@@ -72,12 +68,12 @@ class VendorStoreSwitcherSheet extends StatelessWidget {
               return Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(
-                  color: isSelected ? VendorColors.draftBg : VendorColors.lightBg,
+                  color: isSelected ? AppColors.primaryTint : AppColors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: isSelected
-                        ? VendorColors.primary
-                        : VendorColors.border,
+                        ? AppColors.primary
+                        : AppColors.outlineVariant,
                     width: isSelected ? 1.5 : 1.0,
                   ),
                 ),
@@ -89,11 +85,7 @@ class VendorStoreSwitcherSheet extends StatelessWidget {
                   },
                   title: Text(
                     store.name,
-                    style: GoogleFonts.dmSans(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16,
-                      color: VendorColors.textMain,
-                    ),
+                    style: FoamText.titleLg(color: AppColors.onSurface),
                   ),
                   subtitle: Text(
                     store.isLive
@@ -101,10 +93,7 @@ class VendorStoreSwitcherSheet extends StatelessWidget {
                         : store.isPaused
                             ? '$activeCount active'
                             : 'Store in draft',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      color: VendorColors.textMuted,
-                    ),
+                    style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -112,7 +101,7 @@ class VendorStoreSwitcherSheet extends StatelessWidget {
                       VendorStatusPill(status: store.status),
                       if (isSelected) ...[
                         const SizedBox(width: 8),
-                        const Icon(Icons.check, color: VendorColors.primary, size: 20),
+                        Icon(Icons.check, color: AppColors.primary, size: 20),
                       ],
                     ],
                   ),
@@ -136,7 +125,7 @@ class VendorStoreSwitcherSheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: VendorColors.border,
+                  color: AppColors.outlineVariant,
                   style: BorderStyle.solid,
                 ),
                 borderRadius: BorderRadius.circular(12),
@@ -144,15 +133,11 @@ class VendorStoreSwitcherSheet extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.add, color: VendorColors.primary, size: 20),
+                  Icon(Icons.add, color: AppColors.primary, size: 20),
                   const SizedBox(width: 8),
                   Text(
                     'Add a store',
-                    style: GoogleFonts.dmSans(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                      color: VendorColors.primary,
-                    ),
+                    style: FoamText.titleLg(color: AppColors.primary),
                   ),
                 ],
               ),

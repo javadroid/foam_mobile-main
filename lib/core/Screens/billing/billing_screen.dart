@@ -124,7 +124,7 @@ class _BillingScreenState extends State<BillingScreen> {
             shape: RoundedRectangleBorder(borderRadius: FoamRadius.allLg),
             title: Row(
               children: [
-                const Icon(Icons.error_outline_rounded,
+                Icon(Icons.error_outline_rounded,
                     color: AppColors.error, size: 24),
                 const SizedBox(width: 8),
                 Text('Payment Failed', style: FoamText.titleMd()),
@@ -159,7 +159,7 @@ class _BillingScreenState extends State<BillingScreen> {
       builder: (ctx) {
         return Container(
           height: MediaQuery.of(context).size.height * 0.72,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surfaceContainerLowest,
             borderRadius: BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
           ),
@@ -201,11 +201,11 @@ class _BillingScreenState extends State<BillingScreen> {
                             Container(
                               width: 40,
                               height: 40,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: AppColors.primaryTint,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.receipt_long_rounded,
+                              child: Icon(Icons.receipt_long_rounded,
                                   size: 24, color: AppColors.primary),
                             ),
                             const SizedBox(height: 12),
@@ -362,7 +362,7 @@ class _BillingScreenState extends State<BillingScreen> {
           ),
         ),
         body: _isLoading
-            ? const Center(
+            ? Center(
                 child: CircularProgressIndicator(color: AppColors.primary))
             : RefreshIndicator(
                 color: AppColors.primary,
@@ -390,7 +390,7 @@ class _BillingScreenState extends State<BillingScreen> {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.verified_rounded,
+                                    Icon(Icons.verified_rounded,
                                         color: AppColors.primary, size: 26),
                                     const SizedBox(width: 8),
                                     Text(

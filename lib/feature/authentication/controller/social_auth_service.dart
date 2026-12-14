@@ -8,7 +8,6 @@ import 'package:foam_mobile/widgets/gradient_button.dart';
 import 'package:foam_mobile/widgets/message_handler.dart';
 import 'package:foam_mobile/widgets/my_text_field.dart';
 import 'package:foam_mobile/widgets/app_fullscreen_loader.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -418,7 +417,7 @@ class SocialAuthService {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -442,7 +441,7 @@ class SocialAuthService {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.grey[300],
+                          color: AppColors.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -450,18 +449,15 @@ class SocialAuthService {
                     const SizedBox(height: 16),
                     Text(
                       'Complete Your Profile',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                      style: FoamText.headlineMd(
+                        color: AppColors.onSurface,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Please provide your phone number to finish setting up your account with $providerName.',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        color: Colors.black54,
+                      style: FoamText.bodyLg(
+                        color: AppColors.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 20),

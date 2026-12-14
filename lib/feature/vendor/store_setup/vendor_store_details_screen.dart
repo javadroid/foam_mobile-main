@@ -6,7 +6,7 @@ import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/models/vendor_models.dart';
 import 'package:foam_mobile/feature/vendor/store_setup/vendor_pricing_service_screen.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class VendorStoreDetailsScreen extends StatefulWidget {
@@ -132,9 +132,8 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
       _basicPercentage = currentStore.basicPercentage.round();
       _balancePercentage = currentStore.balancePercentage.round();
       _premiumPercentage = currentStore.premiumPercentage.round();
-      _logisticsType = (currentStore.logisticsType != null &&
-              currentStore.logisticsType!.isNotEmpty)
-          ? currentStore.logisticsType!
+      _logisticsType = currentStore.logisticsType.isNotEmpty
+          ? currentStore.logisticsType
           : 'BOTH';
 
       if (currentStore.operatingHoursMap != null) {
@@ -253,9 +252,9 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
           SnackBar(
             content: Text(
               'Location pinned: ${_latitude!.toStringAsFixed(4)}° N, ${_longitude!.toStringAsFixed(4)}° E',
-              style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+              style: FoamText.bodyLg(color: AppColors.onPrimary),
             ),
-            backgroundColor: const Color(0xFF10B981),
+            backgroundColor: AppColors.primary,
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 2),
             shape:
@@ -280,9 +279,9 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
             SnackBar(
               content: Text(
                 'Location pinned: ${_latitude!.toStringAsFixed(4)}° N, ${_longitude!.toStringAsFixed(4)}° E',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+                style: FoamText.bodyLg(color: AppColors.onPrimary),
               ),
-              backgroundColor: const Color(0xFF10B981),
+              backgroundColor: AppColors.primary,
               behavior: SnackBarBehavior.floating,
               duration: const Duration(seconds: 2),
               shape: RoundedRectangleBorder(
@@ -297,9 +296,9 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
             SnackBar(
               content: Text(
                 'Could not resolve coordinates for this place. Please try another suggestion or tap "Use current location".',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+                style: FoamText.bodyLg(color: AppColors.onPrimary),
               ),
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: AppColors.error,
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -342,9 +341,9 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
               _latitude != null
                   ? 'Location pinned: ${_latitude!.toStringAsFixed(4)}° N, ${_longitude!.toStringAsFixed(4)}° E'
                   : 'Location detected: ${details.city}',
-              style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+              style: FoamText.bodyLg(color: AppColors.onPrimary),
             ),
-            backgroundColor: const Color(0xFF10B981),
+            backgroundColor: AppColors.primary,
             behavior: SnackBarBehavior.floating,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -356,7 +355,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Could not detect location: $e'),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -438,8 +437,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                   borderRadius: BorderRadius.circular(16)),
               title: Text(
                 '$packageName Speed Markup',
-                style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.w700, fontSize: 17),
+                style: FoamText.titleLg(),
               ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -447,8 +445,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                 children: [
                   Text(
                     'Specify the % surcharge added to the price of an item for $packageName turnaround.',
-                    style: GoogleFonts.dmSans(
-                        fontSize: 13, color: VendorColors.textMuted),
+                    style: FoamText.bodyMd(color: VendorColors.textMuted),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -472,11 +469,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                           controller: controller,
                           keyboardType: TextInputType.number,
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: VendorColors.textMain,
-                          ),
+                          style: FoamText.headlineMd(color: VendorColors.textMain),
                           decoration: const InputDecoration(
                             suffixText: '%',
                             border: UnderlineInputBorder(),
@@ -511,16 +504,14 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                     children: [0, 10, 15, 20, 25, 30, 35, 40, 50].map((preset) {
                       return ActionChip(
                         label: Text('+$preset%'),
-                        labelStyle: GoogleFonts.dmSans(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                        labelStyle: FoamText.labelMd(
                           color: tempVal == preset
                               ? VendorColors.primary
                               : VendorColors.textMain,
                         ),
                         backgroundColor: tempVal == preset
-                            ? const Color(0xFFE5F7F8)
-                            : Colors.white,
+                            ? AppColors.primaryTint
+                            : AppColors.surfaceContainerLowest,
                         onPressed: () {
                           setDialogState(() {
                             tempVal = preset;
@@ -536,7 +527,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
                   child: Text('Cancel',
-                      style: GoogleFonts.dmSans(color: VendorColors.textMuted)),
+                      style: FoamText.bodyLg(color: VendorColors.textMuted)),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -549,8 +540,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                     Navigator.pop(ctx);
                   },
                   child: Text('Save %',
-                      style: GoogleFonts.dmSans(
-                          color: Colors.white, fontWeight: FontWeight.w700)),
+                      style: FoamText.titleMd(color: AppColors.onPrimary)),
                 ),
               ],
             );
@@ -572,7 +562,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: VendorColors.border),
       ),
@@ -590,11 +580,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                   children: [
                     Text(
                       packageName,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: VendorColors.textMain,
-                      ),
+                      style: FoamText.titleLg(color: VendorColors.textMain),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -605,10 +591,8 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                       ),
                       child: Text(
                         badgeText,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 10,
+                        style: FoamText.labelSm(color: badgeColor).copyWith(
                           fontWeight: FontWeight.w800,
-                          color: badgeColor,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -624,7 +608,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE5F7F8),
+                    color: AppColors.primaryTint,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                         color: VendorColors.primary.withValues(alpha: 0.4)),
@@ -634,14 +618,11 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                     children: [
                       Text(
                         percentage == 0 ? '0% added' : '+$percentage% added',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                          color: VendorColors.primary,
-                        ),
+                        style: FoamText.labelLg(color: VendorColors.primary)
+                            .copyWith(fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(Icons.edit_outlined,
+                      Icon(Icons.edit_outlined,
                           size: 13, color: VendorColors.primary),
                     ],
                   ),
@@ -652,26 +633,19 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(Icons.schedule,
+              Icon(Icons.schedule,
                   size: 14, color: VendorColors.textMuted),
               const SizedBox(width: 4),
               Text(
                 daysLabel,
-                style: GoogleFonts.dmSans(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: VendorColors.textMain,
-                ),
+                style: FoamText.labelLg(color: VendorColors.textMain),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
             description,
-            style: GoogleFonts.dmSans(
-              fontSize: 12,
-              color: VendorColors.textMuted,
-            ),
+            style: FoamText.bodyMd(color: VendorColors.textMuted),
           ),
         ],
       ),
@@ -697,7 +671,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
         decoration: BoxDecoration(
           color: isSelected
               ? VendorColors.primary.withValues(alpha: 0.05)
-              : Colors.white,
+              : AppColors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? VendorColors.primary : VendorColors.border,
@@ -722,7 +696,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
               decoration: BoxDecoration(
                 color: isSelected
                     ? VendorColors.primary.withValues(alpha: 0.12)
-                    : const Color(0xFFF1F5F9),
+                    : AppColors.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
@@ -743,11 +717,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                     children: [
                       Text(
                         title,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: VendorColors.textMain,
-                        ),
+                        style: FoamText.titleMd(color: VendorColors.textMain),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -758,10 +728,8 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                         ),
                         child: Text(
                           badgeText,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 9.5,
+                          style: FoamText.labelSm(color: badgeColor).copyWith(
                             fontWeight: FontWeight.w800,
-                            color: badgeColor,
                             letterSpacing: 0.5,
                           ),
                         ),
@@ -771,11 +739,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                   const SizedBox(height: 4),
                   Text(
                     description,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 12,
-                      color: VendorColors.textMuted,
-                      height: 1.35,
-                    ),
+                    style: FoamText.bodyMd(color: VendorColors.textMuted),
                   ),
                 ],
               ),
@@ -788,7 +752,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                     ? Icons.radio_button_checked_rounded
                     : Icons.radio_button_off_rounded,
                 color:
-                    isSelected ? VendorColors.primary : const Color(0xFFCBD5E1),
+                    isSelected ? VendorColors.primary : AppColors.outlineVariant,
                 size: 20,
               ),
             ),
@@ -808,21 +772,17 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
     final bool isOverLimit = !isEditing && !vendor.canAddStore;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: VendorColors.textMain),
+          icon: Icon(Icons.arrow_back, color: VendorColors.textMain),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           isEditing ? 'Edit Store Branch' : 'Add Store Branch',
-          style: GoogleFonts.dmSans(
-            color: VendorColors.textMain,
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: FoamText.titleLg(color: VendorColors.textMain),
         ),
         centerTitle: true,
       ),
@@ -838,23 +798,22 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                   padding: const EdgeInsets.all(14),
                   margin: const EdgeInsets.only(bottom: 20),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF2F2),
+                    color: AppColors.errorContainer.withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFECACA)),
+                    border: Border.all(
+                        color: AppColors.error.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded,
-                          color: Color(0xFFDC2626)),
+                      Icon(Icons.warning_amber_rounded,
+                          color: AppColors.error),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'Store capacity limit reached (${vendor.stores.length}/${vendor.maxStores} stores). Default maximum is 10 stores. Contact an administrator to increase your account store limit.',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF991B1B),
-                          ),
+                          style: FoamText.labelLg(
+                            color: AppColors.onErrorContainer,
+                          ).copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -865,11 +824,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
               // Store Name
               Text(
                 'Store name & branch',
-                style: GoogleFonts.dmSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: VendorColors.textMain,
-                ),
+                style: FoamText.titleMd(color: VendorColors.textMain),
               ),
               const SizedBox(height: 6),
               Container(
@@ -880,17 +835,10 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                 ),
                 child: TextField(
                   controller: _storeNameController,
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                    color: VendorColors.textMain,
-                  ),
+                  style: FoamText.titleMd(color: VendorColors.textMain),
                   decoration: InputDecoration(
                     hintText: 'e.g. Clean Express Laundry',
-                    hintStyle: GoogleFonts.dmSans(
-                      color: VendorColors.textMuted,
-                      fontWeight: FontWeight.normal,
-                    ),
+                    hintStyle: FoamText.bodyLg(color: VendorColors.textMuted),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 14),
@@ -907,11 +855,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                   Expanded(
                     child: Text(
                       'Physical address',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: VendorColors.textMain,
-                      ),
+                      style: FoamText.titleMd(color: VendorColors.textMain),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -922,7 +866,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (_isDetectingLocation)
-                          const SizedBox(
+                          SizedBox(
                             width: 12,
                             height: 12,
                             child: CircularProgressIndicator(
@@ -931,7 +875,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                             ),
                           )
                         else
-                          const Icon(
+                          Icon(
                             Icons.my_location_rounded,
                             size: 14,
                             color: VendorColors.primary,
@@ -941,11 +885,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                           _isDetectingLocation
                               ? 'Locating...'
                               : 'Use current location',
-                          style: GoogleFonts.dmSans(
-                            color: VendorColors.primary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                          ),
+                          style: FoamText.labelLg(color: VendorColors.primary),
                         ),
                       ],
                     ),
@@ -963,20 +903,16 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                 ),
                 child: TextField(
                   controller: _addressController,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 15,
-                    color: VendorColors.textMain,
-                  ),
+                  style: FoamText.bodyLg(color: VendorColors.textMain),
                   decoration: InputDecoration(
                     hintText: 'Search or enter street address...',
-                    hintStyle:
-                        GoogleFonts.dmSans(color: VendorColors.textMuted),
-                    prefixIcon: const Icon(
+                    hintStyle: FoamText.bodyLg(color: VendorColors.textMuted),
+                    prefixIcon: Icon(
                       Icons.location_on_outlined,
                       color: VendorColors.primary,
                     ),
                     suffixIcon: _isSearchingSuggestions
-                        ? const Padding(
+                        ? Padding(
                             padding: EdgeInsets.all(12),
                             child: SizedBox(
                               width: 16,
@@ -989,8 +925,9 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                           )
                         : (_addressController.text.isNotEmpty
                             ? IconButton(
-                                icon: const Icon(Icons.close_rounded,
-                                    size: 18, color: Color(0xFF94A3B8)),
+                                icon: Icon(Icons.close_rounded,
+                                    size: 18,
+                                    color: AppColors.onSurfaceVariant),
                                 onPressed: () {
                                   _addressController.clear();
                                   setState(() {
@@ -1012,12 +949,12 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                 const SizedBox(height: 6),
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFCBD5E1)),
+                    border: Border.all(color: AppColors.outlineVariant),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
+                        color: AppColors.onSurface.withValues(alpha: 0.08),
                         blurRadius: 16,
                         offset: const Offset(0, 4),
                       ),
@@ -1035,7 +972,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                             Row(
                               children: [
                                 if (_isSearchingSuggestions)
-                                  const Padding(
+                                  Padding(
                                     padding: EdgeInsets.only(right: 6.0),
                                     child: SizedBox(
                                       width: 12,
@@ -1051,11 +988,8 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                           _addressSuggestions.isEmpty
                                       ? 'Searching locations...'
                                       : 'Suggested Locations (${_addressSuggestions.length})',
-                                  style: GoogleFonts.dmSans(
-                                    color: const Color(0xFF64748B),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 0.3,
+                                  style: FoamText.labelLg(
+                                    color: AppColors.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -1067,20 +1001,20 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                   _isSearchingSuggestions = false;
                                 });
                               },
-                              child: const Icon(Icons.close_rounded,
-                                  size: 16, color: Color(0xFF94A3B8)),
+                              child: Icon(Icons.close_rounded,
+                                  size: 16, color: AppColors.onSurfaceVariant),
                             ),
                           ],
                         ),
                       ),
                       if (_addressSuggestions.isNotEmpty) ...[
-                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                        Divider(height: 1, color: AppColors.surfaceContainerLow),
                         ListView.separated(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: _addressSuggestions.length,
-                          separatorBuilder: (_, __) => const Divider(
-                              height: 1, color: Color(0xFFF1F5F9)),
+                          separatorBuilder: (_, __) => Divider(
+                              height: 1, color: AppColors.surfaceContainerLow),
                           itemBuilder: (BuildContext context, int index) {
                             final AddressSuggestion suggestion =
                                 _addressSuggestions[index];
@@ -1095,7 +1029,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                       .withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.place_outlined,
                                   color: VendorColors.primary,
                                   size: 18,
@@ -1103,27 +1037,22 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                               ),
                               title: Text(
                                 suggestion.title,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF0F172A),
-                                ),
+                                style: FoamText.labelLg(
+                                    color: AppColors.onSurface),
                               ),
                               subtitle: suggestion.subtitle.isNotEmpty
                                   ? Text(
                                       suggestion.subtitle,
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 12,
-                                        color: const Color(0xFF64748B),
-                                      ),
+                                      style: FoamText.bodyMd(
+                                          color: AppColors.onSurfaceVariant),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     )
                                   : null,
-                              trailing: const Icon(
+                              trailing: Icon(
                                 Icons.arrow_forward_ios_rounded,
                                 size: 12,
-                                color: Color(0xFF94A3B8),
+                                color: AppColors.onSurfaceVariant,
                               ),
                               onTap: () => _selectSuggestion(suggestion),
                             );
@@ -1151,13 +1080,13 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                     decoration: BoxDecoration(
                       color: hasValid
-                          ? const Color(0xFFE5F7F8)
-                          : const Color(0xFFFFFBEB),
+                          ? AppColors.primaryTint
+                          : AppColors.tertiaryContainer.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: hasValid
                             ? VendorColors.primary.withValues(alpha: 0.25)
-                            : const Color(0xFFFDE68A),
+                            : AppColors.tertiary.withValues(alpha: 0.35),
                       ),
                     ),
                     child: Row(
@@ -1168,16 +1097,16 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                           decoration: BoxDecoration(
                             color: hasValid
                                 ? VendorColors.primary
-                                : const Color(0xFFF59E0B),
+                                : AppColors.tertiary,
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
                           child: _isGeocodingAddress
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 16,
                                   height: 16,
                                   child: CircularProgressIndicator(
-                                    color: Colors.white,
+                                    color: AppColors.onPrimary,
                                     strokeWidth: 2,
                                   ),
                                 )
@@ -1185,7 +1114,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                   hasValid
                                       ? Icons.location_on_rounded
                                       : Icons.location_off_outlined,
-                                  color: Colors.white,
+                                  color: AppColors.onPrimary,
                                   size: 17,
                                 ),
                         ),
@@ -1199,11 +1128,9 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                 hasValid
                                     ? 'Branch Location Pinned'
                                     : 'Coordinates Required',
-                                style: GoogleFonts.dmSans(
-                                  color: VendorColors.textMain,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12.5,
-                                ),
+                                style: FoamText.labelLg(
+                                    color: VendorColors.textMain)
+                                  .copyWith(fontWeight: FontWeight.w700),
                               ),
                               Text(
                                 _isGeocodingAddress
@@ -1211,13 +1138,11 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                     : (hasValid
                                         ? '${_latitude!.toStringAsFixed(4)}° N, ${_longitude!.toStringAsFixed(4)}° E'
                                         : 'Select address or use GPS'),
-                                style: GoogleFonts.dmSans(
+                                style: FoamText.labelMd(
                                   color: hasValid
                                       ? VendorColors.primary
-                                      : const Color(0xFFB45309),
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 11.5,
-                                ),
+                                      : AppColors.tertiary,
+                                ).copyWith(fontWeight: FontWeight.w700),
                               ),
                             ],
                           ),
@@ -1230,12 +1155,13 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                           decoration: BoxDecoration(
                             color: hasValid
                                 ? VendorColors.liveBg
-                                : const Color(0xFFFEF3C7),
+                                : AppColors.tertiaryContainer
+                                    .withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: hasValid
                                   ? VendorColors.liveText.withValues(alpha: 0.2)
-                                  : const Color(0xFFF59E0B)
+                                  : AppColors.tertiary
                                       .withValues(alpha: 0.3),
                             ),
                           ),
@@ -1249,18 +1175,16 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                 size: 11,
                                 color: hasValid
                                     ? VendorColors.liveText
-                                    : const Color(0xFFB45309),
+                                    : AppColors.tertiary,
                               ),
                               const SizedBox(width: 3),
                               Text(
                                 hasValid ? '5 km radius' : 'Required',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
+                                style: FoamText.labelMd(
                                   color: hasValid
                                       ? VendorColors.liveText
-                                      : const Color(0xFFB45309),
-                                ),
+                                      : AppColors.tertiary,
+                                ).copyWith(fontWeight: FontWeight.w700),
                               ),
                             ],
                           ),
@@ -1283,18 +1207,11 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                       children: [
                         Text(
                           'Operating hours',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: VendorColors.textMain,
-                          ),
+                          style: FoamText.titleLg(color: VendorColors.textMain),
                         ),
                         Text(
                           'Select open days and working times',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 12,
-                            color: VendorColors.textMuted,
-                          ),
+                          style: FoamText.bodyMd(color: VendorColors.textMuted),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1343,22 +1260,19 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE5F7F8),
+                        color: AppColors.primaryTint,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.copy_rounded,
+                          Icon(Icons.copy_rounded,
                               size: 13, color: VendorColors.primary),
                           const SizedBox(width: 4),
                           Text(
                             'Quick copy',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: VendorColors.primary,
-                            ),
+                            style: FoamText.labelLg(color: VendorColors.primary)
+                                .copyWith(fontWeight: FontWeight.w700),
                           ),
                         ],
                       ),
@@ -1370,7 +1284,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
 
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: VendorColors.border),
                 ),
@@ -1385,7 +1299,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                     return Column(
                       children: [
                         if (idx > 0)
-                          const Divider(height: 1, color: VendorColors.border),
+                          Divider(height: 1, color: VendorColors.border),
                         Padding(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 7),
@@ -1395,9 +1309,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                 width: 74,
                                 child: Text(
                                   day,
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
+                                  style: FoamText.labelLg(
                                     color: isOpen
                                         ? VendorColors.textMain
                                         : VendorColors.textMuted,
@@ -1445,21 +1357,18 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                                         vertical: 4),
                                                 decoration: BoxDecoration(
                                                   color:
-                                                      const Color(0xFFF1F5F9),
+                                                      AppColors.surfaceContainerLow,
                                                   borderRadius:
                                                       BorderRadius.circular(6),
                                                   border: Border.all(
-                                                      color: const Color(
-                                                          0xFFCBD5E1)),
+                                                      color: AppColors
+                                                          .outlineVariant),
                                                 ),
                                                 child: Text(
                                                   _formatTimeOfDay(openTime),
-                                                  style: GoogleFonts.dmSans(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w600,
-                                                    color:
-                                                        VendorColors.textMain,
-                                                  ),
+                                                  style: FoamText.labelLg(
+                                                      color: VendorColors
+                                                          .textMain),
                                                 ),
                                               ),
                                             ),
@@ -1468,11 +1377,9 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                                   const EdgeInsets.symmetric(
                                                       horizontal: 3),
                                               child: Text('–',
-                                                  style: GoogleFonts.dmSans(
+                                                  style: FoamText.labelLg(
                                                       color: VendorColors
-                                                          .textMuted,
-                                                      fontWeight:
-                                                          FontWeight.bold)),
+                                                          .textMuted)),
                                             ),
                                             InkWell(
                                               onTap: () =>
@@ -1486,18 +1393,16 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                                         vertical: 4),
                                                 decoration: BoxDecoration(
                                                   color:
-                                                      const Color(0xFFF1F5F9),
+                                                      AppColors.surfaceContainerLow,
                                                   borderRadius:
                                                       BorderRadius.circular(6),
                                                   border: Border.all(
-                                                      color: const Color(
-                                                          0xFFCBD5E1)),
+                                                      color: AppColors
+                                                          .outlineVariant),
                                                 ),
                                                 child: Text(
                                                   _formatTimeOfDay(closeTime),
-                                                  style: GoogleFonts.dmSans(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w600,
+                                                  style: FoamText.labelLg(
                                                     color:
                                                         VendorColors.textMain,
                                                   ),
@@ -1513,15 +1418,14 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 8, vertical: 3),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFF1F5F9),
+                                            color: AppColors
+                                                .surfaceContainerLow,
                                             borderRadius:
                                                 BorderRadius.circular(6),
                                           ),
                                           child: Text(
                                             'Closed',
-                                            style: GoogleFonts.dmSans(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w600,
+                                            style: FoamText.labelMd(
                                               color: VendorColors.textMuted,
                                             ),
                                           ),
@@ -1542,27 +1446,19 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
               // Turnaround Speed Packages Section
               Text(
                 'TURNAROUND SPEED PACKAGES',
-                style: GoogleFonts.dmSans(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: VendorColors.textMuted,
-                  letterSpacing: 0.8,
-                ),
+                style: FoamText.labelLg(color: VendorColors.textMuted),
               ),
               const SizedBox(height: 4),
               Text(
                 'Set the turnaround packages for your branch. Set the surcharge % added to each item price.',
-                style: GoogleFonts.dmSans(
-                  fontSize: 12.5,
-                  color: VendorColors.textMuted,
-                ),
+                style: FoamText.bodyMd(color: VendorColors.textMuted),
               ),
               const SizedBox(height: 12),
 
               _buildSpeedPackageCard(
                 packageName: 'Basic',
                 badgeText: 'STANDARD',
-                badgeColor: const Color(0xFF10B981),
+                badgeColor: AppColors.primary,
                 daysLabel: '3 days turnaround',
                 percentage: _basicPercentage,
                 description: 'Standard turnaround. Base item price is charged.',
@@ -1577,7 +1473,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
               _buildSpeedPackageCard(
                 packageName: 'Balance',
                 badgeText: 'RECOMMENDED',
-                badgeColor: const Color(0xFF00AABC),
+                badgeColor: AppColors.primary,
                 daysLabel: '2 days turnaround',
                 percentage: _balancePercentage,
                 description:
@@ -1593,7 +1489,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
               _buildSpeedPackageCard(
                 packageName: 'Premium',
                 badgeText: 'EXPRESS RUSH',
-                badgeColor: const Color(0xFF8B5CF6),
+                badgeColor: AppColors.secondary,
                 daysLabel: '1 day / 24h express',
                 percentage: _premiumPercentage,
                 description:
@@ -1610,20 +1506,12 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
               // Store Folding Service Price Section
               Text(
                 'STORE FOLDING SERVICE (PER ITEM)',
-                style: GoogleFonts.dmSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: VendorColors.textMuted,
-                  letterSpacing: 0.8,
-                ),
+                style: FoamText.labelLg(color: VendorColors.textMuted),
               ),
               const SizedBox(height: 4),
               Text(
                 'Set an optional folding fee applied per folded item for this store branch. Enter 0 if folding care is complimentary or included in your base pricing.',
-                style: GoogleFonts.dmSans(
-                  fontSize: 12.5,
-                  color: VendorColors.textMuted,
-                ),
+                style: FoamText.bodyMd(color: VendorColors.textMuted),
               ),
               const SizedBox(height: 10),
               Container(
@@ -1635,35 +1523,20 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                 child: TextField(
                   controller: _foldingPriceController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  style: GoogleFonts.dmSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: VendorColors.textMain,
-                  ),
+                  style: FoamText.titleMd(color: VendorColors.textMain),
                   decoration: InputDecoration(
                     prefixIcon: Padding(
                       padding: const EdgeInsets.only(left: 14, right: 8, top: 12, bottom: 12),
                       child: Text(
                         '₦',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: VendorColors.primary,
-                        ),
+                        style: FoamText.titleLg(color: VendorColors.primary),
                       ),
                     ),
                     prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
                     suffixText: '/ item',
-                    suffixStyle: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      color: VendorColors.textMuted,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    suffixStyle: FoamText.labelLg(color: VendorColors.textMuted),
                     hintText: '0 (Free folding)',
-                    hintStyle: GoogleFonts.dmSans(
-                      fontSize: 14,
-                      color: VendorColors.textMuted,
-                    ),
+                    hintStyle: FoamText.bodyLg(color: VendorColors.textMuted),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   ),
@@ -1675,20 +1548,12 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
               // Delivery & Logistics Fulfillment Section
               Text(
                 'DELIVERY & LOGISTICS FULFILLMENT',
-                style: GoogleFonts.dmSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: VendorColors.textMuted,
-                  letterSpacing: 0.8,
-                ),
+                style: FoamText.labelLg(color: VendorColors.textMuted),
               ),
               const SizedBox(height: 4),
               Text(
                 'Choose how orders are picked up from and delivered to customers for this store branch.',
-                style: GoogleFonts.dmSans(
-                  fontSize: 12.5,
-                  color: VendorColors.textMuted,
-                ),
+                style: FoamText.bodyMd(color: VendorColors.textMuted),
               ),
               const SizedBox(height: 12),
 
@@ -1696,7 +1561,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                 type: 'BOTH',
                 title: 'Both (Foam Fleet & Own Logistics)',
                 badgeText: 'RECOMMENDED',
-                badgeColor: const Color(0xFF00AABC),
+                badgeColor: AppColors.primary,
                 icon: Icons.alt_route_rounded,
                 description:
                     'Maximum flexibility. Orders can be dispatched via Foam vetted riders or handled by your in-house fleet.',
@@ -1709,7 +1574,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                 type: 'FOAM_RIDERS',
                 title: 'Foam Rider Service',
                 badgeText: 'FLEET DISPATCH',
-                badgeColor: const Color(0xFF16A34A),
+                badgeColor: AppColors.primary,
                 icon: Icons.two_wheeler_rounded,
                 description:
                     'Use Foam dedicated dispatch riders to automatically collect and deliver laundry orders to customers.',
@@ -1722,7 +1587,7 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                 type: 'OWN_LOGISTICS',
                 title: 'Own Logistics Only',
                 badgeText: 'IN-HOUSE TEAM',
-                badgeColor: const Color(0xFFF59E0B),
+                badgeColor: AppColors.tertiary,
                 icon: Icons.local_shipping_outlined,
                 description:
                     'Your business uses its own delivery vans, bikes, or staff to manage all customer pickups and deliveries.',
@@ -1757,11 +1622,11 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                             SnackBar(
                               content: Text(
                                 'Please enter your store branch name and physical address',
-                                style: GoogleFonts.dmSans(
-                                    fontWeight: FontWeight.w500),
+                                style: FoamText.bodyLg(
+                                    color: AppColors.onPrimary),
                               ),
                               behavior: SnackBarBehavior.floating,
-                              backgroundColor: const Color(0xFFEF4444),
+                              backgroundColor: AppColors.error,
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10)),
                             ),
@@ -1780,11 +1645,11 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                             SnackBar(
                               content: Text(
                                 'GPS coordinates are required. Please select your address from the suggestions or tap "Use current location".',
-                                style: GoogleFonts.dmSans(
-                                    fontWeight: FontWeight.w600),
+                                style: FoamText.bodyLg(
+                                    color: AppColors.onPrimary),
                               ),
                               behavior: SnackBarBehavior.floating,
-                              backgroundColor: const Color(0xFFDC2626),
+                              backgroundColor: AppColors.error,
                               duration: const Duration(seconds: 4),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10)),
@@ -1865,10 +1730,10 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                               SnackBar(
                                 content: Text(
                                   'Store branch updated successfully!',
-                                  style: GoogleFonts.dmSans(
-                                      fontWeight: FontWeight.w500),
+                                  style: FoamText.bodyLg(
+                                      color: AppColors.onPrimary),
                                 ),
-                                backgroundColor: const Color(0xFF10B981),
+                                backgroundColor: AppColors.primary,
                                 behavior: SnackBarBehavior.floating,
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10)),
@@ -1881,10 +1746,10 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                 content: Text(
                                   res['message']?.toString() ??
                                       'Failed to update store branch',
-                                  style: GoogleFonts.dmSans(
-                                      fontWeight: FontWeight.w500),
+                                  style: FoamText.bodyLg(
+                                      color: AppColors.onPrimary),
                                 ),
-                                backgroundColor: const Color(0xFFEF4444),
+                                backgroundColor: AppColors.error,
                                 behavior: SnackBarBehavior.floating,
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10)),
@@ -1912,10 +1777,10 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                               SnackBar(
                                 content: Text(
                                   'Store branch created successfully!',
-                                  style: GoogleFonts.dmSans(
-                                      fontWeight: FontWeight.w500),
+                                  style: FoamText.bodyLg(
+                                      color: AppColors.onPrimary),
                                 ),
-                                backgroundColor: const Color(0xFF10B981),
+                                backgroundColor: AppColors.primary,
                                 behavior: SnackBarBehavior.floating,
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10)),
@@ -1937,10 +1802,10 @@ class _VendorStoreDetailsScreenState extends State<VendorStoreDetailsScreen> {
                                 content: Text(
                                   res['message']?.toString() ??
                                       'Failed to create store branch',
-                                  style: GoogleFonts.dmSans(
-                                      fontWeight: FontWeight.w500),
+                                  style: FoamText.bodyLg(
+                                      color: AppColors.onPrimary),
                                 ),
-                                backgroundColor: const Color(0xFFEF4444),
+                                backgroundColor: AppColors.error,
                                 behavior: SnackBarBehavior.floating,
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10)),

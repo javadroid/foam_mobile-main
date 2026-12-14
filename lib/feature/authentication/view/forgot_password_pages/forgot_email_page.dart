@@ -33,7 +33,7 @@ class _ForgotPasswordEmailState extends State<ForgotPasswordEmail> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.error_outline_rounded,
+            Icon(Icons.error_outline_rounded,
                 color: AppColors.onError, size: 20),
             const SizedBox(width: 10),
             Expanded(
@@ -57,7 +57,7 @@ class _ForgotPasswordEmailState extends State<ForgotPasswordEmail> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.check_circle_outline_rounded,
+            Icon(Icons.check_circle_outline_rounded,
                 color: AppColors.onPrimary, size: 20),
             const SizedBox(width: 10),
             Expanded(
@@ -152,7 +152,7 @@ class _ForgotPasswordEmailState extends State<ForgotPasswordEmail> {
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () => Navigator.of(context).pop(),
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 32,
                     height: 32,
                     child: Icon(
@@ -183,11 +183,11 @@ class _ForgotPasswordEmailState extends State<ForgotPasswordEmail> {
                         width: 64,
                         height: 64,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.primaryTint,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.lock_reset_rounded,
                           size: 28,
                           color: AppColors.primary,
@@ -224,7 +224,7 @@ class _ForgotPasswordEmailState extends State<ForgotPasswordEmail> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.mail_outline_rounded,
                             color: AppColors.onSurfaceVariant,
                             size: 20,
@@ -268,7 +268,7 @@ class _ForgotPasswordEmailState extends State<ForgotPasswordEmail> {
                             height: 52,
                             child: Center(
                               child: _loading
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       width: 20,
                                       height: 20,
                                       child: CircularProgressIndicator(

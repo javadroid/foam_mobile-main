@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:foam_mobile/feature/cleaning/models/cleaning_models.dart';
+import 'package:foam_mobile/feature/disputes/views/01_create_dispute_screen.dart';
 import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
+import 'package:foam_mobile/utils/values.dart';
 
 class SPActiveJobScreen extends StatelessWidget {
   static const String id = '/service_provider/active_job';
@@ -18,21 +19,18 @@ class SPActiveJobScreen extends StatelessWidget {
     final provider = Provider.of<ServiceProviderProvider>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFB),
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF0F172A), size: 18),
+          icon: Icon(AppIcons.back, color: AppColors.onSurface, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'Job #${job.id.substring(0, 8)}',
-          style: GoogleFonts.dmSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
-          ),
+          style: FoamText.titleLg(color: AppColors.onSurface),
         ),
       ),
       body: SafeArea(
@@ -46,51 +44,33 @@ class SPActiveJobScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  color: AppColors.primaryTint,
+                  borderRadius: FoamRadius.allXl,
                 ),
                 child: Column(
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(
-                        color: _statusColor(job.status).withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(20),
+                        color: _statusColor(job.status).withValues(alpha: 0.12),
+                        borderRadius: FoamRadius.allXl,
                       ),
                       child: Text(
                         _statusText(job.status),
-                        style: GoogleFonts.dmSans(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                          color: _statusColor(job.status),
-                        ),
+                        style: FoamText.labelLg(
+                            color: _statusColor(job.status)),
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       '₦${currencyFormat.format(job.agreedPrice)}',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF0F172A),
-                      ),
+                      style:
+                          FoamText.headlineLg(color: AppColors.onSurface),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Funds Secured in Foam Escrow',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF00AABC),
-                      ),
+                      style: FoamText.labelLg(color: AppColors.primary),
                     ),
                   ],
                 ),
@@ -102,29 +82,24 @@ class SPActiveJobScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  color: AppColors.surfaceContainerLowest,
+                  borderRadius: FoamRadius.allXl,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'On-Site Details',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0F172A),
-                      ),
+                      style: FoamText.titleLg(color: AppColors.onSurface),
                     ),
                     const SizedBox(height: 14),
-                    _detailTile(Icons.person_rounded, 'Client', job.customerName),
+                    _detailTile(AppIcons.person, 'Client', job.customerName),
                     const SizedBox(height: 10),
-                    _detailTile(Icons.location_on_rounded, 'Service Address', job.customerAddress),
+                    _detailTile(AppIcons.location, 'Service Address', job.customerAddress),
                     if (job.startedAt != null) ...[
                       const SizedBox(height: 10),
                       _detailTile(
-                        Icons.play_circle_outline_rounded,
+                        AppIcons.play,
                         'Started At',
                         DateFormat('hh:mm a, MMM d').format(job.startedAt!),
                       ),
@@ -132,7 +107,7 @@ class SPActiveJobScreen extends StatelessWidget {
                     if (job.completedAt != null) ...[
                       const SizedBox(height: 10),
                       _detailTile(
-                        Icons.check_circle_outline_rounded,
+                        AppIcons.completed,
                         'Marked Done',
                         DateFormat('hh:mm a, MMM d').format(job.completedAt!),
                       ),
@@ -154,22 +129,23 @@ class SPActiveJobScreen extends StatelessWidget {
                             final ok = await provider.startJob(job.id);
                             if (ok && context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                   content: Text('Job started! Status updated for customer.'),
-                                  backgroundColor: Color(0xFF10B981),
+                                  backgroundColor: AppColors.primary,
                                 ),
                               );
                               Navigator.pop(context);
                             }
                           },
-                    icon: const Icon(Icons.play_arrow_rounded, color: Colors.white),
+                    icon: Icon(AppIcons.play, color: AppColors.onPrimary),
                     label: Text(
                       'I Have Arrived & Started Job',
-                      style: GoogleFonts.dmSans(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+                      style: FoamText.titleLg(color: AppColors.onPrimary),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00AABC),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      backgroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: FoamRadius.allMd),
                       elevation: 0,
                     ),
                   ),
@@ -185,72 +161,69 @@ class SPActiveJobScreen extends StatelessWidget {
                             final ok = await provider.completeJob(job.id);
                             if (ok && context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                   content: Text('Job marked completed! Awaiting client confirmation.'),
-                                  backgroundColor: Color(0xFF10B981),
+                                  backgroundColor: AppColors.primary,
                                 ),
                               );
                               Navigator.pop(context);
                             }
                           },
-                    icon: const Icon(Icons.task_alt_rounded, color: Colors.white),
+                    icon: Icon(AppIcons.finish, color: AppColors.onPrimary),
                     label: Text(
                       'Mark Job as Finished',
-                      style: GoogleFonts.dmSans(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+                      style: FoamText.titleLg(color: AppColors.onPrimary),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF10B981),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      backgroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: FoamRadius.allMd),
                       elevation: 0,
                     ),
                   ),
                 ),
-              ] else if (job.status == 'PROVIDER_COMPLETED') ...[
+              ] else if (job.status == 'PROVIDER_DONE') ...[
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.4)),
+                    color: AppColors.tertiaryContainer.withValues(alpha: 0.35),
+                    borderRadius: FoamRadius.allXl,
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.hourglass_bottom_rounded, color: Color(0xFFD97706), size: 24),
+                      Icon(AppIcons.waiting,
+                          color: AppColors.tertiary, size: 24),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'You have completed the job. Once the client verifies and releases payment, funds will appear in your wallet.',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF92400E),
+                          style: FoamText.bodyMd(
+                            color: AppColors.onSurface,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ] else if (job.status == 'CUSTOMER_CONFIRMED') ...[
+              ] else if (job.status == 'COMPLETED') ...[
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF10B981).withOpacity(0.4)),
+                    color: AppColors.primaryTint,
+                    borderRadius: FoamRadius.allXl,
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.verified_rounded, color: Color(0xFF10B981), size: 24),
+                      Icon(AppIcons.verified,
+                          color: AppColors.primary, size: 24),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'Job confirmed and settled! Earnings have been credited to your wallet.',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF065F46),
+                          style: FoamText.labelLg(
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -258,6 +231,31 @@ class SPActiveJobScreen extends StatelessWidget {
                   ),
                 ),
               ],
+
+              const SizedBox(height: 24),
+
+              // Raise a dispute with this job's context attached
+              Center(
+                child: TextButton.icon(
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    CreateDisputeScreen.id,
+                    arguments: {
+                      'serviceJobId': job.id,
+                      'serviceRequestId': job.requestId,
+                      'againstUserName': job.customerName,
+                      'amount': job.agreedPrice,
+                    },
+                  ),
+                  icon: Icon(AppIcons.report,
+                      size: 18, color: AppColors.onSurfaceVariant),
+                  label: Text(
+                    'Report an issue with this job',
+                    style: FoamText.labelMd(
+                        color: AppColors.onSurfaceVariant),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -268,13 +266,13 @@ class SPActiveJobScreen extends StatelessWidget {
   Color _statusColor(String status) {
     switch (status) {
       case 'IN_PROGRESS':
-        return const Color(0xFF3B82F6);
-      case 'PROVIDER_COMPLETED':
-        return const Color(0xFFF59E0B);
-      case 'CUSTOMER_CONFIRMED':
-        return const Color(0xFF10B981);
+        return AppColors.secondary;
+      case 'PROVIDER_DONE':
+        return AppColors.tertiary;
+      case 'COMPLETED':
+        return AppColors.primary;
       default:
-        return const Color(0xFF00AABC);
+        return AppColors.primary;
     }
   }
 
@@ -284,9 +282,9 @@ class SPActiveJobScreen extends StatelessWidget {
         return 'Scheduled & Booked';
       case 'IN_PROGRESS':
         return 'Job In Progress';
-      case 'PROVIDER_COMPLETED':
+      case 'PROVIDER_DONE':
         return 'Awaiting Client Release';
-      case 'CUSTOMER_CONFIRMED':
+      case 'COMPLETED':
         return 'Completed & Paid';
       default:
         return status;
@@ -297,13 +295,13 @@ class SPActiveJobScreen extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: const Color(0xFF00AABC), size: 18),
+        Icon(icon, color: AppColors.primary, size: 18),
         const SizedBox(width: 10),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: GoogleFonts.dmSans(fontSize: 12, color: const Color(0xFF64748B))),
-            Text(value, style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600, color: const Color(0xFF0F172A))),
+            Text(title, style: FoamText.bodyMd(color: AppColors.onSurfaceVariant)),
+            Text(value, style: FoamText.titleMd(color: AppColors.onSurface)),
           ],
         ),
       ],

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/core/Screens/help/help_screen.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/onboarding/vendor_onboarding_stepper_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
+import 'package:foam_mobile/widgets/foam_back_scope.dart';
 import 'package:provider/provider.dart';
 
 class VendorRejectedScreen extends StatelessWidget {
@@ -36,8 +37,9 @@ class VendorRejectedScreen extends StatelessWidget {
       }
     }
 
-    return Scaffold(
-      backgroundColor: Colors.white,
+    return FoamBackScope(
+      child: Scaffold(
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16.0, 36.0, 16.0, 32.0),
@@ -48,17 +50,18 @@ class VendorRejectedScreen extends StatelessWidget {
               Container(
                 width: 88,
                 height: 88,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFDF0E2),
+                decoration: BoxDecoration(
+                  color: AppColors.tertiaryContainer.withValues(alpha: 0.18),
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   '!',
-                  style: GoogleFonts.dmSans(
+                  style: FoamText.headlineLg(
+                    color: AppColors.tertiary,
+                  ).copyWith(
                     fontSize: 40,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFFCF7B0C),
                     height: 1.0,
                   ),
                 ),
@@ -68,23 +71,18 @@ class VendorRejectedScreen extends StatelessWidget {
               // Title
               Text(
                 'One document needs another look',
-                style: GoogleFonts.dmSans(
-                  color: const Color(0xFF212828),
-                  fontSize: 31,
-                  fontWeight: FontWeight.w500,
-                  height: 1.2,
-                ),
+                style: FoamText.headlineLg(
+                  color: AppColors.onSurface,
+                ).copyWith(height: 1.2, fontSize: 31),
               ),
               const SizedBox(height: 10),
 
               // Subtitle
               Text(
                 'Fix the item below and resubmit. Everything else you sent is saved.',
-                style: GoogleFonts.dmSans(
-                  color: const Color(0xFF5E5E5E),
-                  fontSize: 16,
-                  height: 1.45,
-                ),
+                style: FoamText.bodyLg(
+                  color: AppColors.onSurfaceVariant,
+                ).copyWith(height: 1.45, fontSize: 16),
               ),
               const SizedBox(height: 32),
 
@@ -93,7 +91,7 @@ class VendorRejectedScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16.0),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFDF0E2),
+                  color: AppColors.tertiaryContainer.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(
@@ -101,9 +99,9 @@ class VendorRejectedScreen extends StatelessWidget {
                   children: [
                     Text(
                       docTag,
-                      style: GoogleFonts.dmSans(
-                        color: const Color(0xFFCF7B0C),
-                        fontSize: 13,
+                      style: FoamText.labelLg(
+                        color: AppColors.tertiary,
+                      ).copyWith(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.04,
                       ),
@@ -111,11 +109,9 @@ class VendorRejectedScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       rejectionMessage,
-                      style: GoogleFonts.dmSans(
-                        color: const Color(0xFF212828),
-                        fontSize: 16,
-                        height: 1.45,
-                      ),
+                      style: FoamText.bodyLg(
+                        color: AppColors.onSurface,
+                      ).copyWith(height: 1.45, fontSize: 16),
                     ),
                   ],
                 ),
@@ -128,7 +124,7 @@ class VendorRejectedScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 53,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF001C1F),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Material(
@@ -150,10 +146,11 @@ class VendorRejectedScreen extends StatelessWidget {
                     child: Center(
                       child: Text(
                         'Fix and resubmit',
-                        style: GoogleFonts.dmSans(
+                        style: FoamText.titleLg(
+                          color: AppColors.onPrimary,
+                        ).copyWith(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
                           letterSpacing: 1.44,
                         ),
                       ),
@@ -172,18 +169,15 @@ class VendorRejectedScreen extends StatelessWidget {
                   child: Text.rich(
                     TextSpan(
                       text: 'Questions? ',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 16,
-                        color: const Color(0xFF5E5E5E),
-                      ),
+                      style: FoamText.bodyLg(
+                        color: AppColors.onSurfaceVariant,
+                      ).copyWith(fontSize: 16),
                       children: [
                         TextSpan(
                           text: 'Contact Foam support',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF00AABC),
-                          ),
+                          style: FoamText.bodyLg(
+                            color: AppColors.primary,
+                          ).copyWith(fontSize: 16),
                         ),
                       ],
                     ),
@@ -193,6 +187,7 @@ class VendorRejectedScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

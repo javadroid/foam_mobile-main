@@ -289,6 +289,21 @@ class ServiceRequestModel {
     return providerQuotes.isNotEmpty ? providerQuotes.last : null;
   }
 
+  /// Builds a display name from the API's customer payload
+  /// (`customer: {firstName, lastName}` or a legacy `customerName`).
+  static String customerDisplayName(Map<String, dynamic> json) {
+    final customer = json['customer'];
+    if (customer is Map<String, dynamic>) {
+      final name = (customer['name'] as String?)?.trim();
+      if (name != null && name.isNotEmpty) return name;
+      final full =
+          '${customer['firstName'] ?? ''} ${customer['lastName'] ?? ''}'.trim();
+      if (full.isNotEmpty) return full;
+    }
+    final fallback = (json['customerName'] as String?)?.trim();
+    return (fallback == null || fallback.isEmpty) ? 'Customer' : fallback;
+  }
+
   factory ServiceRequestModel.fromJson(Map<String, dynamic> json) {
     final rawQuotes = json['quotes'];
     final parsedQuotes = <QuoteMessage>[];
@@ -311,7 +326,8 @@ class ServiceRequestModel {
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
       preferredDate: json['preferredDate'] != null
-          ? DateTime.tryParse(json['preferredDate'].toString()) ?? DateTime.now()
+          ? (DateTime.tryParse(json['preferredDate'].toString())?.toLocal()) ??
+              DateTime.now()
           : DateTime.now(),
       preferredTime: json['preferredTime'] as String?,
       status: json['status'] as String? ?? 'PENDING_QUOTE',
@@ -319,9 +335,7 @@ class ServiceRequestModel {
       acceptedAmount: (json['acceptedAmount'] as num?)?.toDouble(),
       paymentStatus: json['paymentStatus'] as String?,
       paymentMethod: json['paymentMethod'] as String?,
-      customerName: json['customer'] is Map<String, dynamic>
-          ? (json['customer']['name'] as String? ?? 'Customer')
-          : (json['customerName'] as String? ?? 'Customer'),
+      customerName: ServiceRequestModel.customerDisplayName(json),
       customerPhone: json['customer'] is Map<String, dynamic>
           ? (json['customer']['phone'] as String?)
           : (json['customerPhone'] as String?),
@@ -352,6 +366,7 @@ class ServiceJobModel {
   final String customerName;
   final String? customerPhone;
   final String? serviceTitle;
+  final NearbyServiceProvider? provider;
   final DateTime? startedAt;
   final DateTime? completedAt;
   final DateTime? confirmedAt;
@@ -367,6 +382,7 @@ class ServiceJobModel {
     this.customerName = 'Customer',
     this.customerPhone,
     this.serviceTitle,
+    this.provider,
     this.startedAt,
     this.completedAt,
     this.confirmedAt,
@@ -397,20 +413,32 @@ class ServiceJobModel {
   factory ServiceJobModel.fromJson(Map<String, dynamic> json) {
     final reqObj = json['request'] is Map<String, dynamic> ? json['request'] as Map<String, dynamic> : null;
     final customerObj = reqObj != null && reqObj['customer'] is Map<String, dynamic> ? reqObj['customer'] as Map<String, dynamic> : null;
+    final fullName = [
+      customerObj?['firstName'],
+      customerObj?['lastName'],
+    ].whereType<String>().where((s) => s.trim().isNotEmpty).join(' ');
 
     return ServiceJobModel(
       id: json['id']?.toString() ?? '',
       requestId: json['requestId']?.toString() ?? '',
       status: json['status'] as String? ?? 'SCHEDULED',
-      agreedPrice: (json['agreedPrice'] as num?)?.toDouble() ?? 0.0,
+      agreedPrice: (json['agreedPrice'] as num?)?.toDouble() ??
+          (reqObj?['acceptedAmount'] as num?)?.toDouble() ??
+          0.0,
       scheduledDate: json['scheduledDate'] != null
           ? DateTime.tryParse(json['scheduledDate'].toString()) ?? DateTime.now()
           : DateTime.now(),
       scheduledTime: json['scheduledTime'] as String?,
       serviceAddress: json['serviceAddress'] as String? ?? reqObj?['serviceAddress'] as String? ?? '',
-      customerName: customerObj?['name'] as String? ?? json['customerName'] as String? ?? 'Customer',
+      customerName: customerObj?['name'] as String? ??
+          (fullName.isNotEmpty ? fullName : null) ??
+          json['customerName'] as String? ??
+          'Customer',
       customerPhone: customerObj?['phone'] as String? ?? json['customerPhone'] as String?,
       serviceTitle: reqObj?['serviceTitle'] as String?,
+      provider: reqObj != null && reqObj['provider'] is Map<String, dynamic>
+          ? NearbyServiceProvider.fromJson(reqObj['provider'] as Map<String, dynamic>)
+          : null,
       startedAt: json['startedAt'] != null
           ? DateTime.tryParse(json['startedAt'].toString())
           : null,

@@ -39,7 +39,7 @@ class NearbyStoresScreen extends StatelessWidget {
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: () => Navigator.pop(context),
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 32,
                         height: 32,
                         child: Icon(
@@ -106,7 +106,7 @@ class NearbyStoresScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.info_outline,
+                      Icon(Icons.info_outline,
                           size: 16, color: AppColors.tertiary),
                       const SizedBox(width: 8),
                       Expanded(
@@ -123,7 +123,7 @@ class NearbyStoresScreen extends StatelessWidget {
             // Store cards list or Empty state
             Expanded(
               child: provider.isLoading
-                  ? const Center(
+                  ? Center(
                       child: CircularProgressIndicator(
                         color: AppColors.primary,
                       ),
@@ -156,11 +156,11 @@ class NearbyStoresScreen extends StatelessWidget {
           Container(
             width: 72,
             height: 72,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.primaryTint,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.storefront_outlined,
               size: 36,
               color: AppColors.primary,
@@ -183,7 +183,7 @@ class NearbyStoresScreen extends StatelessWidget {
             color: Colors.transparent,
             child: Ink(
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   colors: AppColors.primaryGradient,
                 ),
                 borderRadius: FoamRadius.allMd,
@@ -199,7 +199,7 @@ class NearbyStoresScreen extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.cleaning_services_rounded,
                         size: 18,
                         color: AppColors.onPrimary,
@@ -232,7 +232,7 @@ class NearbyStoresScreen extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_outlined,
                       size: 18,
                       color: AppColors.onSurfaceVariant,
@@ -332,7 +332,7 @@ class NearbyStoresScreen extends StatelessWidget {
                     fit: BoxFit.cover,
                     fallbackBuilder: (context) => Container(
                       color: AppColors.primaryTint,
-                      child: const Icon(
+                      child: Icon(
                         Icons.storefront_rounded,
                         color: AppColors.primary,
                         size: 28,
@@ -397,7 +397,7 @@ class NearbyStoresScreen extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.warning_amber_rounded,
+                            Icon(Icons.warning_amber_rounded,
                                 size: 12, color: AppColors.onErrorContainer),
                             const SizedBox(width: 4),
                             Flexible(
@@ -453,7 +453,7 @@ class NearbyStoresScreen extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.star_rounded, size: 12, color: AppColors.primary),
+          Icon(Icons.star_rounded, size: 12, color: AppColors.primary),
           const SizedBox(width: 4),
           Text(
             store.rating.toStringAsFixed(1),

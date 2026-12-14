@@ -5,7 +5,6 @@ import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/profile/vendor_bank_settings_screen.dart';
 import 'package:foam_mobile/feature/vendor/wallet/vendor_withdrawal_sent_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -61,13 +60,13 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
         SnackBar(
           content: Text(
             'Please add your payout bank account before withdrawing.',
-            style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+            style: FoamText.bodyMd(color: AppColors.onError),
           ),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
             label: 'Add Bank',
-            textColor: Colors.white,
+            textColor: AppColors.onError,
             onPressed: () {
               Navigator.push(
                 context,
@@ -87,9 +86,9 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
         SnackBar(
           content: Text(
             'Minimum withdrawal is ₦5,000',
-            style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+            style: FoamText.bodyMd(color: AppColors.onError),
           ),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -101,9 +100,9 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
         SnackBar(
           content: Text(
             'Amount exceeds available balance',
-            style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+            style: FoamText.bodyMd(color: AppColors.onError),
           ),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -112,35 +111,50 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
 
     setState(() => _isSubmitting = true);
 
-    final ref =
-        'TRF_${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}';
+    // The backend issues the withdrawal reference and moves funds; never fabricate one locally.
+    String? ref;
+    String? errorMessage;
 
-    // Persist to backend if online
     try {
       final token = HiveClass.getToken();
-      if (token.isNotEmpty) {
-        await http.post(
-          Uri.parse('${Constants.url}/api/vendor/wallet/withdraw'),
-          headers: {
-            'Authorization': 'Bearer $token',
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-          },
-          body: jsonEncode({
-            'amount': amount,
-            'reference': ref,
-          }),
-        ).timeout(const Duration(seconds: 4));
+      if (token.isEmpty) {
+        errorMessage = 'You are not signed in. Please log in again.';
+      } else {
+        final response = await http
+            .post(
+              Uri.parse('${Constants.url}/api/vendor/wallet/withdraw'),
+              headers: {
+                'Authorization': 'Bearer $token',
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+              },
+              body: jsonEncode({'amount': amount}),
+            )
+            .timeout(const Duration(seconds: 20));
+
+        final body = response.body.isNotEmpty
+            ? jsonDecode(response.body) as Map<String, dynamic>
+            : <String, dynamic>{};
+
+        if (response.statusCode == 200) {
+          ref = body['reference'] as String?;
+          final newBalance = (body['newBalance'] as num?)?.toDouble();
+          await provider.refreshWallet();
+          if (newBalance != null) provider.applyServerBalance(newBalance);
+        } else {
+          errorMessage = (body['error'] as String?) ??
+              'Withdrawal failed (${response.statusCode})';
+        }
       }
     } catch (e) {
-      debugPrint('Backend withdraw call notice: $e');
+      debugPrint('Backend withdraw call error: $e');
+      errorMessage = 'Could not reach the server. Please try again.';
     }
 
-    final ok = provider.withdraw(amount, ref);
     if (!mounted) return;
     setState(() => _isSubmitting = false);
 
-    if (ok) {
+    if (ref != null) {
       final bankName = kyc.bankName.isNotEmpty ? kyc.bankName : 'Bank';
       final acc = kyc.accountNumber;
       final last4 = acc.length >= 4 ? acc.substring(acc.length - 4) : acc;
@@ -150,11 +164,22 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
         MaterialPageRoute(
           builder: (context) => VendorWithdrawalSentScreen(
             amount: amount,
-            reference: ref,
+            reference: ref!,
             newBalance: provider.availableBalance,
             bankName: bankName,
             last4: last4,
           ),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            errorMessage ?? 'Withdrawal could not be processed',
+            style: FoamText.bodyMd(color: AppColors.onError),
+          ),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
         ),
       );
     }
@@ -210,7 +235,7 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
                     child: InkWell(
                       onTap: () => Navigator.pop(context),
                       customBorder: const CircleBorder(),
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.all(8),
                         child: Icon(
                           Icons.arrow_back,
@@ -338,7 +363,7 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
                             InkWell(
                               onTap: () => _amountController.clear(),
                               customBorder: const CircleBorder(),
-                              child: const Padding(
+                              child: Padding(
                                 padding: EdgeInsets.all(4),
                                 child: Icon(
                                   Icons.close,
@@ -473,7 +498,7 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            const Icon(
+                            Icon(
                               Icons.check_circle,
                               color: AppColors.primary,
                               size: 20,
@@ -501,7 +526,7 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
                                     color: AppColors.surfaceContainerLowest,
                                     borderRadius: FoamRadius.allSm,
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.account_balance_outlined,
                                     color: AppColors.primary,
                                     size: 20,
@@ -584,7 +609,7 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
                         clipBehavior: Clip.antiAlias,
                         child: Ink(
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               colors: AppColors.primaryGradient,
                               begin: Alignment.centerLeft,
                               end: Alignment.centerRight,
@@ -602,7 +627,7 @@ class _VendorWithdrawScreenState extends State<VendorWithdrawScreen> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   if (_isSubmitting) ...[
-                                    const SizedBox(
+                                    SizedBox(
                                       width: 18,
                                       height: 18,
                                       child: CircularProgressIndicator(

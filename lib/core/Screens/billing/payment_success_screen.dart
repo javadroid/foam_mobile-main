@@ -58,7 +58,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: () => _handleClose(context),
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 32,
                         height: 32,
                         child: Icon(
@@ -82,7 +82,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                       Container(
                         width: 80,
                         height: 80,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.primaryTint,
                           shape: BoxShape.circle,
                         ),
@@ -90,7 +90,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                           child: Container(
                             width: 56,
                             height: 56,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: LinearGradient(
                                 begin: Alignment.topLeft,
@@ -98,7 +98,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                                 colors: AppColors.primaryGradient,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.check_rounded,
                               size: 28,
                               color: AppColors.onPrimary,
@@ -165,7 +165,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                               style: FoamText.headlineLg(),
                             ),
 
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.symmetric(vertical: 20),
                               child: Divider(
                                 height: 1,
@@ -209,7 +209,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                       child: Ink(
                         decoration: BoxDecoration(
                           borderRadius: FoamRadius.allMd,
-                          gradient: const LinearGradient(
+                          gradient: LinearGradient(
                             colors: AppColors.primaryGradient,
                           ),
                         ),

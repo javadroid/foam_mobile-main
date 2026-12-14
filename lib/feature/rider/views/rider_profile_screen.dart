@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:foam_mobile/core/hive/hive.dart';
+import 'package:foam_mobile/feature/disputes/views/my_disputes_screen.dart';
 import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
 import 'package:foam_mobile/feature/rider/models/rider_models.dart';
 import 'package:foam_mobile/feature/rider/views/rider_wallet_screen.dart';
@@ -11,7 +13,11 @@ import 'package:provider/provider.dart';
 class RiderProfileScreen extends StatefulWidget {
   static const String id = '/rider/profile';
 
-  const RiderProfileScreen({super.key});
+  /// When true the screen is rendered inside the rider shell (bottom nav),
+  /// so it hides its own back button.
+  final bool embedded;
+
+  const RiderProfileScreen({super.key, this.embedded = false});
 
   @override
   State<RiderProfileScreen> createState() => _RiderProfileScreenState();
@@ -56,7 +62,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                         style: FoamText.titleMd(),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded,
+                        icon: Icon(Icons.close_rounded,
                             color: AppColors.onSurfaceVariant),
                         onPressed: () => Navigator.pop(ctx),
                       ),
@@ -71,7 +77,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                       errorBuilder: (_, __, ___) => Container(
                         height: 200,
                         color: AppColors.surfaceContainerLow,
-                        child: const Center(
+                        child: Center(
                           child: Icon(Icons.broken_image,
                               size: 48, color: AppColors.onSurfaceVariant),
                         ),
@@ -106,9 +112,9 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
           return Padding(
             padding: EdgeInsets.only(bottom: bottomInset),
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLowest,
-                borderRadius: BorderRadius.vertical(
+                borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(FoamRadius.sheet)),
               ),
               child: SafeArea(
@@ -163,10 +169,10 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                           child: Material(
                             color: Colors.transparent,
                             child: Ink(
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                     colors: AppColors.primaryGradient),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                     Radius.circular(FoamRadius.md)),
                               ),
                               child: InkWell(
@@ -186,8 +192,8 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                                         if (!modalCtx.mounted) return;
                                         Navigator.pop(modalCtx);
                                         messenger.showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
+                                          SnackBar(
+                                            content: const Text(
                                                 'Coverage zone updated successfully!'),
                                             backgroundColor: AppColors.primary,
                                           ),
@@ -195,7 +201,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                                       },
                                 child: Center(
                                   child: isSaving
-                                      ? const SizedBox(
+                                      ? SizedBox(
                                           width: 20,
                                           height: 20,
                                           child: CircularProgressIndicator(
@@ -241,7 +247,9 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
         centerTitle: false,
         titleSpacing: 4,
         leadingWidth: 76,
-        leading: Align(
+        leading: widget.embedded
+            ? null
+            : Align(
           alignment: Alignment.centerLeft,
           child: Padding(
             padding: const EdgeInsets.only(left: 24),
@@ -280,7 +288,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
         ],
       ),
       body: rider == null
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: AppColors.primary),
             )
           : RefreshIndicator(
@@ -410,7 +418,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.account_balance_wallet_outlined,
                                       size: 18,
                                       color: AppColors.primary,
@@ -435,6 +443,43 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                     _buildReviewsCard(provider),
                     const SizedBox(height: 24),
 
+                    // Disputes
+                    SizedBox(
+                      width: double.infinity,
+                      child: Material(
+                        color: AppColors.surfaceContainerLowest,
+                        borderRadius: FoamRadius.allXl,
+                        child: InkWell(
+                          borderRadius: FoamRadius.allXl,
+                          onTap: () => Navigator.pushNamed(
+                              context, MyDisputesScreen.id),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 24, vertical: 18),
+                            child: Row(
+                              children: [
+                                Icon(Icons.report_problem_outlined,
+                                    color: AppColors.onSurfaceVariant,
+                                    size: 20),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    'My Disputes',
+                                    style: FoamText.labelLg(
+                                        color: AppColors.onSurface),
+                                  ),
+                                ),
+                                Icon(AppIcons.forward,
+                                    size: 14,
+                                    color: AppColors.onSurfaceVariant),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
                     // 6. Sign Out Button
                     SizedBox(
                       width: double.infinity,
@@ -450,7 +495,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.logout_rounded,
+                                Icon(Icons.logout_rounded,
                                     color: AppColors.error, size: 20),
                                 const SizedBox(width: 8),
                                 Text(
@@ -517,7 +562,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                 height: 64,
                 alignment: Alignment.center,
                 clipBehavior: Clip.antiAlias,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
@@ -622,7 +667,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.star_rounded,
+                    Icon(Icons.star_rounded,
                         size: 14, color: AppColors.primary),
                     const SizedBox(width: 3),
                     Text(
@@ -701,7 +746,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                 ),
               ),
               const SizedBox(width: 4),
-              const Icon(
+              Icon(
                 Icons.visibility_outlined,
                 size: 18,
                 color: AppColors.primary,
@@ -756,7 +801,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.star_rate_rounded,
+              Icon(Icons.star_rate_rounded,
                   color: AppColors.tertiary, size: 20),
               const SizedBox(width: 8),
               Text(
@@ -773,7 +818,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
               child: Center(
                 child: Column(
                   children: [
-                    const Icon(Icons.rate_review_outlined,
+                    Icon(Icons.rate_review_outlined,
                         size: 28, color: AppColors.onSurfaceVariant),
                     const SizedBox(height: 8),
                     Text(
@@ -847,7 +892,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                           ),
                           Row(
                             children: [
-                              const Icon(Icons.star_rounded,
+                              Icon(Icons.star_rounded,
                                   size: 14, color: AppColors.tertiary),
                               const SizedBox(width: 2),
                               Text(
@@ -896,6 +941,8 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
           ),
           ElevatedButton(
             onPressed: () {
+              HiveClass.clearHive();
+              context.read<RiderProvider>().clearSession();
               Navigator.pop(ctx);
               Navigator.pushNamedAndRemoveUntil(
                 context,

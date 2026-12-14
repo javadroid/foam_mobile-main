@@ -186,11 +186,11 @@ class _VendorSignUpScreenState extends State<VendorSignUpScreen> {
                                 child: Container(
                                   width: 40,
                                   height: 40,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     color: AppColors.surfaceContainerLow,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.arrow_back,
                                     size: 20,
                                     color: AppColors.onSurfaceVariant,
@@ -291,19 +291,19 @@ class _VendorSignUpScreenState extends State<VendorSignUpScreen> {
                             width: double.infinity,
                             decoration: BoxDecoration(
                               borderRadius: FoamRadius.allMd,
-                              gradient: const LinearGradient(
+                              gradient: LinearGradient(
                                 colors: AppColors.primaryGradient,
                               ),
                             ),
                             alignment: Alignment.center,
                             child: _isLoading
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 22,
                                     height: 22,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2.5,
                                       valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white,
+                                        AppColors.onPrimary,
                                       ),
                                     ),
                                   )

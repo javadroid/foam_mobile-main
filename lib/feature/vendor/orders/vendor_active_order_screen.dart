@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/models/vendor_models.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -21,27 +21,26 @@ class VendorActiveOrderScreen extends StatelessWidget {
     int currentStep = 1; // Default Washing
     if (order.status == 'ACCEPTED') currentStep = 0;
     if (order.status == 'RECEIVED_AT_STORE') currentStep = 0;
+    // Rider dropped the laundry off at the store: received step is done,
+    // washing is next so the vendor can mark the order ready.
+    if (order.status == 'AT_STORE') currentStep = 1;
     if (order.status == 'WASHING') currentStep = 1;
     if (order.status == 'READY') currentStep = 2;
     if (order.status == 'OUT_FOR_DELIVERY') currentStep = 3;
     if (order.status == 'COMPLETED') currentStep = 4;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceContainerLowest,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: VendorColors.textMain),
+          icon: Icon(Icons.arrow_back, color: AppColors.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           order.displayId,
-          style: GoogleFonts.dmSans(
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-            color: VendorColors.textMain,
-          ),
+          style: FoamText.titleLg(),
         ),
         centerTitle: true,
       ),
@@ -59,35 +58,24 @@ class VendorActiveOrderScreen extends StatelessWidget {
                     children: [
                       Text(
                         '${order.customerName} · ${order.itemCount} items',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: VendorColors.textMain,
-                        ),
+                        style: FoamText.headlineMd(),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         order.serviceType,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 14,
-                          color: VendorColors.textMuted,
-                        ),
+                        style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
                       ),
                     ],
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: VendorColors.liveBg,
+                      color: AppColors.primaryTint,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       '₦${currencyFormatter.format(order.vendorEarnings)}',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: VendorColors.liveText,
-                      ),
+                      style: FoamText.titleLg(color: AppColors.primary),
                     ),
                   ),
                 ],
@@ -141,20 +129,17 @@ class VendorActiveOrderScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: VendorColors.lightBg,
+                  color: AppColors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline, color: VendorColors.primary, size: 20),
+                    Icon(Icons.info_outline, color: AppColors.primary, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Marking ready notifies a Foam rider to collect from your store.',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13,
-                          color: VendorColors.textMuted,
-                        ),
+                        style: FoamText.bodyMd(),
                       ),
                     ),
                   ],
@@ -189,9 +174,10 @@ class VendorActiveOrderScreen extends StatelessWidget {
                 )
               else
                 VendorButton(
-                  text: 'Back to orders',
-                  isSecondary: true,
-                  onPressed: () => Navigator.pop(context),
+                  text: 'Start washing',
+                  onPressed: () {
+                    provider.updateOrderStatus(order.id, 'WASHING');
+                  },
                 ),
               const SizedBox(height: 16),
             ],
@@ -221,29 +207,29 @@ class VendorActiveOrderScreen extends StatelessWidget {
               height: 28,
               decoration: BoxDecoration(
                 color: isCompleted
-                    ? VendorColors.liveBg
+                    ? AppColors.primaryTint
                     : isActive
-                        ? VendorColors.draftBg
-                        : VendorColors.lightBg,
+                        ? AppColors.surfaceContainerHigh
+                        : AppColors.surfaceContainerLow,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: isCompleted
-                      ? VendorColors.liveText
+                      ? AppColors.primary
                       : isActive
-                          ? VendorColors.primary
-                          : VendorColors.border,
+                          ? AppColors.primary
+                          : AppColors.outlineVariant,
                   width: 2,
                 ),
               ),
               child: Center(
                 child: isCompleted
-                    ? const Icon(Icons.check, size: 16, color: VendorColors.liveText)
+                    ? Icon(Icons.check, size: 16, color: AppColors.primary)
                     : isActive
                         ? Container(
                             width: 8,
                             height: 8,
-                            decoration: const BoxDecoration(
-                              color: VendorColors.primary,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
                               shape: BoxShape.circle,
                             ),
                           )
@@ -254,7 +240,7 @@ class VendorActiveOrderScreen extends StatelessWidget {
               Container(
                 width: 2,
                 height: 40,
-                color: isCompleted ? VendorColors.liveText : VendorColors.border,
+                color: isCompleted ? AppColors.primary : AppColors.outlineVariant,
               ),
           ],
         ),
@@ -265,21 +251,16 @@ class VendorActiveOrderScreen extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
+                style: FoamText.titleMd(
                   color: isActive || isCompleted
-                      ? VendorColors.textMain
-                      : VendorColors.textMuted,
+                      ? AppColors.onSurface
+                      : AppColors.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: GoogleFonts.dmSans(
-                  fontSize: 12,
-                  color: VendorColors.textMuted,
-                ),
+                style: FoamText.bodyMd(),
               ),
               const SizedBox(height: 20),
             ],

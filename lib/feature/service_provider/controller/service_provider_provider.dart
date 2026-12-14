@@ -27,6 +27,11 @@ class ServiceProviderProvider extends ChangeNotifier {
   ServiceProviderProfile? _profile;
   ServiceProviderProfile? get profile => _profile;
 
+  bool _profileLoaded = false;
+
+  /// True once [fetchProfile] has completed at least once this session.
+  bool get profileLoaded => _profileLoaded;
+
   List<ServiceRequestModel> _incomingRequests = [];
   List<ServiceRequestModel> get incomingRequests => _incomingRequests;
 
@@ -38,6 +43,21 @@ class ServiceProviderProvider extends ChangeNotifier {
 
   double _walletBalance = 0.0;
   double get walletBalance => _walletBalance;
+
+  double _pendingEscrow = 0.0;
+  double get pendingEscrow => _pendingEscrow;
+
+  /// Resets in-memory state when the provider logs out.
+  void clearSession() {
+    _profile = null;
+    _incomingRequests = [];
+    _jobs = [];
+    _transactions = [];
+    _walletBalance = 0.0;
+    _pendingEscrow = 0.0;
+    _errorMessage = null;
+    notifyListeners();
+  }
 
   void _setLoading(bool val) {
     _isLoading = val;
@@ -130,6 +150,7 @@ class ServiceProviderProvider extends ChangeNotifier {
 
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
+        _profileLoaded = true;
         if (data['hasProfile'] == true && data['provider'] != null) {
           _profile = ServiceProviderProfile.fromJson(data['provider']);
           _walletBalance = _profile!.walletBalance;
@@ -451,6 +472,7 @@ class ServiceProviderProvider extends ChangeNotifier {
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         _walletBalance = (data['walletBalance'] as num?)?.toDouble() ?? 0.0;
+        _pendingEscrow = (data['pendingEscrow'] as num?)?.toDouble() ?? 0.0;
         if (data['transactions'] is List) {
           _transactions = (data['transactions'] as List)
               .map((t) => ProviderTransactionItem.fromJson(t as Map<String, dynamic>))
@@ -487,6 +509,175 @@ class ServiceProviderProvider extends ChangeNotifier {
       }
     } catch (e) {
       _setError('Error requesting withdrawal: $e');
+    } finally {
+      _setLoading(false);
+    }
+    return false;
+  }
+
+  String _errorFromBody(String body, String fallback) {
+    try {
+      if (body.trim().isEmpty) return fallback;
+      final data = jsonDecode(body.trim());
+      if (data is Map) {
+        final err = data['error'] ?? data['message'];
+        if (err != null && err.toString().trim().isNotEmpty) return err.toString();
+      }
+    } catch (_) {}
+    return fallback;
+  }
+
+  /// 10. Update the provider's business profile (details, coverage, hours, bank)
+  Future<bool> updateProfile({
+    String? businessName,
+    String? description,
+    String? photoUrl,
+    double? coverageLatitude,
+    double? coverageLongitude,
+    double? coverageRadiusKm,
+    Map<String, dynamic>? operatingHours,
+    String? bankName,
+    String? bankCode,
+    String? bankAccountNumber,
+    String? bankAccountName,
+  }) async {
+    _setLoading(true);
+    _setError(null);
+
+    try {
+      final uri = Uri.parse('${Constants.url}/api/service-provider/profile');
+      final payload = <String, dynamic>{
+        if (businessName != null) 'businessName': businessName,
+        if (description != null) 'description': description,
+        if (photoUrl != null) 'photoUrl': photoUrl,
+        if (coverageLatitude != null) 'coverageLatitude': coverageLatitude,
+        if (coverageLongitude != null) 'coverageLongitude': coverageLongitude,
+        if (coverageRadiusKm != null) 'coverageRadiusKm': coverageRadiusKm,
+        if (operatingHours != null) 'operatingHours': operatingHours,
+        if (bankName != null) 'bankName': bankName,
+        if (bankCode != null) 'bankCode': bankCode,
+        if (bankAccountNumber != null) 'bankAccountNumber': bankAccountNumber,
+        if (bankAccountName != null) 'bankAccountName': bankAccountName,
+      };
+
+      final res = await http.put(
+        uri,
+        headers: _getHeaders(),
+        body: jsonEncode(payload),
+      );
+
+      if (res.statusCode == 200) {
+        await fetchProfile();
+        return true;
+      }
+      _setError(_errorFromBody(res.body, 'Failed to update profile'));
+    } catch (e) {
+      _setError('Error updating profile: $e');
+    } finally {
+      _setLoading(false);
+    }
+    return false;
+  }
+
+  /// 11. Add a service offering to the provider's catalog
+  Future<bool> addOffering({
+    required String name,
+    String? description,
+    required double priceRangeMin,
+    double? priceRangeMax,
+    String pricingUnit = 'per_job',
+    double? estimatedHours,
+  }) async {
+    _setLoading(true);
+    _setError(null);
+
+    try {
+      final uri = Uri.parse('${Constants.url}/api/service-provider/offerings');
+      final res = await http.post(
+        uri,
+        headers: _getHeaders(),
+        body: jsonEncode({
+          'name': name,
+          'description': description,
+          'priceRangeMin': priceRangeMin,
+          'priceRangeMax': priceRangeMax,
+          'pricingUnit': pricingUnit,
+          'estimatedHours': estimatedHours,
+        }),
+      );
+
+      if (res.statusCode == 201 || res.statusCode == 200) {
+        await fetchProfile();
+        return true;
+      }
+      _setError(_errorFromBody(res.body, 'Failed to add service'));
+    } catch (e) {
+      _setError('Error adding service: $e');
+    } finally {
+      _setLoading(false);
+    }
+    return false;
+  }
+
+  /// 12. Update an existing service offering
+  Future<bool> updateOffering({
+    required String id,
+    String? name,
+    String? description,
+    double? priceRangeMin,
+    double? priceRangeMax,
+    String? pricingUnit,
+    double? estimatedHours,
+    bool? isActive,
+  }) async {
+    _setLoading(true);
+    _setError(null);
+
+    try {
+      final uri = Uri.parse('${Constants.url}/api/service-provider/offerings/$id');
+      final res = await http.put(
+        uri,
+        headers: _getHeaders(),
+        body: jsonEncode({
+          if (name != null) 'name': name,
+          if (description != null) 'description': description,
+          if (priceRangeMin != null) 'priceRangeMin': priceRangeMin,
+          if (priceRangeMax != null) 'priceRangeMax': priceRangeMax,
+          if (pricingUnit != null) 'pricingUnit': pricingUnit,
+          if (estimatedHours != null) 'estimatedHours': estimatedHours,
+          if (isActive != null) 'isActive': isActive,
+        }),
+      );
+
+      if (res.statusCode == 200) {
+        await fetchProfile();
+        return true;
+      }
+      _setError(_errorFromBody(res.body, 'Failed to update service'));
+    } catch (e) {
+      _setError('Error updating service: $e');
+    } finally {
+      _setLoading(false);
+    }
+    return false;
+  }
+
+  /// 13. Delete a service offering
+  Future<bool> deleteOffering(String id) async {
+    _setLoading(true);
+    _setError(null);
+
+    try {
+      final uri = Uri.parse('${Constants.url}/api/service-provider/offerings/$id');
+      final res = await http.delete(uri, headers: _getHeaders());
+
+      if (res.statusCode == 200) {
+        await fetchProfile();
+        return true;
+      }
+      _setError(_errorFromBody(res.body, 'Failed to delete service'));
+    } catch (e) {
+      _setError('Error deleting service: $e');
     } finally {
       _setLoading(false);
     }

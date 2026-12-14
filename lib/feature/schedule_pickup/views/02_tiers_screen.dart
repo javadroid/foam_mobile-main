@@ -85,7 +85,7 @@ class _ScheduleTiersScreenState extends State<ScheduleTiersScreen> {
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: () => Navigator.pop(context),
-                child: const SizedBox(
+                child: SizedBox(
                   width: 32,
                   height: 32,
                   child: Icon(
@@ -125,7 +125,7 @@ class _ScheduleTiersScreenState extends State<ScheduleTiersScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.location_off_rounded,
+                      Icon(Icons.location_off_rounded,
                           color: AppColors.error, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
@@ -199,7 +199,7 @@ class _ScheduleTiersScreenState extends State<ScheduleTiersScreen> {
                 color: Colors.transparent,
                 child: Ink(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       colors: AppColors.primaryGradient,
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
@@ -276,7 +276,7 @@ class _ScheduleTiersScreenState extends State<ScheduleTiersScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.cleaning_services_rounded,
+                          Icon(Icons.cleaning_services_rounded,
                               color: AppColors.primary, size: 18),
                           const SizedBox(width: 8),
                           Flexible(

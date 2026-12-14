@@ -67,6 +67,14 @@ class ScheduleOrderPlacedScreen extends StatelessWidget {
 
     return PopScope(
       canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          MainScreen.id,
+          (route) => false,
+        );
+      },
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
@@ -93,7 +101,7 @@ class ScheduleOrderPlacedScreen extends StatelessWidget {
                               (route) => false,
                             );
                           },
-                          child: const SizedBox(
+                          child: SizedBox(
                             width: 32,
                             height: 32,
                             child: Icon(Icons.close_rounded,
@@ -109,11 +117,11 @@ class ScheduleOrderPlacedScreen extends StatelessWidget {
                       child: Container(
                         width: 64,
                         height: 64,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.primaryTint,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.check_rounded,
                           size: 32,
                           color: AppColors.primary,
@@ -233,7 +241,7 @@ class ScheduleOrderPlacedScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(vertical: 16),
                             child: Divider(
                               height: 1,
@@ -262,7 +270,7 @@ class ScheduleOrderPlacedScreen extends StatelessWidget {
                             mono: true,
                             valueColor: AppColors.primary,
                           ),
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(vertical: 16),
                             child: Divider(
                               height: 1,
@@ -296,7 +304,7 @@ class ScheduleOrderPlacedScreen extends StatelessWidget {
                       child: Ink(
                         decoration: BoxDecoration(
                           borderRadius: FoamRadius.allMd,
-                          gradient: const LinearGradient(
+                          gradient: LinearGradient(
                             colors: AppColors.primaryGradient,
                           ),
                         ),

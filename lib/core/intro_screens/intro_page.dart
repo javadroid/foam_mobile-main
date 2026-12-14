@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class IntroPage extends StatelessWidget {
   final String imageAsset;
@@ -28,11 +27,7 @@ class IntroPage extends StatelessWidget {
           Text(
             text,
             textAlign: TextAlign.center,
-            style: GoogleFonts.dmSans(
-              color: AppColors.blackAccentColor,
-              fontSize: 20,
-              fontWeight: FontWeight.w500,
-            ),
+            style: FoamText.headlineMd(),
           ),
           const SizedBox(height: 16),
         ],

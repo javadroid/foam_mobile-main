@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/schedule_pickup/controller/schedule_pickup_provider.dart';
 import 'package:foam_mobile/feature/schedule_pickup/views/10_delivery_leg_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class CustomerAtStoreScreen extends StatelessWidget {
@@ -18,21 +18,17 @@ class CustomerAtStoreScreen extends StatelessWidget {
     final readyEta = tracking?.readyEta ?? 'Processing at store';
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF212828), size: 18),
+          icon: Icon(Icons.arrow_back_ios_new, color: AppColors.onSurface, size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'Order #$orderNumber',
-          style: GoogleFonts.dmSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF212828),
-          ),
+          style: FoamText.titleLg(color: AppColors.onSurface),
         ),
         centerTitle: false,
       ),
@@ -47,7 +43,7 @@ class CustomerAtStoreScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF001C1F),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
@@ -55,29 +51,19 @@ class CustomerAtStoreScreen extends StatelessWidget {
                   children: [
                     Text(
                       storeName,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.white.withValues(alpha: 0.8),
-                      ),
+                      style: FoamText.bodyMd(
+                          color: AppColors.onPrimary.withValues(alpha: 0.8)),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'Your clothes are being washed',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      style: FoamText.titleLg(color: AppColors.onPrimary),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       readyEta,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.white.withValues(alpha: 0.8),
-                      ),
+                      style: FoamText.bodyMd(
+                          color: AppColors.onPrimary.withValues(alpha: 0.8)),
                     ),
                   ],
                 ),
@@ -142,8 +128,8 @@ class CustomerAtStoreScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 53,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF00AABC), Color(0xFFC5EFF3)],
+                  gradient: LinearGradient(
+                    colors: AppColors.primaryGradient,
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                   ),
@@ -162,12 +148,8 @@ class CustomerAtStoreScreen extends StatelessWidget {
                   },
                   child: Text(
                     'Track Delivery Leg',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                      letterSpacing: 0.6,
-                    ),
+                    style: FoamText.labelLg(color: AppColors.onPrimary)
+                        .copyWith(letterSpacing: 0.6),
                   ),
                 ),
               ),
@@ -184,12 +166,8 @@ class CustomerAtStoreScreen extends StatelessWidget {
       padding: const EdgeInsets.only(left: 36.0, bottom: 4.0),
       child: Text(
         title,
-        style: GoogleFonts.dmSans(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: const Color(0xFF5E5E5E),
-          letterSpacing: 0.8,
-        ),
+        style: FoamText.labelMd(color: AppColors.onSurfaceVariant)
+            .copyWith(letterSpacing: 0.8),
       ),
     );
   }
@@ -212,17 +190,17 @@ class CustomerAtStoreScreen extends StatelessWidget {
               Container(
                 width: 22,
                 height: 22,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF00AABC),
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
                   shape: BoxShape.circle,
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
                     '✓',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                     ),
                   ),
                 ),
@@ -232,9 +210,9 @@ class CustomerAtStoreScreen extends StatelessWidget {
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surfaceContainerLowest,
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFF00AABC), width: 5),
+                  border: Border.all(color: AppColors.primary, width: 5),
                 ),
               )
             else
@@ -242,16 +220,19 @@ class CustomerAtStoreScreen extends StatelessWidget {
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surfaceContainerLowest,
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFE4E4E4), width: 2),
+                  border: Border.all(
+                      color: AppColors.outlineVariant, width: 2),
                 ),
               ),
             if (showBottomLine)
               Container(
                 width: 2,
                 height: subtitle != null ? 36 : 28,
-                color: isCompleted ? const Color(0xFF00AABC) : const Color(0xFFE4E4E4),
+                color: isCompleted
+                    ? AppColors.primary
+                    : AppColors.outlineVariant,
               ),
           ],
         ),
@@ -267,21 +248,18 @@ class CustomerAtStoreScreen extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: isPending ? const Color(0xFF8B8484) : const Color(0xFF212828),
+                  style: FoamText.labelLg(
+                    color: isPending
+                        ? AppColors.onSurfaceVariant
+                        : AppColors.onSurface,
                   ),
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      color: const Color(0xFF5E5E5E),
-                    ),
+                    style: FoamText.bodyMd(
+                        color: AppColors.onSurfaceVariant),
                   ),
                 ],
               ],

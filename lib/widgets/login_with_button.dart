@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:foam_mobile/utils/values.dart';
 
 class LoginWithButton extends StatelessWidget {
@@ -23,20 +22,20 @@ class LoginWithButton extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: isLoading ? null : onTap,
-        borderRadius: BorderRadius.circular(16.0),
+        borderRadius: FoamRadius.allLg,
         child: Container(
           height: 52,
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16.0),
+            color: AppColors.surfaceContainerLowest,
+            borderRadius: FoamRadius.allLg,
             border: Border.all(
-              color: const Color(0xFFE2E8F0),
+              color: AppColors.outlineVariant,
               width: 1.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
+                color: AppColors.onSurface.withValues(alpha: 0.03),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),
@@ -50,7 +49,7 @@ class LoginWithButton extends StatelessWidget {
                     child: CircularProgressIndicator(
                       strokeWidth: 2.2,
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        AppColors.primaryAccentColor,
+                        AppColors.primary,
                       ),
                     ),
                   ),
@@ -66,13 +65,11 @@ class LoginWithButton extends StatelessWidget {
                       width: 22,
                     ),
                     const SizedBox(width: 10),
-                    Text(
-                      shortLabel ? text : 'Continue with $text',
-                      style: GoogleFonts.dmSans(
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1E293B),
-                        fontSize: 15,
-                        letterSpacing: -0.2,
+                    Flexible(
+                      child: Text(
+                        shortLabel ? text : 'Continue with $text',
+                        overflow: TextOverflow.ellipsis,
+                        style: FoamText.titleMd(color: AppColors.onSurface),
                       ),
                     ),
                   ],

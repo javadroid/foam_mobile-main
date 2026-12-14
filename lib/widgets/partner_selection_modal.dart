@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:hive/hive.dart';
 import 'package:provider/provider.dart';
 import 'package:foam_mobile/core/hive/hive.dart';
@@ -25,9 +25,9 @@ class PartnerSelectionModal extends StatelessWidget {
   });
 
   // ── Brand tokens ──
-  static const _textPrimary = Color(0xFF181C1D);
-  static const _textSecondary = Color(0xFF566062);
-  static const _cardSurface = Color(0xFFF1F4F4);
+  static Color get _textPrimary => AppColors.onSurface;
+  static Color get _textSecondary => AppColors.onSurfaceVariant;
+  static Color get _cardSurface => AppColors.surfaceContainerLow;
 
   static Future<void> show(
     BuildContext context, {
@@ -90,11 +90,13 @@ class PartnerSelectionModal extends StatelessWidget {
         maxHeight: MediaQuery.of(context).size.height * 0.85,
       ),
       decoration: BoxDecoration(
-        color: isDark ? theme.colorScheme.surface : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        color: isDark ? theme.colorScheme.surface : AppColors.surfaceContainerLowest,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FoamRadius.sheet),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: AppColors.onSurface.withValues(alpha: 0.05),
             offset: const Offset(0, 1),
             blurRadius: 1,
           ),
@@ -117,22 +119,12 @@ class PartnerSelectionModal extends StatelessWidget {
               // ── Header ──
               Text(
                 'Partner with Foam',
-                style: GoogleFonts.dmSans(
-                  fontSize: 24,
-                  height: 30 / 24,
-                  letterSpacing: -0.2,
-                  fontWeight: FontWeight.w700,
-                  color: titleColor,
-                ),
+                style: FoamText.headlineMd(color: titleColor),
               ),
               const SizedBox(height: 4),
               Text(
                 'Choose a program to get started.',
-                style: GoogleFonts.dmSans(
-                  fontSize: 14,
-                  height: 21 / 14,
-                  color: bodyColor,
-                ),
+                style: FoamText.bodyLg(color: bodyColor),
               ),
               const SizedBox(height: 20),
 
@@ -228,8 +220,7 @@ class _PartnerCard extends StatelessWidget {
     required this.onTap,
   });
 
-  static const _iconSurface = Color(0xFFE9F3F4);
-  static const _activeColor = Color(0xFF004D55);
+  static Color get _activeColor => AppColors.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -240,10 +231,10 @@ class _PartnerCard extends StatelessWidget {
       color: isDark
           ? theme.colorScheme.surfaceContainerHighest
           : PartnerSelectionModal._cardSurface,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: FoamRadius.allXl,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: FoamRadius.allXl,
         splashColor: _activeColor.withValues(alpha: 0.06),
         highlightColor: _activeColor.withValues(alpha: 0.03),
         child: Padding(
@@ -257,8 +248,8 @@ class _PartnerCard extends StatelessWidget {
                 height: 32,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: _iconSurface,
-                  borderRadius: BorderRadius.circular(14),
+                  color: AppColors.primaryTint,
+                  borderRadius: FoamRadius.allMd,
                 ),
                 child: SvgPicture.asset(iconAsset, width: 20, height: 20),
               ),
@@ -274,10 +265,7 @@ class _PartnerCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             title,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 16,
-                              height: 22 / 16,
-                              fontWeight: FontWeight.w600,
+                            style: FoamText.titleLg(
                               color: isDark
                                   ? theme.colorScheme.onSurface
                                   : PartnerSelectionModal._textPrimary,
@@ -292,18 +280,17 @@ class _PartnerCard extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: isActive
-                                  ? _iconSurface
-                                  : const Color(0xFFFFF3E0),
-                              borderRadius: BorderRadius.circular(6),
+                                  ? AppColors.primaryTint
+                                  : AppColors.tertiaryContainer
+                                      .withValues(alpha: 0.15),
+                              borderRadius: FoamRadius.allSm,
                             ),
                             child: Text(
                               statusLabel!,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                              style: FoamText.labelMd(
                                 color: isActive
-                                    ? _activeColor
-                                    : const Color(0xFFE65100),
+                                    ? AppColors.primary
+                                    : AppColors.tertiary,
                               ),
                             ),
                           ),
@@ -319,9 +306,7 @@ class _PartnerCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        height: 21 / 14,
+                      style: FoamText.bodyLg(
                         color: isDark
                             ? theme.colorScheme.onSurfaceVariant
                             : PartnerSelectionModal._textSecondary,

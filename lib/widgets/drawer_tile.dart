@@ -20,8 +20,8 @@ class DrawerTile extends StatelessWidget {
       child: ListTile(
         title: Text(
           tile,
-          style: TextStyle(
-            color: AppColors.blackAccentColor,
+          style: FoamText.bodyLg(
+            color: AppColors.onSurface,
           ),
         ),
         leading: leading,

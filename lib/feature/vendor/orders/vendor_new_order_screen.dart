@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/models/vendor_models.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -37,19 +37,12 @@ class VendorNewOrderScreen extends StatelessWidget {
                 children: [
                   Text(
                     'Decline order reason',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: VendorColors.textMain,
-                    ),
+                    style: FoamText.titleLg(),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'Foam will immediately reroute this order to the next closest vendor.',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      color: VendorColors.textMuted,
-                    ),
+                    style: FoamText.bodyMd(),
                   ),
                   const SizedBox(height: 16),
                   RadioGroup<String>(
@@ -61,10 +54,10 @@ class VendorNewOrderScreen extends StatelessWidget {
                       children: reasons.map((r) {
                         return RadioListTile<String>(
                           value: r,
-                          activeColor: VendorColors.primary,
+                          activeColor: AppColors.primary,
                           title: Text(
                             r,
-                            style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600),
+                            style: FoamText.titleMd(),
                           ),
                         );
                       }).toList(),
@@ -73,7 +66,7 @@ class VendorNewOrderScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   VendorButton(
                     text: 'Confirm Decline',
-                    color: VendorColors.urgentText,
+                    color: AppColors.error,
                     onPressed: () {
                       final provider = Provider.of<VendorProvider>(context, listen: false);
                       provider.declineOrder(order.id, selectedReason);
@@ -95,21 +88,17 @@ class VendorNewOrderScreen extends StatelessWidget {
     final currencyFormatter = NumberFormat('#,###');
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceContainerLowest,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: VendorColors.textMain),
+          icon: Icon(Icons.arrow_back, color: AppColors.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           order.displayId,
-          style: GoogleFonts.dmSans(
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-            color: VendorColors.textMain,
-          ),
+          style: FoamText.titleLg(),
         ),
         centerTitle: true,
       ),
@@ -120,19 +109,15 @@ class VendorNewOrderScreen extends StatelessWidget {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
-              color: VendorColors.urgentBg,
+              color: AppColors.errorContainer,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.timer_outlined, color: VendorColors.urgentText, size: 18),
+                  Icon(Icons.timer_outlined, color: AppColors.error, size: 18),
                   const SizedBox(width: 8),
                   Text(
                     'Accept within ${order.formattedCountdown}',
-                    style: GoogleFonts.dmSans(
-                      color: VendorColors.urgentText,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                    ),
+                    style: FoamText.titleMd(color: AppColors.error),
                   ),
                 ],
               ),
@@ -146,29 +131,21 @@ class VendorNewOrderScreen extends StatelessWidget {
                   children: [
                     Text(
                       order.serviceType,
-                      style: GoogleFonts.dmSans(
-                        color: VendorColors.textMain,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: FoamText.headlineMd(),
                     ),
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.person_outline_rounded,
                           size: 16,
-                          color: VendorColors.textMuted,
+                          color: AppColors.onSurfaceVariant,
                         ),
                         const SizedBox(width: 5),
                         Flexible(
                           child: Text(
                             order.customerName,
-                            style: GoogleFonts.dmSans(
-                              color: VendorColors.textMuted,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: FoamText.labelLg(color: AppColors.onSurfaceVariant),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -178,30 +155,23 @@ class VendorNewOrderScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       order.pickupSlot,
-                      style: GoogleFonts.dmSans(
-                        color: VendorColors.textMuted,
-                        fontSize: 14,
-                      ),
+                      style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
                     ),
                     const SizedBox(height: 20),
 
                     // Items card
                     Text(
                       'Items',
-                      style: GoogleFonts.dmSans(
-                        color: VendorColors.textMain,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                      ),
+                      style: FoamText.titleLg(),
                     ),
                     const SizedBox(height: 10),
 
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: VendorColors.lightBg,
+                        color: AppColors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: VendorColors.border),
+                        border: Border.all(color: AppColors.outlineVariant),
                       ),
                       child: Column(
                         children: order.items.map((it) {
@@ -212,19 +182,11 @@ class VendorNewOrderScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   '${it.name} × ${it.quantity}',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                    color: VendorColors.textMain,
-                                  ),
+                                  style: FoamText.titleMd(),
                                 ),
                                 Text(
                                   '₦${currencyFormatter.format(it.totalPrice)}',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: VendorColors.textMain,
-                                  ),
+                                  style: FoamText.titleMd(),
                                 ),
                               ],
                             ),
@@ -239,9 +201,9 @@ class VendorNewOrderScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surfaceContainerLowest,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: VendorColors.border),
+                        border: Border.all(color: AppColors.outlineVariant),
                       ),
                       child: Column(
                         children: [
@@ -250,18 +212,11 @@ class VendorNewOrderScreen extends StatelessWidget {
                             children: [
                               Text(
                                 'Item subtotal',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 14,
-                                  color: VendorColors.textMuted,
-                                ),
+                                style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
                               ),
                               Text(
                                 '₦${currencyFormatter.format(order.subtotal)}',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: VendorColors.textMain,
-                                ),
+                                style: FoamText.titleMd(),
                               ),
                             ],
                           ),
@@ -271,40 +226,25 @@ class VendorNewOrderScreen extends StatelessWidget {
                             children: [
                               Text(
                                 'Foam commission (15%)',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 14,
-                                  color: VendorColors.textMuted,
-                                ),
+                                style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
                               ),
                               Text(
                                 '−₦${currencyFormatter.format(order.commission)}',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: VendorColors.urgentText,
-                                ),
+                                style: FoamText.titleMd(color: AppColors.error),
                               ),
                             ],
                           ),
-                          const Divider(height: 20, color: VendorColors.border),
+                          Divider(height: 20, color: AppColors.outlineVariant),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
                                 'You earn',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
-                                  color: VendorColors.textMain,
-                                ),
+                                style: FoamText.titleLg(),
                               ),
                               Text(
                                 '₦${currencyFormatter.format(order.vendorEarnings)}',
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800,
-                                  color: VendorColors.primary,
-                                ),
+                                style: FoamText.headlineMd(color: AppColors.primary),
                               ),
                             ],
                           ),

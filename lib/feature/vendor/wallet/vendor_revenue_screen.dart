@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -29,17 +29,13 @@ class _VendorRevenueScreenState extends State<VendorRevenueScreen> {
     final commission = gross - netPayable;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceContainerLowest,
         elevation: 0,
         title: Text(
           'Revenue',
-          style: GoogleFonts.dmSans(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: VendorColors.textMain,
-          ),
+          style: FoamText.headlineMd(color: AppColors.onSurface),
         ),
       ),
       body: SafeArea(
@@ -55,7 +51,7 @@ class _VendorRevenueScreenState extends State<VendorRevenueScreen> {
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: VendorColors.lightBg,
+                      color: AppColors.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
@@ -68,22 +64,18 @@ class _VendorRevenueScreenState extends State<VendorRevenueScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: VendorColors.lightBg,
+                      color: AppColors.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: VendorColors.border),
+                      border: Border.all(color: AppColors.outlineVariant),
                     ),
                     child: Row(
                       children: [
                         Text(
                           _selectedStoreFilter,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: VendorColors.textMain,
-                          ),
+                          style: FoamText.labelLg(color: AppColors.onSurface),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(Icons.arrow_drop_down, size: 18, color: VendorColors.textMuted),
+                        Icon(Icons.arrow_drop_down, size: 18, color: AppColors.onSurfaceVariant),
                       ],
                     ),
                   ),
@@ -96,7 +88,7 @@ class _VendorRevenueScreenState extends State<VendorRevenueScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: VendorColors.darkBg,
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Column(
@@ -104,24 +96,15 @@ class _VendorRevenueScreenState extends State<VendorRevenueScreen> {
                   children: [
                     Text(
                       'Net payable · $monthName',
-                      style: GoogleFonts.dmSans(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: FoamText.labelLg(color: AppColors.onPrimaryContainer),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       '₦${currencyFormatter.format(netPayable.toInt())}',
-                      style: GoogleFonts.dmSans(
-                        color: Colors.white,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                      ),
+                      style: FoamText.headlineLg(color: AppColors.onPrimary),
                     ),
                     const SizedBox(height: 18),
-                    const Divider(color: Colors.white24),
+                    Divider(color: AppColors.onPrimary.withValues(alpha: 0.24)),
                     const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -131,19 +114,12 @@ class _VendorRevenueScreenState extends State<VendorRevenueScreen> {
                           children: [
                             Text(
                               'Gross revenue',
-                              style: GoogleFonts.dmSans(
-                                color: Colors.white.withValues(alpha: 0.6),
-                                fontSize: 12,
-                              ),
+                              style: FoamText.bodyMd(color: AppColors.onPrimary.withValues(alpha: 0.7)),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               '₦${currencyFormatter.format(gross.toInt())}',
-                              style: GoogleFonts.dmSans(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 15,
-                              ),
+                              style: FoamText.titleLg(color: AppColors.onPrimary),
                             ),
                           ],
                         ),
@@ -152,19 +128,12 @@ class _VendorRevenueScreenState extends State<VendorRevenueScreen> {
                           children: [
                             Text(
                               'Foam commission (15%)',
-                              style: GoogleFonts.dmSans(
-                                color: Colors.white.withValues(alpha: 0.6),
-                                fontSize: 12,
-                              ),
+                              style: FoamText.bodyMd(color: AppColors.onPrimary.withValues(alpha: 0.7)),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               '−₦${currencyFormatter.format(commission.toInt())}',
-                              style: GoogleFonts.dmSans(
-                                color: const Color(0xFFFCA5A5),
-                                fontWeight: FontWeight.w700,
-                                fontSize: 15,
-                              ),
+                              style: FoamText.titleLg(color: AppColors.errorContainer),
                             ),
                           ],
                         ),
@@ -178,11 +147,7 @@ class _VendorRevenueScreenState extends State<VendorRevenueScreen> {
               // By store section
               Text(
                 'By store',
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
-                  color: VendorColors.textMain,
-                ),
+                style: FoamText.titleLg(color: AppColors.onSurface),
               ),
               const SizedBox(height: 14),
 
@@ -192,7 +157,7 @@ class _VendorRevenueScreenState extends State<VendorRevenueScreen> {
                   alignment: Alignment.center,
                   child: Text(
                     'No stores configured yet',
-                    style: GoogleFonts.dmSans(color: VendorColors.textMuted, fontSize: 14),
+                    style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
                   ),
                 )
               else
@@ -226,16 +191,14 @@ class _VendorRevenueScreenState extends State<VendorRevenueScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
+          color: isSelected ? AppColors.surfaceContainerLowest : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
           label,
-          style: GoogleFonts.dmSans(
-            fontSize: 13,
-            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-            color: isSelected ? VendorColors.textMain : VendorColors.textMuted,
-          ),
+          style: isSelected
+              ? FoamText.labelLg(color: AppColors.onSurface)
+              : FoamText.labelLg(color: AppColors.onSurfaceVariant),
         ),
       ),
     );
@@ -250,9 +213,9 @@ class _VendorRevenueScreenState extends State<VendorRevenueScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: VendorColors.border),
+        border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -262,28 +225,19 @@ class _VendorRevenueScreenState extends State<VendorRevenueScreen> {
             children: [
               Text(
                 storeName,
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                  color: VendorColors.textMain,
-                ),
+                style: FoamText.titleLg(color: AppColors.onSurface),
               ),
               const SizedBox(height: 3),
               Text(
                 ordersCount,
-                style: GoogleFonts.dmSans(
-                  fontSize: 13,
-                  color: VendorColors.textMuted,
-                ),
+                style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
               ),
             ],
           ),
           Text(
             netAmount,
-            style: GoogleFonts.dmSans(
-              fontWeight: FontWeight.w800,
-              fontSize: 17,
-              color: isLive ? VendorColors.textMain : VendorColors.textMuted,
+            style: FoamText.titleLg(
+              color: isLive ? AppColors.onSurface : AppColors.onSurfaceVariant,
             ),
           ),
         ],

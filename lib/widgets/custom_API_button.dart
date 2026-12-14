@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 class CustomAPIButton extends StatefulWidget {
@@ -28,17 +27,14 @@ class _CustomAPIButtonState extends State<CustomAPIButton> {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: widget.onPressed,
+      borderRadius: FoamRadius.allMd,
       child: Container(
         width: MediaQuery.sizeOf(context).width,
         padding: const EdgeInsets.symmetric(
           vertical: 18.0,
         ),
         decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(
-            Radius.circular(
-              8.0,
-            ),
-          ),
+          borderRadius: FoamRadius.allMd,
           color: widget.color,
         ),
         child: Row(
@@ -48,17 +44,13 @@ class _CustomAPIButtonState extends State<CustomAPIButton> {
               children: [
                 Text(
                   widget.text,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 20.0,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.primaryBackgroundColor,
-                  ),
+                  style: FoamText.titleLg(color: AppColors.onPrimary),
                 ),
                 if (widget.isLoading)
                   Positioned(
                     top: 56 / 10,
                     child: LoadingAnimationWidget.fourRotatingDots(
-                      color: AppColors.primaryAccentColor,
+                      color: AppColors.primary,
                       // rightDotColor: Constant.generalColor,
                       size: 20,
                     ),

@@ -9,6 +9,8 @@ import 'package:intl/intl.dart';
 
 part 'values/app_colors.dart';
 
+part 'values/app_icons.dart';
+
 part 'values/spacing.dart';
 
 part 'constants/constants.dart';

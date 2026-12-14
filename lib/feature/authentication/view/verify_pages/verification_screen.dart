@@ -4,7 +4,6 @@ import 'package:foam_mobile/feature/authentication/controller/provider/authprovi
 import 'package:foam_mobile/feature/authentication/model/verification_model.dart';
 import 'package:foam_mobile/feature/authentication/view/sign_up_pages/sign_up_0.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 class VerificationScreen extends StatefulWidget {
@@ -53,12 +52,13 @@ class _VerificationScreenState extends State<VerificationScreen> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.error_outline_rounded, color: Colors.white, size: 20),
+            Icon(Icons.error_outline_rounded,
+                color: AppColors.onPrimary, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 message,
-                style: GoogleFonts.dmSans(color: Colors.white, fontSize: 13.5),
+                style: FoamText.labelLg(color: AppColors.onPrimary),
               ),
             ),
           ],
@@ -140,11 +140,11 @@ class _VerificationScreenState extends State<VerificationScreen> {
                               child: Container(
                                 width: 40,
                                 height: 40,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: AppColors.primaryTint,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Center(
+                                child: Center(
                                   child: Icon(
                                     Icons.mark_email_read_outlined,
                                     size: 24,
@@ -206,7 +206,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                                     ),
                                   ),
                                   if (resending)
-                                    const Padding(
+                                    Padding(
                                       padding: EdgeInsets.symmetric(
                                         horizontal: 4,
                                         vertical: 2,
@@ -292,7 +292,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: () => Navigator.of(context).pop(),
-        child: const SizedBox(
+        child: SizedBox(
           width: 40,
           height: 40,
           child: Center(
@@ -319,7 +319,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
         borderRadius: FoamRadius.allMd,
         child: Ink(
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
               colors: AppColors.primaryGradient,
@@ -331,17 +331,17 @@ class _VerificationScreenState extends State<VerificationScreen> {
             onTap: loading ? null : onPressed,
             child: Center(
               child: loading
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.2,
-                        color: Colors.white,
+                        color: AppColors.onPrimary,
                       ),
                     )
                   : Text(
                       label,
-                      style: FoamText.labelLg(color: Colors.white),
+                      style: FoamText.labelLg(color: AppColors.onPrimary),
                     ),
             ),
           ),

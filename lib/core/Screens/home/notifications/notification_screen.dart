@@ -87,15 +87,15 @@ class NotificationItem {
   Color get iconColor {
     switch (type) {
       case 'ORDER_UPDATE':
-        return const Color(0xFF0098A6);
+        return AppColors.primary;
       case 'PAYMENT':
-        return const Color(0xFF10B981);
+        return AppColors.primary;
       case 'WALLET':
-        return const Color(0xFFF59E0B);
+        return AppColors.tertiary;
       case 'PROMOTION':
-        return const Color(0xFF8B5CF6);
+        return AppColors.primary;
       default:
-        return const Color(0xFF0098A6);
+        return AppColors.primary;
     }
   }
 }
@@ -212,15 +212,15 @@ class _NotificationScreenState extends State<NotificationScreen> {
     return ScaffoldMessenger(
       key: scaffoldKey,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF9FAFB),
+        backgroundColor: AppColors.surface,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.surfaceContainerLowest,
           elevation: 0,
           leading: IconButton(
             icon: Icon(
               Icons.arrow_back_ios_new,
               size: 20,
-              color: AppColors.blackAccentColor,
+              color: AppColors.onSurface,
             ),
             onPressed: () => Navigator.pop(context),
           ),
@@ -234,18 +234,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 onPressed: _markAllAsRead,
                 child: Text(
                   'Mark all read',
-                  style: TextStyle(
-                    color: AppColors.primaryAccentColor,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: FoamText.labelLg(color: AppColors.primary),
                 ),
               ),
           ],
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(48),
             child: Container(
-              color: Colors.white,
+              color: AppColors.surfaceContainerLowest,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
@@ -259,7 +255,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         ),
         body: RefreshIndicator(
           onRefresh: _fetchNotifications,
-          color: AppColors.primaryAccentColor,
+          color: AppColors.primary,
           child: _isLoading
               ? const Center(
                   child: CircularProgressIndicator(),
@@ -289,13 +285,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primaryAccentColor.withValues(alpha: 0.12)
-              : const Color(0xFFF3F4F6),
+              ? AppColors.primaryTint
+              : AppColors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected
-                ? AppColors.primaryAccentColor
-                : Colors.transparent,
+            color: isSelected ? AppColors.primary : Colors.transparent,
             width: 1,
           ),
         ),
@@ -304,12 +298,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
           children: [
             Text(
               label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              style: FoamText.labelLg(
                 color: isSelected
-                    ? AppColors.primaryAccentColor
-                    : const Color(0xFF4B5563),
+                    ? AppColors.primary
+                    : AppColors.onSurfaceVariant,
               ),
             ),
             if (count > 0) ...[
@@ -319,17 +311,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.primaryAccentColor
-                      : const Color(0xFF9CA3AF),
+                      ? AppColors.primary
+                      : AppColors.onSurfaceVariant,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   '$count',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: FoamText.labelMd(color: AppColors.onPrimary),
                 ),
               ),
             ]
@@ -346,17 +334,19 @@ class _NotificationScreenState extends State<NotificationScreen> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: item.isRead ? Colors.white : const Color(0xFFF0FDF4).withValues(alpha: 0.6),
+          color: item.isRead
+              ? AppColors.surfaceContainerLowest
+              : AppColors.primaryTint,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: item.isRead
-                ? const Color(0xFFE5E7EB)
-                : AppColors.primaryAccentColor.withValues(alpha: 0.25),
+                ? AppColors.outlineVariant
+                : AppColors.primary.withValues(alpha: 0.25),
             width: 1,
           ),
           boxShadow: [
             BoxExtentShadow(
-              color: Colors.black.withValues(alpha: 0.02),
+              color: AppColors.onSurface.withValues(alpha: 0.02),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -388,12 +378,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       Expanded(
                         child: Text(
                           item.title,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: item.isRead
-                                ? FontWeight.w600
-                                : FontWeight.w800,
-                            color: const Color(0xFF1F2937),
+                          style: FoamText.titleMd(
+                            color: AppColors.onSurface,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -401,9 +387,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       ),
                       Text(
                         item.timeAgo,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF9CA3AF),
+                        style: FoamText.labelMd(
+                          color: AppColors.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -411,12 +396,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   const SizedBox(height: 4),
                   Text(
                     item.body,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.35,
+                    style: FoamText.bodyMd(
                       color: item.isRead
-                          ? const Color(0xFF6B7280)
-                          : const Color(0xFF374151),
+                          ? AppColors.onSurfaceVariant
+                          : AppColors.onSurface,
                     ),
                   ),
                 ],
@@ -430,7 +413,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 height: 8,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.primaryAccentColor,
+                  color: AppColors.primary,
                 ),
               ),
             ]
@@ -450,13 +433,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: AppColors.primaryAccentColor.withValues(alpha: 0.08),
+                color: AppColors.primaryTint,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.notifications_none_outlined,
                 size: 56,
-                color: AppColors.primaryAccentColor,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 20),
@@ -464,11 +447,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
               _selectedFilter == 'Unread'
                   ? 'No unread notifications'
                   : 'No notifications yet',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF1F2937),
-              ),
+              style: FoamText.titleLg(color: AppColors.onSurface),
             ),
             const SizedBox(height: 8),
             Text(
@@ -476,11 +455,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   ? 'You have read all your notifications.'
                   : 'We will keep you informed about order updates, payments, and special laundry offers.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF6B7280),
-                height: 1.4,
-              ),
+              style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
             ),
           ],
         ),

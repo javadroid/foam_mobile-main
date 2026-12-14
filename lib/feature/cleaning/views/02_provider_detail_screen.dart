@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/cleaning/controller/cleaning_customer_provider.dart';
 import 'package:foam_mobile/feature/cleaning/views/03_request_form_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class ProviderDetailScreen extends StatefulWidget {
@@ -33,28 +33,26 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
     final sp = provider.selectedProvider;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF212828), size: 18),
+          icon: Icon(AppIcons.back, color: AppColors.onSurface, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          sp?.businessName ?? 'Provider Profile',
-          style: GoogleFonts.dmSans(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF212828),
-          ),
+          'Provider Profile',
+          style: FoamText.titleLg(color: AppColors.onSurface),
         ),
+        centerTitle: false,
       ),
       body: sp == null || provider.isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF00AABC)))
+          ? Center(child: CircularProgressIndicator(color: AppColors.primary))
           : SafeArea(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -62,14 +60,13 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        color: AppColors.surfaceContainerLowest,
+                        borderRadius: FoamRadius.allXl,
                       ),
                       child: Row(
                         children: [
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(FoamRadius.base),
                             child: sp.photoUrl != null && sp.photoUrl!.isNotEmpty
                                 ? Image.network(
                                     sp.photoUrl!,
@@ -90,14 +87,10 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                                     Expanded(
                                       child: Text(
                                         sp.businessName,
-                                        style: GoogleFonts.dmSans(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w700,
-                                          color: const Color(0xFF0F172A),
-                                        ),
+                                        style: FoamText.titleLg(color: AppColors.onSurface),
                                       ),
                                     ),
-                                    const Icon(Icons.verified, color: Color(0xFF00AABC), size: 18),
+                                    Icon(AppIcons.verified, color: AppColors.primary, size: 18),
                                   ],
                                 ),
                                 const SizedBox(height: 6),
@@ -105,18 +98,15 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                                   children: [
                                     Text(
                                       sp.formattedRating,
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: const Color(0xFFD97706),
-                                      ),
+                                      style: FoamText.bodyMd(color: AppColors.tertiary)
+                                          .copyWith(fontWeight: FontWeight.w700),
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(
-                                      '•  ${sp.totalJobs} jobs completed',
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 13,
-                                        color: const Color(0xFF64748B),
+                                    Flexible(
+                                      child: Text(
+                                        '•  ${sp.totalJobs} jobs completed',
+                                        style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                   ],
@@ -124,11 +114,8 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                                 const SizedBox(height: 6),
                                 Text(
                                   'Coverage: up to ${sp.coverageRadiusKm.toInt()} km',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 12.5,
-                                    color: const Color(0xFF00AABC),
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: FoamText.bodyMd(color: AppColors.primary)
+                                      .copyWith(fontWeight: FontWeight.w600),
                                 ),
                               ],
                             ),
@@ -137,26 +124,18 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
 
                     // Bio / About
                     if (sp.description != null && sp.description!.isNotEmpty) ...[
                       Text(
                         'About',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF0F172A),
-                        ),
+                        style: FoamText.titleLg(color: AppColors.onSurface),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         sp.description!,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 14,
-                          color: const Color(0xFF475569),
-                          height: 1.45,
-                        ),
+                        style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
                       ),
                       const SizedBox(height: 24),
                     ],
@@ -164,11 +143,7 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                     // Services / Offerings
                     Text(
                       'Services & Starting Rates',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0F172A),
-                      ),
+                      style: FoamText.titleLg(color: AppColors.onSurface),
                     ),
                     const SizedBox(height: 12),
                     ListView.separated(
@@ -181,9 +156,8 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                         return Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            color: AppColors.surfaceContainerLowest,
+                            borderRadius: FoamRadius.allLg,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,20 +168,12 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                                   Expanded(
                                     child: Text(
                                       off.name,
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                        color: const Color(0xFF0F172A),
-                                      ),
+                                      style: FoamText.titleMd(color: AppColors.onSurface),
                                     ),
                                   ),
                                   Text(
                                     off.formattedPrice,
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF00AABC),
-                                    ),
+                                    style: FoamText.titleMd(color: AppColors.primary),
                                   ),
                                 ],
                               ),
@@ -215,25 +181,18 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                                 const SizedBox(height: 6),
                                 Text(
                                   off.description!,
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 13,
-                                    color: const Color(0xFF64748B),
-                                    height: 1.35,
-                                  ),
+                                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                                 ),
                               ],
                               if (off.estimatedHours != null) ...[
                                 const SizedBox(height: 6),
                                 Row(
                                   children: [
-                                    const Icon(Icons.schedule, size: 14, color: Color(0xFF94A3B8)),
+                                    Icon(AppIcons.schedule, size: 14, color: AppColors.onSurfaceVariant),
                                     const SizedBox(width: 4),
                                     Text(
                                       'Takes approx ${off.estimatedHours} hours',
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 12,
-                                        color: const Color(0xFF64748B),
-                                      ),
+                                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                                     ),
                                   ],
                                 ),
@@ -250,29 +209,21 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                     if (sp.operatingHours != null) ...[
                       Text(
                         'Working Hours',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF0F172A),
-                        ),
+                        style: FoamText.titleLg(color: AppColors.onSurface),
                       ),
                       const SizedBox(height: 8),
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(12),
+                          color: AppColors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(FoamRadius.base),
                         ),
                         child: Text(
                           sp.operatingHours!['monFri'] != null
                               ? 'Mon – Fri: ${sp.operatingHours!['monFri']}\nSat: ${sp.operatingHours!['sat'] ?? '9am–4pm'}\nSun: ${sp.operatingHours!['sun'] ?? 'Closed'}'
                               : 'Monday – Saturday: 8:00 AM – 6:00 PM',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 13,
-                            color: const Color(0xFF475569),
-                            height: 1.5,
-                          ),
+                          style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -286,36 +237,39 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
       bottomNavigationBar: sp == null
           ? null
           : Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
               decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
+                color: AppColors.surfaceContainerLowest,
               ),
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).pushNamed(
-                    RequestFormScreen.id,
-                    arguments: sp,
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00AABC),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  elevation: 0,
-                ),
-                child: Text(
-                  'Request a Quote',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+              child: SizedBox(
+                height: 52,
+                child: Material(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(FoamRadius.md),
+                  child: Ink(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: AppColors.primaryGradient,
+                      ),
+                      borderRadius: BorderRadius.circular(FoamRadius.md),
+                    ),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(FoamRadius.md),
+                      onTap: () {
+                        Navigator.of(context).pushNamed(
+                          RequestFormScreen.id,
+                          arguments: sp,
+                        );
+                      },
+                      child: Center(
+                        child: Text(
+                          'Request a Quote',
+                          style: FoamText.titleLg(color: AppColors.onPrimary),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -327,15 +281,11 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
     return Container(
       width: 72,
       height: 72,
-      color: const Color(0xFFE0F2FE),
+      color: AppColors.primaryTint,
       child: Center(
         child: Text(
           name.isNotEmpty ? name[0].toUpperCase() : 'C',
-          style: GoogleFonts.dmSans(
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
-            color: const Color(0xFF0284C7),
-          ),
+          style: FoamText.headlineLg(color: AppColors.primary),
         ),
       ),
     );

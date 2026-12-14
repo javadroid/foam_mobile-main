@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/models/vendor_models.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class VendorBankSettingsScreen extends StatefulWidget {
@@ -140,9 +140,9 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
         SnackBar(
           content: Text(
             'Please select your bank from the list',
-            style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+            style: FoamText.bodyMd(color: AppColors.onError),
           ),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -154,9 +154,9 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
         SnackBar(
           content: Text(
             'Please enter a valid 10-digit NUBAN account number',
-            style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+            style: FoamText.bodyMd(color: AppColors.onError),
           ),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -168,9 +168,9 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
         SnackBar(
           content: Text(
             'Please wait for account name verification to complete',
-            style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+            style: FoamText.bodyMd(color: AppColors.onError),
           ),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -195,9 +195,9 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
         SnackBar(
           content: Text(
             'Payout bank account updated successfully!',
-            style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+            style: FoamText.bodyMd(color: AppColors.onError),
           ),
-          backgroundColor: const Color(0xFF10B981),
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -210,9 +210,9 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
           content: Text(
             provider.lastError ??
                 'Failed to update payout bank. Please try again.',
-            style: GoogleFonts.dmSans(fontWeight: FontWeight.w500),
+            style: FoamText.bodyMd(color: AppColors.onError),
           ),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -230,21 +230,17 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
         kyc.bankName.isNotEmpty && kyc.accountNumber.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceContainerLowest,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: VendorColors.textMain),
+          icon: Icon(Icons.arrow_back, color: AppColors.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'Payout Bank Account',
-          style: GoogleFonts.dmSans(
-            color: VendorColors.textMain,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-          ),
+          style: FoamText.headlineMd(color: AppColors.onSurface),
         ),
         centerTitle: true,
       ),
@@ -261,14 +257,14 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(18.0),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: VendorColors.primary.withValues(alpha: 0.25),
+                      color: AppColors.primary.withValues(alpha: 0.25),
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: VendorColors.primary.withValues(alpha: 0.05),
+                        color: AppColors.primary.withValues(alpha: 0.05),
                         blurRadius: 16,
                         offset: const Offset(0, 4),
                       ),
@@ -282,13 +278,12 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color:
-                                  VendorColors.primary.withValues(alpha: 0.1),
+                              color: AppColors.primaryTint,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.account_balance_rounded,
-                              color: VendorColors.primary,
+                              color: AppColors.primary,
                               size: 22,
                             ),
                           ),
@@ -302,11 +297,8 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                                     Flexible(
                                       child: Text(
                                         kyc.bankName,
-                                        style: GoogleFonts.dmSans(
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 16,
-                                          color: VendorColors.textMain,
-                                        ),
+                                        style: FoamText.titleLg(
+                                            color: AppColors.onSurface),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -316,27 +308,24 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 7, vertical: 2.5),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFF0FDF4),
+                                        color: AppColors.primaryTint,
                                         borderRadius:
                                             BorderRadius.circular(10),
                                         border: Border.all(
-                                            color: const Color(0xFFDCFCE7)),
+                                            color: AppColors.outlineVariant),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const Icon(
+                                          Icon(
                                               Icons.check_circle_rounded,
                                               size: 11,
-                                              color: Color(0xFF16A34A)),
+                                              color: AppColors.primary),
                                           const SizedBox(width: 3),
                                           Text(
                                             'Active',
-                                            style: GoogleFonts.dmSans(
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.w700,
-                                              color: const Color(0xFF15803D),
-                                            ),
+                                            style: FoamText.labelMd(
+                                                color: AppColors.primary),
                                           ),
                                         ],
                                       ),
@@ -346,12 +335,8 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                                 const SizedBox(height: 3),
                                 Text(
                                   '•••• ${kyc.accountNumber.length >= 4 ? kyc.accountNumber.substring(kyc.accountNumber.length - 4) : kyc.accountNumber}',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: VendorColors.textMuted,
-                                    letterSpacing: 0.5,
-                                  ),
+                                  style: FoamText.labelLg(
+                                      color: AppColors.onSurfaceVariant),
                                 ),
                               ],
                             ),
@@ -360,27 +345,24 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                       ),
                       if (kyc.accountName.isNotEmpty) ...[
                         const SizedBox(height: 12),
-                        const Divider(
+                        Divider(
                             height: 1,
                             thickness: 0.6,
-                            color: Color(0xFFF1F5F9)),
+                            color: AppColors.surfaceContainerLow),
                         const SizedBox(height: 10),
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.person_outline_rounded,
                               size: 14,
-                              color: VendorColors.textMuted,
+                              color: AppColors.onSurfaceVariant,
                             ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 kyc.accountName,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: VendorColors.textMain,
-                                ),
+                                style: FoamText.bodyMd(
+                                    color: AppColors.onSurface),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -399,31 +381,19 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                 hasExistingBank
                     ? 'Update Payout Bank'
                     : 'Link Your Payout Bank',
-                style: GoogleFonts.dmSans(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: VendorColors.textMain,
-                ),
+                style: FoamText.titleLg(color: AppColors.onSurface),
               ),
               const SizedBox(height: 4),
               Text(
                 'Enter your verified Nigerian bank details. Your wallet withdrawals will be sent directly to this account.',
-                style: GoogleFonts.dmSans(
-                  fontSize: 13,
-                  color: VendorColors.textMuted,
-                  height: 1.4,
-                ),
+                style: FoamText.labelLg(color: AppColors.onSurfaceVariant),
               ),
               const SizedBox(height: 20),
 
               // Bank Selector
               Text(
                 'Select Bank',
-                style: GoogleFonts.dmSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: VendorColors.textMain,
-                ),
+                style: FoamText.labelLg(color: AppColors.onSurface),
               ),
               const SizedBox(height: 8),
               InkWell(
@@ -435,22 +405,22 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: VendorColors.border),
+                    border: Border.all(color: AppColors.outlineVariant),
                   ),
                   child: Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
-                          color: VendorColors.primary.withValues(alpha: 0.1),
+                          color: AppColors.primaryTint,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.account_balance,
                           size: 18,
-                          color: VendorColors.primary,
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -460,20 +430,18 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                               (provider.isLoadingBanks
                                   ? 'Loading bank directory...'
                                   : 'Select Bank'),
-                          style: GoogleFonts.dmSans(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
+                          style: FoamText.bodyLg(
                             color: _selectedBank != null
-                                ? VendorColors.textMain
-                                : VendorColors.textMuted,
+                                ? AppColors.onSurface
+                                : AppColors.onSurfaceVariant,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         Icons.keyboard_arrow_down_rounded,
-                        color: VendorColors.textMuted,
+                        color: AppColors.onSurfaceVariant,
                       ),
                     ],
                   ),
@@ -485,21 +453,17 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
               // 10-Digit Account Number
               Text(
                 'NUBAN Account Number',
-                style: GoogleFonts.dmSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: VendorColors.textMain,
-                ),
+                style: FoamText.labelLg(color: AppColors.onSurface),
               ),
               const SizedBox(height: 8),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: _resolveError != null
-                        ? Colors.redAccent.withValues(alpha: 0.6)
-                        : VendorColors.border,
+                        ? AppColors.error.withValues(alpha: 0.6)
+                        : AppColors.outlineVariant,
                   ),
                 ),
                 child: TextField(
@@ -507,19 +471,14 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                   keyboardType: TextInputType.number,
                   maxLength: 10,
                   onChanged: _onAccountNumberChanged,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                  style: FoamText.titleLg(color: AppColors.onSurface).copyWith(
                     letterSpacing: 1.2,
-                    color: VendorColors.textMain,
                   ),
                   decoration: InputDecoration(
                     hintText: '0123456789',
-                    hintStyle: GoogleFonts.dmSans(
-                      color: VendorColors.textMuted.withValues(alpha: 0.4),
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 1.0,
-                    ),
+                    hintStyle: FoamText.bodyLg(
+                      color: AppColors.onSurfaceVariant.withValues(alpha: 0.4),
+                    ).copyWith(letterSpacing: 1.0),
                     counterText: '',
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(
@@ -536,29 +495,25 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: VendorColors.primary.withValues(alpha: 0.08),
+                    color: AppColors.primaryTint,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                        color: VendorColors.primary.withValues(alpha: 0.2)),
+                        color: AppColors.primary.withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     children: [
-                      const SizedBox(
+                      SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: VendorColors.primary,
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(width: 10),
                       Text(
                         'Verifying account via Paystack...',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: VendorColors.primary,
-                        ),
+                        style: FoamText.bodyMd(color: AppColors.primary),
                       ),
                     ],
                   ),
@@ -568,14 +523,14 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDF4),
+                    color: AppColors.primaryTint,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFDCFCE7)),
+                    border: Border.all(color: AppColors.outlineVariant),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.verified_rounded,
-                          color: Color(0xFF16A34A), size: 20),
+                      Icon(Icons.verified_rounded,
+                          color: AppColors.primary, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -583,20 +538,14 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                           children: [
                             Text(
                               'Verified Account Holder',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFF15803D),
-                              ),
+                              style: FoamText.labelMd(
+                                  color: AppColors.primary),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               _resolvedAccountName,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF14532D),
-                              ),
+                              style: FoamText.titleMd(
+                                  color: AppColors.onSurface),
                             ),
                           ],
                         ),
@@ -609,24 +558,20 @@ class _VendorBankSettingsScreenState extends State<VendorBankSettingsScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF2F2),
+                    color: AppColors.errorContainer,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFECACA)),
+                    border: Border.all(color: AppColors.error),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded,
-                          color: Color(0xFFEF4444), size: 20),
+                      Icon(Icons.error_outline_rounded,
+                          color: AppColors.error, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _resolveError!,
-                          style: GoogleFonts.dmSans(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 12,
-                            color: const Color(0xFFB91C1C),
-                            height: 1.3,
-                          ),
+                          style: FoamText.bodyMd(
+                              color: AppColors.onErrorContainer),
                         ),
                       ),
                     ],
@@ -704,8 +649,8 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -715,7 +660,7 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFFE2E8F0),
+              color: AppColors.outlineVariant,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -726,15 +671,11 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
               children: [
                 Text(
                   'Select Bank',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 18,
-                    color: VendorColors.textMain,
-                  ),
+                  style: FoamText.headlineMd(color: AppColors.onSurface),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded,
-                      color: VendorColors.textMuted),
+                  icon: Icon(Icons.close_rounded,
+                      color: AppColors.onSurfaceVariant),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -745,20 +686,19 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: AppColors.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: VendorColors.border),
+                border: Border.all(color: AppColors.outlineVariant),
               ),
               child: TextField(
                 controller: _searchController,
-                style: GoogleFonts.dmSans(fontSize: 14),
+                style: FoamText.bodyLg(),
                 decoration: InputDecoration(
-                  icon: const Icon(Icons.search,
-                      size: 20, color: VendorColors.textMuted),
+                  icon: Icon(Icons.search,
+                      size: 20, color: AppColors.onSurfaceVariant),
                   hintText: 'Search Nigerian banks...',
-                  hintStyle: GoogleFonts.dmSans(
-                    fontSize: 14,
-                    color: VendorColors.textMuted,
+                  hintStyle: FoamText.bodyLg(
+                    color: AppColors.onSurfaceVariant,
                   ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -772,9 +712,8 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
                 ? Center(
                     child: Text(
                       'No matching banks found',
-                      style: GoogleFonts.dmSans(
-                        color: VendorColors.textMuted,
-                        fontSize: 14,
+                      style: FoamText.bodyLg(
+                        color: AppColors.onSurfaceVariant,
                       ),
                     ),
                   )
@@ -793,32 +732,27 @@ class _BankPickerSheetState extends State<_BankPickerSheet> {
                           padding: const EdgeInsets.all(7),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? VendorColors.primary
-                                : VendorColors.primary.withValues(alpha: 0.1),
+                                ? AppColors.primary
+                                : AppColors.primaryTint,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
                             Icons.account_balance,
                             size: 16,
-                            color:
-                                isSelected ? Colors.white : VendorColors.primary,
+                            color: isSelected
+                                ? AppColors.onPrimary
+                                : AppColors.primary,
                           ),
                         ),
                         title: Text(
                           bank.name,
-                          style: GoogleFonts.dmSans(
-                            fontSize: 14,
-                            fontWeight: isSelected
-                                ? FontWeight.w800
-                                : FontWeight.w600,
-                            color: isSelected
-                                ? VendorColors.primary
-                                : VendorColors.textMain,
-                          ),
+                          style: isSelected
+                              ? FoamText.titleMd(color: AppColors.primary)
+                              : FoamText.titleMd(color: AppColors.onSurface),
                         ),
                         trailing: isSelected
-                            ? const Icon(Icons.check_circle_rounded,
-                                color: VendorColors.primary, size: 20)
+                            ? Icon(Icons.check_circle_rounded,
+                                color: AppColors.primary, size: 20)
                             : null,
                       );
                     },

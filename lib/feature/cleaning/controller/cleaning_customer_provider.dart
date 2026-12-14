@@ -272,6 +272,28 @@ class CleaningCustomerProvider extends ChangeNotifier {
     return false;
   }
 
+  /// 8a. Initialize Paystack checkout for an accepted quote.
+  /// Returns {reference, authorization_url} or null on failure.
+  Future<Map<String, dynamic>?> initializeQuotePayment(String requestId) async {
+    _setError(null);
+    try {
+      final uri = Uri.parse('${Constants.url}/api/service-requests/$requestId/pay/initialize');
+      final res = await http.post(uri, headers: _getHeaders());
+
+      final data = jsonDecode(res.body);
+      if (res.statusCode == 200) {
+        return {
+          'reference': data['reference'],
+          'authorization_url': data['authorization_url'],
+        };
+      }
+      _setError(data['message'] ?? data['error'] ?? 'Failed to start card payment');
+    } catch (e) {
+      _setError('Error starting card payment: $e');
+    }
+    return null;
+  }
+
   /// 8. Pay for an agreed quote
   Future<bool> payQuote({
     required String requestId,

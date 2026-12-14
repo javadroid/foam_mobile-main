@@ -92,7 +92,7 @@ class StoreOutOfRangeDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(FoamRadius.sheet),
@@ -126,7 +126,7 @@ class StoreOutOfRangeDialog extends StatelessWidget {
                   color: AppColors.error.withValues(alpha: 0.12),
                 ),
               ),
-              child: const Center(
+              child: Center(
                 child: Icon(
                   Icons.location_off_rounded,
                   color: AppColors.error,
@@ -142,23 +142,24 @@ class StoreOutOfRangeDialog extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFFBEB),
+                  color: AppColors.tertiaryContainer.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(100),
-                  border: Border.all(color: const Color(0xFFFDE68A)),
+                  border: Border.all(
+                      color: AppColors.tertiary.withValues(alpha: 0.35)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.near_me_disabled_outlined,
                       size: 16,
-                      color: Color(0xFFD97706),
+                      color: AppColors.tertiary,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       distanceBadgeText!,
                       style: FoamText.labelMd(
-                        color: const Color(0xFFB45309),
+                        color: AppColors.tertiary,
                       ).copyWith(fontWeight: FontWeight.w700),
                     ),
                   ],
@@ -203,7 +204,7 @@ class StoreOutOfRangeDialog extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.cleaning_services_rounded,
                       color: AppColors.onPrimary,
                       size: 19,
@@ -214,7 +215,7 @@ class StoreOutOfRangeDialog extends StatelessWidget {
                       style: FoamText.labelLg(color: AppColors.onPrimary),
                     ),
                     const SizedBox(width: 6),
-                    const Icon(
+                    Icon(
                       Icons.arrow_forward_rounded,
                       color: AppColors.onPrimary,
                       size: 17,
@@ -234,7 +235,7 @@ class StoreOutOfRangeDialog extends StatelessWidget {
                   backgroundColor: AppColors.surfaceContainerLowest,
                   shape: RoundedRectangleBorder(
                     borderRadius: FoamRadius.allLg,
-                    side: const BorderSide(color: AppColors.outlineVariant),
+                    side: BorderSide(color: AppColors.outlineVariant),
                   ),
                 ),
                 onPressed: onSecondaryPressed,

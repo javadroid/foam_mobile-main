@@ -52,7 +52,7 @@ class _LoginPageState extends State<LoginPage> {
         SnackBar(
           content: Text(
             'Please enter your email and password',
-            style: FoamText.bodyMd(color: Colors.white),
+            style: FoamText.bodyMd(color: AppColors.onPrimary),
           ),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
@@ -104,7 +104,7 @@ class _LoginPageState extends State<LoginPage> {
                         height: 56,
                         width: 56,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.primaryTint,
                           shape: BoxShape.circle,
                         ),
@@ -145,7 +145,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: Row(
                         children: [
                           const SizedBox(width: 16),
-                          const Icon(
+                          Icon(
                             Icons.mail_outline_rounded,
                             size: 20,
                             color: AppColors.onSurfaceVariant,
@@ -188,7 +188,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: Row(
                         children: [
                           const SizedBox(width: 16),
-                          const Icon(
+                          Icon(
                             Icons.lock_outline_rounded,
                             size: 20,
                             color: AppColors.onSurfaceVariant,
@@ -262,7 +262,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: FoamRadius.allMd,
-                          gradient: const LinearGradient(
+                          gradient: LinearGradient(
                             begin: Alignment.centerLeft,
                             end: Alignment.centerRight,
                             colors: AppColors.primaryGradient,
@@ -275,21 +275,21 @@ class _LoginPageState extends State<LoginPage> {
                             onTap: _loading ? null : _handleSignIn,
                             child: Center(
                               child: _loading
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       height: 22,
                                       width: 22,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2.4,
                                         valueColor:
                                             AlwaysStoppedAnimation<Color>(
-                                          Colors.white,
+                                          AppColors.onPrimary,
                                         ),
                                       ),
                                     )
                                   : Text(
                                       'Sign In',
                                       style: FoamText.labelLg(
-                                        color: Colors.white,
+                                        color: AppColors.onPrimary,
                                       ),
                                     ),
                             ),
@@ -303,7 +303,7 @@ class _LoginPageState extends State<LoginPage> {
                     // Divider
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: SizedBox(
                             height: 1,
                             child:
@@ -319,7 +319,7 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                         ),
-                        const Expanded(
+                        Expanded(
                           child: SizedBox(
                             height: 1,
                             child:
@@ -449,7 +449,7 @@ class _SocialButton extends StatelessWidget {
           height: 52,
           child: Center(
             child: isLoading
-                ? const SizedBox(
+                ? SizedBox(
                     height: 20,
                     width: 20,
                     child: CircularProgressIndicator(

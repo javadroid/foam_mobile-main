@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 class GradientButton extends StatefulWidget {
@@ -30,7 +29,7 @@ class _GradientButtonState extends State<GradientButton> {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: widget.isLoading ? null : widget.onPressed,
-      borderRadius: BorderRadius.circular(8.0),
+      borderRadius: FoamRadius.allMd,
       child: Container(
         width: widget.width ?? double.infinity,
         padding: widget.padding ??
@@ -39,30 +38,25 @@ class _GradientButtonState extends State<GradientButton> {
               horizontal: 16.0,
             ),
         decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(
-            Radius.circular(8.0),
-          ),
+          borderRadius: FoamRadius.allMd,
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              ...AppColors.gradientColor,
-            ],
+            colors: AppColors.primaryGradient,
           ),
         ),
         child: Center(
           child: widget.isLoading
               ? LoadingAnimationWidget.fourRotatingDots(
-                  color: Colors.white,
+                  color: AppColors.onPrimary,
                   size: 28,
                 )
               : Text(
                   widget.text,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.dmSans(
-                    fontSize: widget.fontSize ?? 18.0,
+                  style: FoamText.titleLg(color: AppColors.onPrimary).copyWith(
+                    fontSize: widget.fontSize ?? FoamText.titleLg().fontSize,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
                   ),
                 ),
         ),

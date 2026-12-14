@@ -5,7 +5,6 @@ import 'package:foam_mobile/feature/authentication/view/auth_pages/login_or_regi
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/gradient_button.dart';
 import 'package:foam_mobile/widgets/my_text_field.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
@@ -47,17 +46,18 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.error_outline_rounded, color: Colors.white, size: 20),
+            Icon(Icons.error_outline_rounded,
+                color: AppColors.onPrimary, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 message,
-                style: GoogleFonts.dmSans(color: Colors.white, fontSize: 13.5),
+                style: FoamText.labelLg(color: AppColors.onPrimary),
               ),
             ),
           ],
         ),
-        backgroundColor: const Color(0xFFEF4444),
+        backgroundColor: AppColors.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
@@ -70,17 +70,18 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 20),
+            Icon(Icons.check_circle_outline_rounded,
+                color: AppColors.onPrimary, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 message,
-                style: GoogleFonts.dmSans(color: Colors.white, fontSize: 13.5),
+                style: FoamText.labelLg(color: AppColors.onPrimary),
               ),
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF10B981),
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
@@ -152,14 +153,14 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
     return ScaffoldMessenger(
       key: _scaffoldKey,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceContainerLowest,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.surfaceContainerLowest,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: Color(0xFF0F172A),
+              color: AppColors.onSurface,
               size: 20,
             ),
             onPressed: () => Navigator.of(context).pop(),
@@ -182,14 +183,15 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
+                          color: AppColors.primaryTint,
                           shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          border: Border.all(
+                              color: AppColors.outlineVariant),
                         ),
                         child: Icon(
                           Icons.lock_reset_rounded,
                           size: 40,
-                          color: AppColors.primaryAccentColor,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -203,22 +205,16 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                           Text(
                             'Create New Password',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF0F172A),
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.6,
+                            style: FoamText.headlineLg(
+                              color: AppColors.onSurface,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             'Your new password must be at least 8 characters long and secure.',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              height: 1.45,
+                            style: FoamText.bodyLg(
+                              color: AppColors.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -235,9 +231,9 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                       textInputAction: TextInputAction.next,
                       obscureText: true,
                       isPassword: true,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.lock_outline_rounded,
-                        color: Color(0xFF94A3B8),
+                        color: AppColors.onSurfaceVariant,
                         size: 20,
                       ),
                     ),
@@ -252,9 +248,9 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                       textInputAction: TextInputAction.done,
                       obscureText: true,
                       isPassword: true,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.lock_reset_rounded,
-                        color: Color(0xFF94A3B8),
+                        color: AppColors.onSurfaceVariant,
                         size: 20,
                       ),
                     ),
@@ -281,9 +277,8 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                         children: [
                           Text(
                             'Remember your password?',
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFF64748B),
-                              fontSize: 14,
+                            style: FoamText.bodyLg(
+                              color: AppColors.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -296,10 +291,8 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                             },
                             child: Text(
                               'Sign In',
-                              style: GoogleFonts.dmSans(
-                                color: AppColors.primaryAccentColor,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
+                              style: FoamText.labelLg(
+                                color: AppColors.primary,
                               ),
                             ),
                           ),

@@ -7,7 +7,6 @@ import 'package:foam_mobile/core/services/location_service.dart';
 import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/my_text_field.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
@@ -189,7 +188,7 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
             borderRadius: BorderRadius.circular(24.0),
           ),
           elevation: 10,
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.surfaceContainerLowest,
           child: Padding(
             padding:
                 const EdgeInsets.symmetric(horizontal: 22.0, vertical: 24.0),
@@ -213,22 +212,14 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                 Text(
                   'Location Access Needed',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F172A),
-                  ),
+                  style: FoamText.titleLg(color: AppColors.onSurface),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   message ??
                       'We could not automatically detect your location. Please check your device location settings or enter your address manually below.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13.5,
-                    color: const Color(0xFF64748B),
-                    height: 1.4,
-                  ),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 ),
                 const SizedBox(height: 24),
                 SizedBox(
@@ -237,7 +228,7 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryAccentColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.onPrimary,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -250,10 +241,7 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                     icon: const Icon(Icons.settings_rounded, size: 18),
                     label: Text(
                       'Open Settings',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: FoamText.titleMd(color: AppColors.onPrimary),
                     ),
                   ),
                 ),
@@ -263,8 +251,8 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                   height: 46,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF475569),
-                      side: const BorderSide(color: Color(0xFFE2E8F0)),
+                      foregroundColor: AppColors.onSurfaceVariant,
+                      side: BorderSide(color: AppColors.outlineVariant),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -275,10 +263,8 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                     },
                     child: Text(
                       'Enter Manually',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: FoamText.titleMd(
+                          color: AppColors.onSurfaceVariant),
                     ),
                   ),
                 ),
@@ -326,9 +312,9 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
             SnackBar(
               content: Text(
                 'Location detected: $city, $state',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+                style: FoamText.titleMd(color: AppColors.onPrimary),
               ),
-              backgroundColor: const Color(0xFF10B981),
+              backgroundColor: AppColors.primary,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -362,9 +348,9 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
 
     if (street.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Please enter your street address or landmark'),
-          backgroundColor: Color(0xFFEF4444),
+          backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -372,9 +358,9 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
     }
     if (city.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Please enter your city'),
-          backgroundColor: Color(0xFFEF4444),
+          backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -423,9 +409,9 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
           SnackBar(
             content: Text(
               data["message"] ?? 'Pickup address updated successfully!',
-              style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+              style: FoamText.titleMd(color: AppColors.onPrimary),
             ),
-            backgroundColor: const Color(0xFF10B981),
+            backgroundColor: AppColors.primary,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -439,9 +425,9 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
           SnackBar(
             content: Text(
               data["error"] ?? 'Could not save address. Please try again.',
-              style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+              style: FoamText.titleMd(color: AppColors.onPrimary),
             ),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -455,9 +441,9 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
         SnackBar(
           content: Text(
             'Network error: $e',
-            style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+            style: FoamText.titleMd(color: AppColors.onPrimary),
           ),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -497,14 +483,14 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.surface,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: Color(0xFF0F172A),
+              color: AppColors.onSurface,
               size: 20,
             ),
             onPressed: () {
@@ -517,11 +503,7 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
           ),
         title: Text(
           'Pickup Address',
-          style: GoogleFonts.dmSans(
-            color: const Color(0xFF0F172A),
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-          ),
+          style: FoamText.titleLg(color: AppColors.onSurface),
         ),
         centerTitle: true,
       ),
@@ -543,22 +525,14 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                       children: [
                         Text(
                           'Delivery & Pickup Address ',
-                          style: GoogleFonts.dmSans(
-                            color: const Color(0xFF0F172A),
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.4,
-                          ),
+                          style: FoamText.headlineMd(
+                              color: AppColors.onSurface),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           'Update where your laundry will be picked up and delivered by our riders.',
-                          style: GoogleFonts.dmSans(
-                            color: const Color(0xFF64748B),
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w400,
-                            height: 1.4,
-                          ),
+                          style: FoamText.bodyLg(
+                              color: AppColors.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -619,10 +593,8 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                                       ? 'Detecting location...'
                                       : 'Use Current Location',
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.dmSans(
+                                  style: FoamText.labelLg(
                                     color: AppColors.primaryAccentColor,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13.5,
                                   ),
                                 ),
                               ),
@@ -640,22 +612,18 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 22.0),
                     child: Row(
                       children: [
-                        const Expanded(
-                            child: Divider(color: Color(0xFFE2E8F0))),
+                        Expanded(
+                            child: Divider(color: AppColors.outlineVariant)),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12.0),
                           child: Text(
                             'OR SEARCH ADDRESS',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF94A3B8),
-                              letterSpacing: 0.5,
-                            ),
+                            style: FoamText.labelMd(
+                                color: AppColors.onSurfaceVariant),
                           ),
                         ),
-                        const Expanded(
-                            child: Divider(color: Color(0xFFE2E8F0))),
+                        Expanded(
+                            child: Divider(color: AppColors.outlineVariant)),
                       ],
                     ),
                   ),
@@ -671,9 +639,9 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                     textInputAction: TextInputAction.next,
                     obscureText: false,
                     isPassword: false,
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.search_rounded,
-                      color: Color(0xFF94A3B8),
+                      color: AppColors.onSurfaceVariant,
                       size: 20,
                     ),
                   ),
@@ -687,7 +655,7 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                         borderRadius: BorderRadius.circular(2),
                         child: LinearProgressIndicator(
                           minHeight: 2,
-                          backgroundColor: const Color(0xFFE2E8F0),
+                          backgroundColor: AppColors.surfaceContainerHigh,
                           valueColor: AlwaysStoppedAnimation<Color>(
                               AppColors.primaryAccentColor),
                         ),
@@ -702,12 +670,13 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                           horizontal: 18.0, vertical: 6.0),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.surfaceContainerLowest,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          border: Border.all(
+                              color: AppColors.outlineVariant),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.06),
+                              color: AppColors.onSurface.withValues(alpha: 0.06),
                               blurRadius: 14,
                               offset: const Offset(0, 4),
                             ),
@@ -725,10 +694,8 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                                 children: [
                                   Text(
                                     'Suggested Locations',
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF64748B),
+                                    style: FoamText.labelLg(
+                                      color: AppColors.onSurfaceVariant,
                                     ),
                                   ),
                                   GestureDetector(
@@ -738,19 +705,23 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                                             <AddressSuggestion>[];
                                       });
                                     },
-                                    child: const Icon(Icons.close_rounded,
-                                        size: 16, color: Color(0xFF94A3B8)),
+                                    child: Icon(Icons.close_rounded,
+                                        size: 16,
+                                        color: AppColors.onSurfaceVariant),
                                   ),
                                 ],
                               ),
                             ),
-                            const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                            Divider(
+                                height: 1,
+                                color: AppColors.surfaceContainerHigh),
                             ListView.separated(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               itemCount: _addressSuggestions.length,
-                              separatorBuilder: (_, __) => const Divider(
-                                  height: 1, color: Color(0xFFF1F5F9)),
+                              separatorBuilder: (_, __) => Divider(
+                                  height: 1,
+                                  color: AppColors.surfaceContainerHigh),
                               itemBuilder: (BuildContext context, int index) {
                                 final AddressSuggestion suggestion =
                                     _addressSuggestions[index];
@@ -773,19 +744,16 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                                   ),
                                   title: Text(
                                     suggestion.title,
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF0F172A),
+                                    style: FoamText.labelLg(
+                                      color: AppColors.onSurface,
                                     ),
                                   ),
                                   subtitle: Text(
                                     suggestion.subtitle,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 12,
-                                      color: const Color(0xFF64748B),
+                                    style: FoamText.bodyMd(
+                                      color: AppColors.onSurfaceVariant,
                                     ),
                                   ),
                                   onTap: () => _selectSuggestion(suggestion),
@@ -812,9 +780,9 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                           obscureText: false,
                           isPassword: false,
                           padding: const EdgeInsets.only(left: 18, right: 6),
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.location_city_rounded,
-                            color: Color(0xFF94A3B8),
+                            color: AppColors.onSurfaceVariant,
                             size: 20,
                           ),
                         ),
@@ -828,9 +796,9 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                           obscureText: false,
                           isPassword: false,
                           padding: const EdgeInsets.only(left: 6, right: 18),
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.map_outlined,
-                            color: Color(0xFF94A3B8),
+                            color: AppColors.onSurfaceVariant,
                             size: 20,
                           ),
                         ),
@@ -848,9 +816,9 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                     textInputAction: TextInputAction.next,
                     obscureText: false,
                     isPassword: false,
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.flag_outlined,
-                      color: Color(0xFF94A3B8),
+                      color: AppColors.onSurfaceVariant,
                       size: 20,
                     ),
                   ),
@@ -865,9 +833,9 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                     textInputAction: TextInputAction.done,
                     obscureText: false,
                     isPassword: false,
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.note_alt_outlined,
-                      color: Color(0xFF94A3B8),
+                      color: AppColors.onSurfaceVariant,
                       size: 20,
                     ),
                   ),
@@ -881,14 +849,15 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14.0, vertical: 10.0),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
+                          color: AppColors.primaryTint,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFBBF7D0)),
+                          border: Border.all(
+                              color: AppColors.outlineVariant),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.check_circle_rounded,
-                                size: 18, color: Color(0xFF16A34A)),
+                            Icon(Icons.check_circle_rounded,
+                                size: 18, color: AppColors.primary),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Column(
@@ -896,19 +865,15 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                                 children: [
                                   Text(
                                     'GPS Pin Tagged',
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF15803D),
+                                    style: FoamText.labelLg(
+                                      color: AppColors.primary,
                                     ),
                                   ),
                                   const SizedBox(height: 1),
                                   Text(
                                     '${latitude!.toStringAsFixed(5)}° N, ${longitude!.toStringAsFixed(5)}° E',
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w500,
-                                      color: const Color(0xFF166534),
+                                    style: FoamText.labelMd(
+                                      color: AppColors.onSurfaceVariant,
                                     ),
                                   ),
                                 ],
@@ -931,7 +896,7 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryAccentColor,
-                          foregroundColor: Colors.white,
+                          foregroundColor: AppColors.onPrimary,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -939,19 +904,18 @@ class _CustomerAddressScreenState extends State<CustomerAddressScreen> {
                         ),
                         onPressed: isSaving ? null : _saveAddress,
                         child: isSaving
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 22,
                                 height: 22,
                                 child: CircularProgressIndicator(
-                                  color: Colors.white,
+                                  color: AppColors.onPrimary,
                                   strokeWidth: 2.2,
                                 ),
                               )
                             : Text(
                                 'Save Pickup Address',
-                                style: GoogleFonts.dmSans(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15.5,
+                                style: FoamText.titleLg(
+                                  color: AppColors.onPrimary,
                                 ),
                               ),
                       ),

@@ -1,27 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 
 class VendorColors {
-  static const Color primary = Color(0xFF00AABC);
-  static const Color darkBg = Color(0xFF001C1F);
-  static const Color lightBg = Color(0xFFF8FAFC);
-  static const Color cardBg = Colors.white;
-  static const Color textMain = Color(0xFF0F172A);
-  static const Color textMuted = Color(0xFF64748B);
-  static const Color border = Color(0xFFE2E8F0);
+  static Color get primary => AppColors.primary;
+  static Color get darkBg => AppColors.inverseSurface;
+  static Color get lightBg => AppColors.surfaceContainerLowest;
+  static Color get cardBg => AppColors.surfaceContainerLowest;
+  static Color get textMain => AppColors.onSurface;
+  static Color get textMuted => AppColors.onSurfaceVariant;
+  static Color get border => AppColors.outlineVariant;
 
   // Status colors
-  static const Color liveBg = Color(0xFFECFDF5);
-  static const Color liveText = Color(0xFF047857);
+  static Color get liveBg => AppColors.primaryTint;
+  static Color get liveText => AppColors.primary;
 
-  static const Color pausedBg = Color(0xFFFFFBEB);
-  static const Color pausedText = Color(0xFFB45309);
+  static Color get pausedBg =>
+      AppColors.isDark ? AppColors.tertiaryContainer : const Color(0xFFFFFBEB);
+  static Color get pausedText => AppColors.tertiary;
 
-  static const Color draftBg = Color(0xFFEFF6FF);
-  static const Color draftText = Color(0xFF1D4ED8);
+  static Color get draftBg => AppColors.surfaceContainerHigh;
+  static Color get draftText => AppColors.onSurfaceVariant;
 
-  static const Color urgentBg = Color(0xFFFEF2F2);
-  static const Color urgentText = Color(0xFFDC2626);
+  static Color get urgentBg => AppColors.errorContainer;
+  static Color get urgentText => AppColors.error;
 }
 
 class VendorButton extends StatelessWidget {
@@ -46,12 +47,12 @@ class VendorButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final bgColor = color ??
         (isSecondary
-            ? Colors.white
-            : VendorColors.primary);
+            ? AppColors.surfaceContainerLowest
+            : AppColors.primary);
     final fgColor = textColor ??
         (isSecondary
-            ? VendorColors.textMain
-            : Colors.white);
+            ? AppColors.onSurface
+            : AppColors.onPrimary);
 
     return SizedBox(
       width: double.infinity,
@@ -64,27 +65,23 @@ class VendorButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
             side: isSecondary
-                ? const BorderSide(color: VendorColors.border, width: 1.5)
+                ? BorderSide(color: AppColors.outlineVariant, width: 1.5)
                 : BorderSide.none,
           ),
         ),
         onPressed: isLoading ? null : onPressed,
         child: isLoading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: Colors.white,
+                  color: AppColors.onPrimary,
                 ),
               )
             : Text(
                 text,
-                style: GoogleFonts.dmSans(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: fgColor,
-                ),
+                style: FoamText.titleLg(color: fgColor),
               ),
       ),
     );
@@ -98,19 +95,19 @@ class VendorStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color bg = VendorColors.draftBg;
-    Color fg = VendorColors.draftText;
+    Color bg = AppColors.surfaceContainerHigh;
+    Color fg = AppColors.onSurfaceVariant;
     String label = status.toUpperCase();
 
     if (label == 'LIVE') {
-      bg = VendorColors.liveBg;
-      fg = VendorColors.liveText;
+      bg = AppColors.primaryTint;
+      fg = AppColors.primary;
     } else if (label == 'PAUSED') {
-      bg = VendorColors.pausedBg;
-      fg = VendorColors.pausedText;
+      bg = AppColors.tertiaryContainer;
+      fg = AppColors.onTertiaryContainer;
     } else if (label == 'DRAFT') {
-      bg = VendorColors.draftBg;
-      fg = VendorColors.draftText;
+      bg = AppColors.surfaceContainerHigh;
+      fg = AppColors.onSurfaceVariant;
     }
 
     return Container(
@@ -133,11 +130,7 @@ class VendorStatusPill extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label[0] + label.substring(1).toLowerCase(),
-            style: GoogleFonts.dmSans(
-              color: fg,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
+            style: FoamText.labelLg(color: fg),
           ),
         ],
       ),
@@ -155,25 +148,21 @@ class VendorCountdownBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: VendorColors.urgentBg,
+        color: AppColors.errorContainer,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.timer_outlined,
             size: 14,
-            color: VendorColors.urgentText,
+            color: AppColors.error,
           ),
           const SizedBox(width: 4),
           Text(
             '$countdownText to accept',
-            style: GoogleFonts.dmSans(
-              color: VendorColors.urgentText,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
+            style: FoamText.labelLg(color: AppColors.error),
           ),
         ],
       ),

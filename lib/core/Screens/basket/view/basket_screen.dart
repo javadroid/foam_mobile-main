@@ -134,12 +134,12 @@ class _BasketScreenState extends State<BasketScreen> {
               child: Container(
                 width: 40,
                 height: 40,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLow,
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back,
                     color: AppColors.onSurface,
                     size: 20,
@@ -216,7 +216,7 @@ class _BasketScreenState extends State<BasketScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.delete_outline,
                         size: 18,
                         color: AppColors.error,
@@ -248,11 +248,11 @@ class _BasketScreenState extends State<BasketScreen> {
                             Container(
                               width: 40,
                               height: 40,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: AppColors.primaryTint,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.shopping_basket_outlined,
                                 size: 24,
                                 color: AppColors.primary,
@@ -326,7 +326,7 @@ class _BasketScreenState extends State<BasketScreen> {
                                           color: AppColors.primaryTint,
                                           borderRadius: FoamRadius.allLg,
                                         ),
-                                        child: const Icon(
+                                        child: Icon(
                                           Icons.checkroom_outlined,
                                           size: 20,
                                           color: AppColors.primary,
@@ -426,7 +426,7 @@ class _BasketScreenState extends State<BasketScreen> {
                                                       : null,
                                                 ),
                                                 child: (item.imageUrl == null)
-                                                    ? const Icon(
+                                                    ? Icon(
                                                         Icons.image_not_supported,
                                                         color: AppColors
                                                             .primary,
@@ -629,7 +629,7 @@ class _BasketScreenState extends State<BasketScreen> {
                                                         child: _loadingItemIds
                                                                 .contains(item
                                                                     .categoryId)
-                                                            ? const SizedBox(
+                                                            ? SizedBox(
                                                                 width: 16,
                                                                 height: 16,
                                                                 child:
@@ -733,7 +733,7 @@ class _BasketScreenState extends State<BasketScreen> {
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        const SizedBox(
+                                        SizedBox(
                                           width: 16,
                                           height: 16,
                                           child: CircularProgressIndicator(
@@ -843,7 +843,7 @@ class _BasketScreenState extends State<BasketScreen> {
                                       if (isQuoteLoading)
                                         Row(
                                           children: [
-                                            const SizedBox(
+                                            SizedBox(
                                               width: 14,
                                               height: 14,
                                               child: CircularProgressIndicator(
@@ -882,7 +882,7 @@ class _BasketScreenState extends State<BasketScreen> {
           bottomNavigationBar: basket.isNotEmpty
               ? Container(
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.surfaceContainerLowest,
                     border:
                         Border(top: BorderSide(color: AppColors.outlineVariant)),
@@ -901,7 +901,7 @@ class _BasketScreenState extends State<BasketScreen> {
                                     AppColors.primary.withValues(alpha: 0.4),
                                   ],
                                 )
-                              : const LinearGradient(
+                              : LinearGradient(
                                   colors: AppColors.primaryGradient,
                                 ),
                           borderRadius: FoamRadius.allMd,
@@ -928,7 +928,7 @@ class _BasketScreenState extends State<BasketScreen> {
                                 ? Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      const SizedBox(
+                                      SizedBox(
                                         width: 18,
                                         height: 18,
                                         child: CircularProgressIndicator(
@@ -955,7 +955,7 @@ class _BasketScreenState extends State<BasketScreen> {
                                         ),
                                       ),
                                       const SizedBox(width: 8),
-                                      const Icon(
+                                      Icon(
                                         Icons.arrow_forward,
                                         size: 18,
                                         color: AppColors.onPrimary,

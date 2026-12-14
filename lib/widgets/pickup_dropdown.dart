@@ -28,37 +28,33 @@ class _PickupDropdownState extends State<PickupDropdown> {
       child: DropdownButtonFormField<String>(
         decoration: InputDecoration(
           focusedBorder: OutlineInputBorder(
-            borderSide:
-                BorderSide(color: Theme.of(context).colorScheme.primary),
-            borderRadius: const BorderRadius.all(
-              Radius.circular(10.0),
-            ),
+            borderSide: BorderSide(color: AppColors.primary),
+            borderRadius: FoamRadius.all,
           ),
           enabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(
-              color: AppColors.blackAccentColor,
-            ),
-            borderRadius: const BorderRadius.all(
-              Radius.circular(10.0),
-            ),
+            borderSide: BorderSide(color: AppColors.outlineVariant),
+            borderRadius: FoamRadius.all,
           ),
-          fillColor: AppColors.shadeGreyAccentColor,
+          fillColor: AppColors.surfaceContainerLow,
         ),
         value: selectedItem,
         onChanged: (String? newItem) =>
             setState(() => selectedItem = newItem ?? 'Select Report type'),
         icon: const Icon(Icons.keyboard_arrow_down_rounded),
-        iconEnabledColor: Colors.black,
+        iconEnabledColor: AppColors.onSurfaceVariant,
         isExpanded: true,
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: FoamRadius.allSm,
         items: [
           for (var item in reportType)
             DropdownMenuItem<String>(
               value: item,
-              child: Text(item),
+              child: Text(item, style: FoamText.bodyLg()),
             ),
         ],
-        hint: const Text('Select Pickup Address'),
+        hint: Text(
+          'Select Pickup Address',
+          style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
+        ),
       ),
     );
   }

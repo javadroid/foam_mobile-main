@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:foam_mobile/core/services/foam_payment_service.dart';
 import 'package:foam_mobile/feature/cleaning/controller/cleaning_customer_provider.dart';
 import 'package:foam_mobile/feature/cleaning/views/06_job_tracking_screen.dart';
 import 'package:foam_mobile/feature/wallet/controller/wallet_provider.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 class CleaningPaymentScreen extends StatefulWidget {
@@ -15,7 +17,7 @@ class CleaningPaymentScreen extends StatefulWidget {
 }
 
 class _CleaningPaymentScreenState extends State<CleaningPaymentScreen> {
-  String _selectedMethod = 'WALLET'; // 'WALLET', 'PAYSTACK', 'APPLE_PAY', 'GOOGLE_PAY'
+  String _selectedMethod = 'WALLET'; // 'WALLET', 'PAYSTACK', 'APPLE_PAY'
   String? _requestId;
 
   @override
@@ -29,13 +31,40 @@ class _CleaningPaymentScreenState extends State<CleaningPaymentScreen> {
     Provider.of<WalletProvider>(context, listen: false).fetchWallet();
   }
 
-  void _processPayment() async {
+  void _processPayment(String method) async {
     if (_requestId == null) return;
     final cleaningProvider = Provider.of<CleaningCustomerProvider>(context, listen: false);
 
+    String? paystackReference;
+
+    // Card payments must actually be collected through Paystack checkout
+    // before the backend is told the quote was paid.
+    if (method == 'PAYSTACK') {
+      final init = await cleaningProvider.initializeQuotePayment(_requestId!);
+      if (init == null || init['authorization_url'] == null) {
+        if (mounted) {
+          _showError(cleaningProvider.errorMessage ?? 'Could not start card payment');
+        }
+        return;
+      }
+      if (!mounted) return;
+
+      final paid = await FoamPaymentService.showPaystackCheckoutModal(
+        context: context,
+        title: 'Pay for Cleaning Service',
+        planName: cleaningProvider.currentRequest?.serviceTitle ?? 'Cleaning Service',
+        amount: (cleaningProvider.currentRequest?.acceptedAmount ?? 0).toDouble(),
+        authUrl: init['authorization_url'] as String?,
+        reference: init['reference'] as String,
+      );
+      if (!paid) return;
+      paystackReference = init['reference'] as String;
+    }
+
     final ok = await cleaningProvider.payQuote(
       requestId: _requestId!,
-      paymentMethod: _selectedMethod,
+      paymentMethod: method,
+      reference: paystackReference,
     );
 
     if (ok && mounted) {
@@ -49,13 +78,58 @@ class _CleaningPaymentScreenState extends State<CleaningPaymentScreen> {
         Navigator.of(context).pop();
       }
     } else if (mounted && cleaningProvider.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(cleaningProvider.errorMessage!),
-          backgroundColor: Colors.red,
-        ),
-      );
+      _showError(cleaningProvider.errorMessage!);
     }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: AppColors.error),
+    );
+  }
+
+  String _naira(int amount) => NumberFormat.decimalPattern().format(amount);
+
+  String _scheduleText(DateTime date, String? time) {
+    final day = DateFormat('EEE, d MMM').format(date);
+    if (time == null || time.isEmpty) return day;
+    final displayTime =
+        RegExp(r'\(([^)]+)\)').firstMatch(time)?.group(1) ?? time;
+    return '$day · $displayTime';
+  }
+
+  Widget _initialsAvatar(String name) {
+    final initials = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w[0].toUpperCase())
+        .join();
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppColors.primaryTint,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        initials.isEmpty ? '•' : initials,
+        style: FoamText.labelMd(color: AppColors.primary)
+            .copyWith(fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+
+  Widget _priceRow(String label, int amount) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: FoamText.bodyMd(color: AppColors.onSurfaceVariant)),
+        Text('₦${_naira(amount)}', style: FoamText.monoMd(color: AppColors.onSurface)),
+      ],
+    );
   }
 
   @override
@@ -66,146 +140,218 @@ class _CleaningPaymentScreenState extends State<CleaningPaymentScreen> {
     final totalAmount = req?.acceptedAmount?.toInt() ?? 0;
     final walletBalance = walletProvider.balance.toInt();
     final hasSufficientWallet = walletBalance >= totalAmount;
+    final selectedMethod = !hasSufficientWallet && _selectedMethod == 'WALLET'
+        ? 'PAYSTACK'
+        : _selectedMethod;
+    final providerName = req?.provider?.businessName ?? 'Cleaning provider';
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF212828), size: 18),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Confirm & Pay',
-          style: GoogleFonts.dmSans(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF212828),
-          ),
-        ),
-      ),
+      backgroundColor: AppColors.surface,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Price Summary Card
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF0F172A), Color(0xFF00AABC)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 20, 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: Icon(AppIcons.back, color: AppColors.onSurface, size: 20),
+                    onPressed: () => Navigator.pop(context),
                   ),
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      'Pay for Cleaning Service',
+                      style: FoamText.headlineMd(color: AppColors.primary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      req?.serviceTitle ?? 'House Cleaning Service',
-                      style: GoogleFonts.dmSans(fontSize: 14, color: Colors.white70),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '₦${totalAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                    // Order summary
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainerLowest,
+                        borderRadius: FoamRadius.allXl,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              _initialsAvatar(providerName),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  providerName,
+                                  style: FoamText.labelLg(color: AppColors.onSurface),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            req?.serviceTitle ?? 'House Cleaning Service',
+                            style: FoamText.titleMd(color: AppColors.onSurface),
+                          ),
+                          if (req != null) ...[
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                Icon(
+                                  AppIcons.calendar,
+                                  size: 16,
+                                  color: AppColors.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _scheduleText(req.preferredDate, req.preferredTime),
+                                    style: FoamText.bodyLg(
+                                      color: AppColors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                          const SizedBox(height: 16),
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceContainerLow,
+                              borderRadius: FoamRadius.all,
+                            ),
+                            child: Column(
+                              children: [
+                                _priceRow('Service fee', totalAmount),
+                                const SizedBox(height: 10),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      'Total',
+                                      style: FoamText.titleMd(color: AppColors.onSurface),
+                                    ),
+                                    Text(
+                                      '₦${_naira(totalAmount)}',
+                                      style: FoamText.monoMd(color: AppColors.primary)
+                                          .copyWith(fontWeight: FontWeight.w600),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                    const SizedBox(height: 24),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 12),
+                      child: Text(
+                        'Payment method',
+                        style: FoamText.labelLg(color: AppColors.onSurface),
+                      ),
+                    ),
+                    _buildPaymentOption(
+                      title: 'Foam Wallet',
+                      subtitle: 'Balance ₦${_naira(walletBalance)}',
+                      icon: AppIcons.wallet,
+                      value: 'WALLET',
+                      isSelected: selectedMethod == 'WALLET',
+                      isEnabled: hasSufficientWallet,
+                      trailingWarning:
+                          hasSufficientWallet ? null : 'Insufficient balance',
+                    ),
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        const Icon(Icons.security, size: 16, color: Color(0xFF38BDF8)),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            'Held securely in escrow until you confirm the job is complete.',
-                            style: GoogleFonts.dmSans(fontSize: 12, color: Colors.white),
-                          ),
-                        ),
-                      ],
+                    _buildPaymentOption(
+                      title: 'Debit Card / Paystack',
+                      subtitle: 'Mastercard, Visa, Verve or bank transfer',
+                      icon: AppIcons.card,
+                      value: 'PAYSTACK',
+                      isSelected: selectedMethod == 'PAYSTACK',
+                    ),
+                    const SizedBox(height: 12),
+                    _buildPaymentOption(
+                      title: 'Apple Pay / Google Pay',
+                      subtitle: 'Not available yet',
+                      icon: AppIcons.mobilePay,
+                      value: 'APPLE_PAY',
+                      isSelected: false,
+                      isEnabled: false,
                     ),
                   ],
                 ),
               ),
-
-              const SizedBox(height: 24),
-
-              Text(
-                'Select Payment Method',
-                style: GoogleFonts.dmSans(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF0F172A),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Option 1: In-App Wallet
-              _buildPaymentOption(
-                title: 'Foam Wallet Balance',
-                subtitle: 'Available: ₦${walletBalance.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
-                icon: Icons.account_balance_wallet_outlined,
-                value: 'WALLET',
-                isEnabled: hasSufficientWallet,
-                trailingWarning: !hasSufficientWallet ? 'Insufficient balance' : null,
-              ),
-
-              const SizedBox(height: 10),
-
-              // Option 2: Paystack (Cards & Bank Transfer)
-              _buildPaymentOption(
-                title: 'Debit Card / Paystack',
-                subtitle: 'Pay securely with Mastercard, Visa, Verve or Bank Transfer',
-                icon: Icons.credit_card_outlined,
-                value: 'PAYSTACK',
-              ),
-
-              const SizedBox(height: 10),
-
-              // Option 3: Apple Pay / Google Pay
-              _buildPaymentOption(
-                title: 'Apple Pay / Google Pay',
-                subtitle: 'Fast 1-tap checkout via your device wallet',
-                icon: Icons.phone_iphone_outlined,
-                value: 'APPLE_PAY',
-              ),
-
-              const SizedBox(height: 32),
-
-              // Pay CTA Button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: cleaningProvider.isLoading ? null : _processPayment,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00AABC),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    elevation: 0,
+            ),
+            // Sticky footer
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+              color: AppColors.surface,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: cleaningProvider.isLoading
+                          ? null
+                          : () => _processPayment(selectedMethod),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.onPrimary,
+                        disabledBackgroundColor:
+                            AppColors.primary.withValues(alpha: 0.5),
+                        shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
+                        elevation: 0,
+                      ),
+                      child: cleaningProvider.isLoading
+                          ? SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: AppColors.onPrimary,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Text(
+                              'Pay ₦${_naira(totalAmount)}',
+                              style: FoamText.labelLg(color: AppColors.onPrimary),
+                            ),
+                    ),
                   ),
-                  child: cleaningProvider.isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                        )
-                      : Text(
-                          'Pay ₦$totalAmount & Schedule Service',
-                          style: GoogleFonts.dmSans(fontSize: 15, fontWeight: FontWeight.w700),
-                        ),
-                ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        AppIcons.secure,
+                        size: 14,
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        selectedMethod == 'PAYSTACK'
+                            ? 'Secured by Paystack'
+                            : 'Held in escrow until the job is done',
+                        style: FoamText.labelSm(color: AppColors.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -216,28 +362,45 @@ class _CleaningPaymentScreenState extends State<CleaningPaymentScreen> {
     required String subtitle,
     required IconData icon,
     required String value,
+    required bool isSelected,
     bool isEnabled = true,
     String? trailingWarning,
   }) {
-    final isSelected = _selectedMethod == value;
     return InkWell(
       onTap: isEnabled ? () => setState(() => _selectedMethod = value) : null,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
+      borderRadius: FoamRadius.allXl,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE5F7F8) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? const Color(0xFF00AABC)
-                : const Color(0xFFE2E8F0),
-            width: isSelected ? 1.5 : 1,
-          ),
+          color: isSelected
+              ? AppColors.primaryTint
+              : isEnabled
+                  ? AppColors.surfaceContainerLowest
+                  : AppColors.surfaceContainerLow.withValues(alpha: 0.6),
+          borderRadius: FoamRadius.allXl,
+          border: isSelected
+              ? Border.all(color: AppColors.primary, width: 1.5)
+              : null,
         ),
         child: Row(
           children: [
-            Icon(icon, color: isSelected ? const Color(0xFF00AABC) : const Color(0xFF64748B), size: 24),
+            Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? AppColors.surfaceContainerLowest
+                    : AppColors.surfaceContainerLow,
+                borderRadius: FoamRadius.all,
+              ),
+              child: Icon(
+                icon,
+                size: 22,
+                color: isSelected ? AppColors.primary : AppColors.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -245,33 +408,29 @@ class _CleaningPaymentScreenState extends State<CleaningPaymentScreen> {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: isEnabled ? const Color(0xFF0F172A) : Colors.grey,
+                    style: FoamText.titleMd(
+                      color: isEnabled
+                          ? AppColors.onSurface
+                          : AppColors.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: GoogleFonts.dmSans(fontSize: 12, color: const Color(0xFF64748B)),
+                    style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                   ),
                   if (trailingWarning != null) ...[
                     const SizedBox(height: 2),
                     Text(
                       trailingWarning,
-                      style: GoogleFonts.dmSans(fontSize: 11.5, color: Colors.red, fontWeight: FontWeight.w600),
+                      style: FoamText.labelMd(color: AppColors.error),
                     ),
-                  ]
+                  ],
                 ],
               ),
             ),
-            Radio<String>(
-              value: value,
-              groupValue: _selectedMethod,
-              activeColor: const Color(0xFF00AABC),
-              onChanged: isEnabled ? (val) => setState(() => _selectedMethod = val!) : null,
-            ),
+            if (isSelected)
+              Icon(AppIcons.completed, size: 22, color: AppColors.primary),
           ],
         ),
       ),

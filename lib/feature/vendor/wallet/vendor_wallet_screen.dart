@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/wallet/vendor_withdraw_screen.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/app_skeleton_loader.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -19,17 +19,13 @@ class VendorWalletScreen extends StatelessWidget {
     final transactions = provider.transactions;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceContainerLowest,
         elevation: 0,
         title: Text(
           'Wallet',
-          style: GoogleFonts.dmSans(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: VendorColors.textMain,
-          ),
+          style: FoamText.headlineMd(color: AppColors.onSurface),
         ),
       ),
       body: SafeArea(
@@ -43,7 +39,7 @@ class VendorWalletScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: VendorColors.darkBg,
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Column(
@@ -51,20 +47,14 @@ class VendorWalletScreen extends StatelessWidget {
                   children: [
                     Text(
                       'Available to withdraw',
-                      style: GoogleFonts.dmSans(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: FoamText.labelLg(
+                          color: AppColors.onPrimaryContainer),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       '₦${currencyFormatter.format(available.toInt())}',
-                      style: GoogleFonts.dmSans(
-                        color: Colors.white,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
+                      style: FoamText.headlineLg(
+                        color: AppColors.onPrimary,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -73,20 +63,18 @@ class VendorWalletScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.1),
+                        color: AppColors.onPrimary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.lock_outline, size: 14, color: Colors.white.withValues(alpha: 0.8)),
+                          Icon(Icons.lock_outline, size: 14, color: AppColors.onPrimary.withValues(alpha: 0.8)),
                           const SizedBox(width: 6),
                           Text(
                             '₦${currencyFormatter.format(onHold.toInt())} on hold · released after 48 hrs',
-                            style: GoogleFonts.dmSans(
-                              color: Colors.white.withValues(alpha: 0.8),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                            style: FoamText.labelLg(
+                              color: AppColors.onPrimary.withValues(alpha: 0.8),
                             ),
                           ),
                         ],
@@ -100,7 +88,7 @@ class VendorWalletScreen extends StatelessWidget {
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: VendorColors.primary,
+                          backgroundColor: AppColors.primaryContainer,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -116,10 +104,8 @@ class VendorWalletScreen extends StatelessWidget {
                         },
                         child: Text(
                           'Withdraw',
-                          style: GoogleFonts.dmSans(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
+                          style: FoamText.titleLg(
+                            color: AppColors.onPrimary,
                           ),
                         ),
                       ),
@@ -132,11 +118,7 @@ class VendorWalletScreen extends StatelessWidget {
               // Activity / Transactions
               Text(
                 'Activity',
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
-                  color: VendorColors.textMain,
-                ),
+                style: FoamText.titleLg(color: AppColors.onSurface),
               ),
               const SizedBox(height: 14),
 
@@ -153,14 +135,12 @@ class VendorWalletScreen extends StatelessWidget {
                   alignment: Alignment.center,
                   child: Column(
                     children: [
-                      Icon(Icons.receipt_long_outlined, size: 48, color: VendorColors.textMuted.withValues(alpha: 0.4)),
+                      Icon(Icons.receipt_long_outlined, size: 48, color: AppColors.onSurfaceVariant.withValues(alpha: 0.4)),
                       const SizedBox(height: 12),
                       Text(
                         'No transactions yet',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: VendorColors.textMuted,
+                        style: FoamText.titleLg(
+                          color: AppColors.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -171,9 +151,9 @@ class VendorWalletScreen extends StatelessWidget {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: transactions.length,
-                  separatorBuilder: (ctx, i) => const Divider(
+                  separatorBuilder: (ctx, i) => Divider(
                     height: 16,
-                    color: VendorColors.border,
+                    color: AppColors.outlineVariant,
                   ),
                   itemBuilder: (ctx, i) {
                     final tx = transactions[i];
@@ -185,12 +165,12 @@ class VendorWalletScreen extends StatelessWidget {
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: tx.isCredit ? VendorColors.liveBg : VendorColors.lightBg,
+                              color: tx.isCredit ? AppColors.primaryTint : AppColors.surfaceContainerLow,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               tx.isCredit ? Icons.arrow_downward : Icons.arrow_upward,
-                              color: tx.isCredit ? VendorColors.liveText : VendorColors.textMain,
+                              color: tx.isCredit ? AppColors.primary : AppColors.onSurface,
                               size: 18,
                             ),
                           ),
@@ -201,18 +181,15 @@ class VendorWalletScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   tx.title,
-                                  style: GoogleFonts.dmSans(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 15,
-                                    color: VendorColors.textMain,
+                                  style: FoamText.titleMd(
+                                    color: AppColors.onSurface,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   tx.subtitle,
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 12,
-                                    color: VendorColors.textMuted,
+                                  style: FoamText.bodyMd(
+                                    color: AppColors.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -220,10 +197,8 @@ class VendorWalletScreen extends StatelessWidget {
                           ),
                           Text(
                             '${tx.isCredit ? '+' : '−'}₦${currencyFormatter.format(tx.amount.toInt())}',
-                            style: GoogleFonts.dmSans(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15,
-                              color: tx.isCredit ? VendorColors.liveText : VendorColors.textMain,
+                            style: FoamText.titleMd(
+                              color: tx.isCredit ? AppColors.primary : AppColors.onSurface,
                             ),
                           ),
                         ],

@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
 import 'package:foam_mobile/feature/rider/models/rider_models.dart';
+import 'package:foam_mobile/utils/values.dart';
 
 class RiderWalletScreen extends StatefulWidget {
   static const String id = '/rider/wallet';
-  const RiderWalletScreen({super.key});
+
+  /// When true the screen is rendered inside the rider shell (bottom nav),
+  /// so it hides its own back button.
+  final bool embedded;
+
+  const RiderWalletScreen({super.key, this.embedded = false});
 
   @override
   State<RiderWalletScreen> createState() => _RiderWalletScreenState();
@@ -63,11 +68,7 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
                 children: [
                   Text(
                     'Withdraw Earnings',
-                    style: GoogleFonts.dmSans(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                      color: const Color(0xFF212828),
-                    ),
+                    style: FoamText.titleLg(),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
@@ -78,16 +79,12 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
               const SizedBox(height: 6),
               Text(
                 'Available Balance: ₦${currencyFormatter.format(provider.walletBalance)}',
-                style: GoogleFonts.dmSans(
-                  fontSize: 13,
-                  color: const Color(0xFF00AABC),
-                  fontWeight: FontWeight.w600,
-                ),
+                style: FoamText.labelLg(color: AppColors.primary),
               ),
               const SizedBox(height: 16),
 
               // Amount Input
-              Text('Withdrawal Amount (₦)', style: GoogleFonts.dmSans(fontWeight: FontWeight.w600, fontSize: 13)),
+              Text('Withdrawal Amount (₦)', style: FoamText.labelLg()),
               const SizedBox(height: 6),
               TextField(
                 controller: amountController,
@@ -101,7 +98,7 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
                         amountController.text = provider.walletBalance.toInt().toString();
                       });
                     },
-                    child: Text('MAX', style: GoogleFonts.dmSans(fontWeight: FontWeight.bold, color: const Color(0xFF00AABC))),
+                    child: Text('MAX', style: FoamText.labelLg(color: AppColors.primary)),
                   ),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                 ),
@@ -109,7 +106,7 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
               const SizedBox(height: 14),
 
               // Bank Name Dropdown
-              Text('Select Destination Bank', style: GoogleFonts.dmSans(fontWeight: FontWeight.w600, fontSize: 13)),
+              Text('Select Destination Bank', style: FoamText.labelLg()),
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
                 initialValue: selectedBank,
@@ -117,7 +114,7 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 ),
-                items: banks.map((b) => DropdownMenuItem(value: b, child: Text(b, style: GoogleFonts.dmSans()))).toList(),
+                items: banks.map((b) => DropdownMenuItem(value: b, child: Text(b, style: FoamText.bodyLg()))).toList(),
                 onChanged: (val) {
                   if (val != null) setModalState(() => selectedBank = val);
                 },
@@ -125,7 +122,7 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
               const SizedBox(height: 14),
 
               // Account Number
-              Text('Account Number (10 Digits)', style: GoogleFonts.dmSans(fontWeight: FontWeight.w600, fontSize: 13)),
+              Text('Account Number (10 Digits)', style: FoamText.labelLg()),
               const SizedBox(height: 6),
               TextField(
                 controller: accountNumberController,
@@ -140,7 +137,7 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
               const SizedBox(height: 14),
 
               // Account Name
-              Text('Account Name', style: GoogleFonts.dmSans(fontWeight: FontWeight.w600, fontSize: 13)),
+              Text('Account Name', style: FoamText.labelLg()),
               const SizedBox(height: 6),
               TextField(
                 controller: accountNameController,
@@ -157,7 +154,7 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
                 height: 48,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00AABC),
+                    backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                   onPressed: () async {
@@ -185,6 +182,7 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
                     }
 
                     Navigator.pop(ctx);
+                    final messenger = ScaffoldMessenger.of(context);
                     final ok = await provider.requestWithdrawal(
                       amount: amount,
                       bankName: selectedBank,
@@ -194,24 +192,24 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
 
                     if (!mounted) return;
                     if (ok) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Withdrawal request submitted successfully!'),
-                          backgroundColor: Color(0xFF21CAAD),
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: const Text('Withdrawal request submitted successfully!'),
+                          backgroundColor: AppColors.primary,
                         ),
                       );
                     } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.showSnackBar(
                         SnackBar(
                           content: Text(provider.errorMessage ?? 'Withdrawal failed'),
-                          backgroundColor: Colors.redAccent,
+                          backgroundColor: AppColors.error,
                         ),
                       );
                     }
                   },
                   child: Text(
                     'Confirm Payout Request',
-                    style: GoogleFonts.dmSans(fontWeight: FontWeight.bold, color: Colors.white),
+                    style: FoamText.titleMd(color: AppColors.onPrimary),
                   ),
                 ),
               ),
@@ -227,25 +225,24 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
     final provider = Provider.of<RiderProvider>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFB),
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: Text(
           'Rider Wallet & Payouts',
-          style: GoogleFonts.dmSans(
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF212828),
-          ),
+          style: FoamText.titleLg(),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceContainerLowest,
         elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF212828)),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: widget.embedded
+            ? null
+            : IconButton(
+                icon: Icon(Icons.arrow_back, color: AppColors.onSurface),
+                onPressed: () => Navigator.pop(context),
+              ),
       ),
       body: SafeArea(
         child: RefreshIndicator(
-          color: const Color(0xFF00AABC),
+          color: AppColors.primary,
           onRefresh: () async => provider.fetchWallet(),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -263,29 +260,21 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
                   children: [
                     Text(
                       'Transaction History',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF212828),
-                      ),
+                      style: FoamText.titleLg(),
                     ),
                     Text(
                       '${provider.transactions.length} Records',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12,
-                        color: Colors.black54,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: FoamText.bodyMd(),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
 
                 if (provider.isLoading && provider.transactions.isEmpty)
-                  const Center(
+                  Center(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 40),
-                      child: CircularProgressIndicator(color: Color(0xFF00AABC)),
+                      padding: const EdgeInsets.symmetric(vertical: 40),
+                      child: CircularProgressIndicator(color: AppColors.primary),
                     ),
                   )
                 else if (provider.transactions.isEmpty)
@@ -307,15 +296,15 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF00AABC), Color(0xFF007A87)],
+        gradient: LinearGradient(
+          colors: AppColors.primaryGradient,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF00AABC).withOpacity(0.3),
+            color: AppColors.primary.withValues(alpha: 0.3),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -329,23 +318,15 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
             children: [
               Text(
                 'Available Rider Balance',
-                style: GoogleFonts.dmSans(
-                  color: Colors.white70,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: FoamText.bodyMd(color: AppColors.onPrimary),
               ),
-              const Icon(Icons.shield_outlined, color: Colors.white70, size: 20),
+              Icon(Icons.shield_outlined, color: AppColors.onPrimary, size: 20),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             '₦${currencyFormatter.format(provider.walletBalance)}',
-            style: GoogleFonts.dmSans(
-              color: Colors.white,
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-            ),
+            style: FoamText.headlineMd(color: AppColors.onPrimary),
           ),
           const SizedBox(height: 20),
           SizedBox(
@@ -353,8 +334,8 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
             height: 44,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF00AABC),
+                backgroundColor: AppColors.surfaceContainerLowest,
+                foregroundColor: AppColors.primary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
@@ -362,7 +343,7 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
               icon: const Icon(Icons.arrow_upward_rounded, size: 18),
               label: Text(
                 'Withdraw to Bank Account',
-                style: GoogleFonts.dmSans(fontWeight: FontWeight.bold, fontSize: 14),
+                style: FoamText.titleMd(),
               ),
             ),
           ),
@@ -379,21 +360,21 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
+        border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: isCredit ? const Color(0xFFE5FBF7) : const Color(0xFFFFF0F0),
+              color: isCredit ? AppColors.primaryTint : AppColors.errorContainer,
               shape: BoxShape.circle,
             ),
             child: Icon(
               isCredit ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded,
-              color: isCredit ? const Color(0xFF21CAAD) : Colors.redAccent,
+              color: isCredit ? AppColors.primary : AppColors.error,
               size: 20,
             ),
           ),
@@ -404,16 +385,12 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
               children: [
                 Text(
                   tx.description,
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                    color: const Color(0xFF212828),
-                  ),
+                  style: FoamText.labelLg(),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   formattedDate,
-                  style: GoogleFonts.dmSans(fontSize: 11, color: Colors.black45),
+                  style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
                 ),
               ],
             ),
@@ -423,10 +400,8 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
             children: [
               Text(
                 '${isCredit ? '+' : '-'} ₦${currencyFormatter.format(tx.amount)}',
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: isCredit ? const Color(0xFF21CAAD) : Colors.redAccent,
+                style: FoamText.titleMd(
+                  color: isCredit ? AppColors.primary : AppColors.error,
                 ),
               ),
               const SizedBox(height: 2),
@@ -434,18 +409,16 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: tx.status == 'COMPLETED'
-                      ? const Color(0xFFE5FBF7)
-                      : const Color(0xFFFFF8E1),
+                      ? AppColors.primaryTint
+                      : AppColors.tertiaryContainer,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   tx.status,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
+                  style: FoamText.labelSm(
                     color: tx.status == 'COMPLETED'
-                        ? const Color(0xFF21CAAD)
-                        : const Color(0xFFFFA000),
+                        ? AppColors.primary
+                        : AppColors.onTertiaryContainer,
                   ),
                 ),
               ),
@@ -461,27 +434,23 @@ class _RiderWalletScreenState extends State<RiderWalletScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
+        border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Column(
         children: [
-          const Icon(Icons.receipt_long_outlined, size: 48, color: Colors.black26),
+          Icon(Icons.receipt_long_outlined, size: 48, color: AppColors.onSurfaceVariant),
           const SizedBox(height: 12),
           Text(
             'No Transactions Found',
-            style: GoogleFonts.dmSans(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF212828),
-            ),
+            style: FoamText.titleLg(),
           ),
           const SizedBox(height: 6),
           Text(
             'Credits from completed rides and withdrawal payout debits will appear here.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.dmSans(fontSize: 13, color: Colors.black54),
+            style: FoamText.bodyMd(),
           ),
         ],
       ),

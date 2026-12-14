@@ -391,7 +391,7 @@ class SchedulePickupProvider extends ChangeNotifier {
       // Store includes folding automatically; user is not charged extra
       return basePrice;
     }
-    // Store does not include folding for this item; user can choose to add folding
+    // Store does not include folding for this item; user can choose to skip folding
     final foldingExtra =
         (item.userWantsFolding && currentStore.foldingPrice > 0)
             ? currentStore.foldingPrice.round()

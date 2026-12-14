@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:foam_mobile/core/Screens/main_screen.dart';
 import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
 import 'package:foam_mobile/feature/service_provider/views/sp_main_screen.dart';
+import 'package:foam_mobile/utils/values.dart';
+import 'package:foam_mobile/widgets/foam_back_scope.dart';
 
 class SPPendingScreen extends StatefulWidget {
   static const String id = '/service_provider/pending';
@@ -34,22 +36,33 @@ class _SPPendingScreenState extends State<SPPendingScreen> {
       });
     }
 
-    return Scaffold(
-      backgroundColor: Colors.white,
+    return FoamBackScope(
+      onBackToHome: () {
+        final navigator = Navigator.of(context);
+        if (navigator.canPop()) return false;
+        navigator.pushNamedAndRemoveUntil(MainScreen.id, (route) => false);
+        return true;
+      },
+      child: Scaffold(
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF0F172A), size: 18),
-          onPressed: () => Navigator.pop(context),
+          icon: Icon(AppIcons.back, color: AppColors.onSurface, size: 20),
+          onPressed: () {
+            final navigator = Navigator.of(context);
+            if (navigator.canPop()) {
+              navigator.pop();
+            } else {
+              navigator.pushNamedAndRemoveUntil(MainScreen.id, (route) => false);
+            }
+          },
         ),
         title: Text(
           'Application Status',
-          style: GoogleFonts.dmSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
-          ),
+          style: FoamText.titleLg(color: AppColors.onSurface),
         ),
       ),
       body: SafeArea(
@@ -64,23 +77,21 @@ class _SPPendingScreenState extends State<SPPendingScreen> {
                 width: 90,
                 height: 90,
                 decoration: BoxDecoration(
-                  color: isRejected ? const Color(0xFFFEE2E2) : const Color(0xFFFEF3C7),
+                  color: isRejected
+                      ? AppColors.error.withValues(alpha: 0.12)
+                      : AppColors.tertiary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  isRejected ? Icons.cancel_outlined : Icons.hourglass_top_rounded,
+                  isRejected ? AppIcons.declined : AppIcons.pending,
                   size: 44,
-                  color: isRejected ? const Color(0xFFEF4444) : const Color(0xFFD97706),
+                  color: isRejected ? AppColors.error : AppColors.tertiary,
                 ),
               ),
               const SizedBox(height: 24),
               Text(
                 isRejected ? 'Application Not Approved' : 'Under Review',
-                style: GoogleFonts.dmSans(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF0F172A),
-                ),
+                style: FoamText.headlineMd(color: AppColors.onSurface),
               ),
               const SizedBox(height: 12),
               Text(
@@ -88,26 +99,21 @@ class _SPPendingScreenState extends State<SPPendingScreen> {
                     ? (profile?.rejectionReason ?? 'Your service provider registration was not approved at this time.')
                     : 'We are reviewing your business details and service offerings. This usually takes between 2 to 24 hours.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.dmSans(
-                  fontSize: 14.5,
-                  height: 1.5,
-                  color: const Color(0xFF64748B),
-                ),
+                style: FoamText.bodyLg(color: AppColors.onSurfaceVariant).copyWith(height: 1.5),
               ),
               const SizedBox(height: 32),
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFB),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  color: AppColors.surfaceContainerLow,
+                  borderRadius: FoamRadius.allXl,
                 ),
                 child: Column(
                   children: [
                     _statusStep('Application submitted', true),
-                    const Divider(height: 20, color: Color(0xFFE2E8F0)),
+                    Divider(height: 20, color: AppColors.outlineVariant),
                     _statusStep('Account & Coverage Verification', !isRejected),
-                    const Divider(height: 20, color: Color(0xFFE2E8F0)),
+                    Divider(height: 20, color: AppColors.outlineVariant),
                     _statusStep('Live on Foam Network', false),
                   ],
                 ),
@@ -121,22 +127,19 @@ class _SPPendingScreenState extends State<SPPendingScreen> {
                     provider.fetchProfile();
                   },
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF00AABC), width: 1.5),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    side: BorderSide.none,
+                    backgroundColor: AppColors.primaryTint,
+                    shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
                   ),
                   child: provider.isLoading
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(color: Color(0xFF00AABC), strokeWidth: 2),
+                          child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2),
                         )
                       : Text(
                           'Refresh Status',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF00AABC),
-                          ),
+                          style: FoamText.labelLg(color: AppColors.primary),
                         ),
                 ),
               ),
@@ -145,6 +148,7 @@ class _SPPendingScreenState extends State<SPPendingScreen> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -152,18 +156,16 @@ class _SPPendingScreenState extends State<SPPendingScreen> {
     return Row(
       children: [
         Icon(
-          isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-          color: isDone ? const Color(0xFF10B981) : const Color(0xFF94A3B8),
+          isDone ? AppIcons.completed : AppIcons.inactive,
+          color: isDone ? AppColors.primary : AppColors.onSurfaceVariant,
           size: 20,
         ),
         const SizedBox(width: 12),
         Text(
           title,
-          style: GoogleFonts.dmSans(
-            fontSize: 14,
-            fontWeight: isDone ? FontWeight.w600 : FontWeight.w400,
-            color: isDone ? const Color(0xFF0F172A) : const Color(0xFF94A3B8),
-          ),
+          style: isDone
+              ? FoamText.labelLg(color: AppColors.onSurface)
+              : FoamText.bodyLg(color: AppColors.onSurfaceVariant),
         ),
       ],
     );

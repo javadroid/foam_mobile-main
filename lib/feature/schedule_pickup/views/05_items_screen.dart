@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/feature/schedule_pickup/controller/schedule_pickup_provider.dart';
 import 'package:foam_mobile/feature/schedule_pickup/models/customer_schedule_models.dart';
 import 'package:foam_mobile/feature/schedule_pickup/views/06_checkout_screen.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/app_skeleton_loader.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -46,13 +46,13 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
     final turnaroundOptions = store.effectiveTurnaroundOptions;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Color(0xFF212828), size: 18),
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: AppColors.onSurface, size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: SizedBox(
@@ -66,21 +66,13 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                     : 'Laundry',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.dmSans(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF212828),
-                ),
+                style: FoamText.titleLg(color: AppColors.onSurface),
               ),
               Text(
                 'Prices from $storeName',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.dmSans(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w400,
-                  color: const Color(0xFF5E5E5E),
-                ),
+                style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
               ),
             ],
           ),
@@ -111,22 +103,17 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                         child: ChoiceChip(
                           label: Text(
                             '${opt.days}d ${opt.name}$markupText',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 12.5,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: isSelected
-                                  ? Colors.white
-                                  : const Color(0xFF212828),
-                            ),
+                            style: isSelected
+                                ? FoamText.labelLg(color: AppColors.onPrimary)
+                                : FoamText.bodyMd(color: AppColors.onSurface),
                           ),
                           selected: isSelected,
-                          selectedColor: const Color(0xFF00AABC),
-                          backgroundColor: const Color(0xFFF1F5F9),
-                          checkmarkColor: Colors.white,
-                          onSelected: (_) =>
-                              provider.selectTurnaroundDays(opt.days),
+                          selectedColor: AppColors.primary,
+                          backgroundColor: AppColors.surfaceContainerLow,
+                          checkmarkColor: AppColors.onPrimary,
+                          onSelected: (val) => provider.selectTurnaroundDays(
+                            val ? opt.days : provider.currentStore.turnaroundDays,
+                          ),
                         ),
                       );
                     }).toList(),
@@ -147,22 +134,17 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         decoration: BoxDecoration(
                           color: provider.selectedService == 'Laundry'
-                              ? const Color(0xFF00AABC)
-                              : const Color(0xFFF1F5F9),
+                              ? AppColors.primary
+                              : AppColors.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Center(
                           child: Text(
                             'Laundry',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 13,
-                              fontWeight: provider.selectedService == 'Laundry'
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: provider.selectedService == 'Laundry'
-                                  ? Colors.white
-                                  : const Color(0xFF475569),
-                            ),
+                            style: provider.selectedService == 'Laundry'
+                                ? FoamText.labelLg(color: AppColors.onPrimary)
+                                : FoamText.bodyMd(
+                                    color: AppColors.onSurfaceVariant),
                           ),
                         ),
                       ),
@@ -178,23 +160,17 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         decoration: BoxDecoration(
                           color: provider.selectedService == 'Dry cleaning'
-                              ? const Color(0xFF00AABC)
-                              : const Color(0xFFF1F5F9),
+                              ? AppColors.primary
+                              : AppColors.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Center(
                           child: Text(
                             'Dry cleaning',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 13,
-                              fontWeight:
-                                  provider.selectedService == 'Dry cleaning'
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                              color: provider.selectedService == 'Dry cleaning'
-                                  ? Colors.white
-                                  : const Color(0xFF475569),
-                            ),
+                            style: provider.selectedService == 'Dry cleaning'
+                                ? FoamText.labelLg(color: AppColors.onPrimary)
+                                : FoamText.bodyMd(
+                                    color: AppColors.onSurfaceVariant),
                           ),
                         ),
                       ),
@@ -209,8 +185,8 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                 child: isInitialLoading
                     ? ListView.separated(
                         itemCount: 6,
-                        separatorBuilder: (_, __) =>
-                            const Divider(height: 1, color: Color(0xFFE4E4E4)),
+                        separatorBuilder: (_, __) => Divider(
+                            height: 1, color: AppColors.outlineVariant),
                         itemBuilder: (_, __) => AppSkeletonLoader.itemRow(),
                       )
                     : provider.filteredItems.isEmpty
@@ -226,16 +202,13 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                                         ? Icons.dry_cleaning_outlined
                                         : Icons.local_laundry_service_outlined,
                                     size: 48,
-                                    color: const Color(0xFF94A3B8),
+                                    color: AppColors.onSurfaceVariant,
                                   ),
                                   const SizedBox(height: 12),
                                   Text(
                                     'No ${provider.selectedService.toLowerCase()} items available',
-                                    style: GoogleFonts.dmSans(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF64748B),
-                                    ),
+                                    style: FoamText.titleLg(
+                                        color: AppColors.onSurfaceVariant),
                                   ),
                                 ],
                               ),
@@ -243,8 +216,8 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                           )
                         : ListView.separated(
                             itemCount: provider.filteredItems.length,
-                            separatorBuilder: (_, __) => const Divider(
-                                height: 1, color: Color(0xFFE4E4E4)),
+                            separatorBuilder: (_, __) => Divider(
+                                height: 1, color: AppColors.outlineVariant),
                             itemBuilder: (context, index) {
                               final item = provider.filteredItems[index];
                               return _buildItemRow(context, item, provider,
@@ -260,8 +233,8 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                   height: 53,
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF00AABC), Color(0xFFC5EFF3)],
+                    gradient: LinearGradient(
+                      colors: AppColors.primaryGradient,
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                     ),
@@ -287,12 +260,9 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                             'View basket · $totalCount',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                              letterSpacing: 0.6,
-                            ),
+                            style: FoamText.labelLg(
+                                color: AppColors.onPrimary)
+                                .copyWith(letterSpacing: 0.6),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -302,11 +272,8 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.end,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
+                            style:
+                                FoamText.titleMd(color: AppColors.onPrimary),
                           ),
                         ),
                       ],
@@ -335,14 +302,14 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: const Color(0xFFE5F7F8),
+              color: AppColors.primaryTint,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               provider.isDryCleaningItem(item)
                   ? Icons.dry_cleaning_outlined
                   : Icons.checkroom_outlined,
-              color: const Color(0xFF00AABC),
+              color: AppColors.primary,
               size: 28,
             ),
           ),
@@ -355,20 +322,12 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                   item.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF212828),
-                  ),
+                  style: FoamText.labelLg(color: AppColors.onSurface),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   '₦${formatter.format(provider.getItemPrice(item))}',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    color: const Color(0xFF5E5E5E),
-                  ),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 ),
                 const SizedBox(height: 4),
                 if (item.storeIncludesFolding)
@@ -376,25 +335,22 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE5F7F8),
+                      color: AppColors.primaryTint,
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.check_circle,
-                            size: 11, color: Color(0xFF00AABC)),
+                        Icon(Icons.check_circle,
+                            size: 11, color: AppColors.primary),
                         const SizedBox(width: 3),
                         Flexible(
                           child: Text(
                             'Skip folding',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF00AABC),
-                            ),
+                            style:
+                                FoamText.labelMd(color: AppColors.primary),
                           ),
                         ),
                       ],
@@ -409,13 +365,13 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                           horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: item.userWantsFolding
-                            ? const Color(0xFF00AABC).withValues(alpha: 0.12)
-                            : const Color(0xFFF3F4F6),
+                            ? AppColors.primary.withValues(alpha: 0.12)
+                            : AppColors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                           color: item.userWantsFolding
-                              ? const Color(0xFF00AABC)
-                              : const Color(0xFFE5E7EB),
+                              ? AppColors.primary
+                              : AppColors.outlineVariant,
                           width: 0.8,
                         ),
                       ),
@@ -428,23 +384,21 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                                 : Icons.check_box_outline_blank,
                             size: 13,
                             color: item.userWantsFolding
-                                ? const Color(0xFF00AABC)
-                                : const Color(0xFF6B7280),
+                                ? AppColors.primary
+                                : AppColors.onSurfaceVariant,
                           ),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
                               item.userWantsFolding
                                   ? 'Folding (+₦${store.foldingPrice.round()})'
-                                  : '+ Add folding (+₦${store.foldingPrice.round()})',
+                                  : '+ Skip folding (+₦${store.foldingPrice.round()})',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w600,
+                              style: FoamText.labelMd(
                                 color: item.userWantsFolding
-                                    ? const Color(0xFF00AABC)
-                                    : const Color(0xFF4B5563),
+                                    ? AppColors.primary
+                                    : AppColors.onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -470,19 +424,18 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: item.quantity > 0
-                          ? const Color(0xFF777777)
-                          : const Color(0xFFE4E4E4),
+                          ? AppColors.onSurfaceVariant
+                          : AppColors.outlineVariant,
                       width: 0.8,
                     ),
                   ),
                   child: Center(
                     child: Text(
                       '−',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 18,
+                      style: FoamText.headlineMd(
                         color: item.quantity > 0
-                            ? const Color(0xFF212828)
-                            : const Color(0xFFCCCCCC),
+                            ? AppColors.onSurface
+                            : AppColors.outlineVariant,
                       ),
                     ),
                   ),
@@ -493,11 +446,7 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                 child: Center(
                   child: Text(
                     '${item.quantity}',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF212828),
-                    ),
+                    style: FoamText.titleLg(color: AppColors.onSurface),
                   ),
                 ),
               ),
@@ -509,17 +458,14 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00AABC),
+                    color: AppColors.primary,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Center(
                     child: Text(
                       '+',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
-                      ),
+                      style: FoamText.headlineMd(
+                          color: AppColors.onPrimary),
                     ),
                   ),
                 ),

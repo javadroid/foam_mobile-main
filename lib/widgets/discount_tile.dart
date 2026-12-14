@@ -77,7 +77,7 @@ class _DiscountSliderState extends State<DiscountSlider> {
             child: Ink(
               decoration: BoxDecoration(
                 borderRadius: FoamRadius.allMd,
-                gradient: const LinearGradient(colors: AppColors.primaryGradient),
+                gradient: LinearGradient(colors: AppColors.primaryGradient),
               ),
               child: InkWell(
                 onTap: widget.onPressed,

@@ -4,7 +4,6 @@ import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/app_skeleton_loader.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
@@ -305,7 +304,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
         return StatefulBuilder(
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.surfaceContainerLowest,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -314,10 +313,10 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE5F7F8),
+                      color: AppColors.primaryTint,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.add_shopping_cart_rounded,
                       color: VendorColors.primary,
                       size: 20,
@@ -327,11 +326,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                   Expanded(
                     child: Text(
                       'Add Item with Price',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: VendorColors.textMain,
-                      ),
+                      style: FoamText.titleLg(color: VendorColors.textMain),
                     ),
                   ),
                 ],
@@ -343,27 +338,17 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                   children: [
                     Text(
                       'Item Name',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: VendorColors.textMain,
-                      ),
+                      style: FoamText.labelLg(color: VendorColors.textMain),
                     ),
                     const SizedBox(height: 6),
                     TextField(
                       controller: nameController,
                       textCapitalization: TextCapitalization.words,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: VendorColors.textMain,
-                      ),
+                      style: FoamText.titleMd(color: VendorColors.textMain),
                       decoration: InputDecoration(
                         hintText: 'e.g. Curtains, King Bedsheet, Hoodie',
-                        hintStyle: GoogleFonts.dmSans(
-                          fontSize: 13,
-                          color: VendorColors.textMuted,
-                        ),
+                        hintStyle: FoamText.bodyMd(
+                            color: VendorColors.textMuted),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 12,
@@ -371,11 +356,11 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide:
-                              const BorderSide(color: VendorColors.border),
+                              BorderSide(color: VendorColors.border),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
+                          borderSide: BorderSide(
                             color: VendorColors.primary,
                             width: 1.6,
                           ),
@@ -385,23 +370,15 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                     const SizedBox(height: 16),
                     Text(
                       'Price per item (₦)',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: VendorColors.textMain,
-                      ),
+                      style: FoamText.labelLg(color: VendorColors.textMain),
                     ),
                     const SizedBox(height: 6),
                     TextField(
                       controller: priceController,
                       keyboardType: TextInputType.number,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: VendorColors.textMain,
-                      ),
+                      style: FoamText.titleLg(color: VendorColors.textMain),
                       decoration: InputDecoration(
-                        prefixIcon: const Padding(
+                        prefixIcon: Padding(
                           padding: EdgeInsets.symmetric(
                               horizontal: 12, vertical: 12),
                           child: Text(
@@ -417,7 +394,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                             const BoxConstraints(minWidth: 0, minHeight: 0),
                         hintText: '0',
                         hintStyle:
-                            GoogleFonts.dmSans(color: VendorColors.textMuted),
+                            FoamText.bodyLg(color: VendorColors.textMuted),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 12,
@@ -425,11 +402,11 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide:
-                              const BorderSide(color: VendorColors.border),
+                              BorderSide(color: VendorColors.border),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
+                          borderSide: BorderSide(
                             color: VendorColors.primary,
                             width: 1.6,
                           ),
@@ -441,13 +418,13 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: includeFolding
-                            ? const Color(0xFFF0FDF4)
-                            : const Color(0xFFF8FAFC),
+                            ? AppColors.primaryTint
+                            : AppColors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: includeFolding
-                              ? const Color(0xFF86EFAC)
-                              : const Color(0xFFE2E8F0),
+                              ? AppColors.primary.withValues(alpha: 0.3)
+                              : AppColors.outlineVariant,
                         ),
                       ),
                       child: Row(
@@ -457,7 +434,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                 ? Icons.checkroom_rounded
                                 : Icons.checkroom_outlined,
                             color: includeFolding
-                                ? const Color(0xFF16A34A)
+                                ? AppColors.primary
                                 : VendorColors.textMuted,
                             size: 20,
                           ),
@@ -468,20 +445,16 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                               children: [
                                 Text(
                                   'Folding Service',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: VendorColors.textMain,
-                                  ),
+                                  style: FoamText.labelLg(
+                                      color: VendorColors.textMain),
                                 ),
                                 Text(
                                   includeFolding
                                       ? 'Included without extra cost'
                                       : 'Optional for customer at checkout',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 11,
+                                  style: FoamText.labelMd(
                                     color: includeFolding
-                                        ? const Color(0xFF15803D)
+                                        ? AppColors.primary
                                         : VendorColors.textMuted,
                                   ),
                                 ),
@@ -490,7 +463,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                           ),
                           Switch(
                             value: includeFolding,
-                            activeThumbColor: const Color(0xFF16A34A),
+                            activeThumbColor: AppColors.primary,
                             onChanged: (val) {
                               setDialogState(() {
                                 includeFolding = val;
@@ -508,7 +481,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                   onPressed: () => Navigator.pop(dialogCtx),
                   child: Text(
                     'Cancel',
-                    style: GoogleFonts.dmSans(color: VendorColors.textMuted),
+                    style: FoamText.bodyLg(color: VendorColors.textMuted),
                   ),
                 ),
                 ElevatedButton(
@@ -553,10 +526,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                   },
                   child: Text(
                     'Add Item',
-                    style: GoogleFonts.dmSans(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: FoamText.titleMd(color: AppColors.onPrimary),
                   ),
                 ),
               ],
@@ -586,11 +556,11 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
       SnackBar(
         content: Text(
           '$item removed',
-          style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+          style: FoamText.bodyLg(color: AppColors.onPrimary),
         ),
         action: SnackBarAction(
           label: 'Undo',
-          textColor: const Color(0xFF00AABC),
+          textColor: VendorColors.primary,
           onPressed: () {
             setState(() {
               _removedItems.remove(item);
@@ -633,9 +603,9 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
       SnackBar(
         content: Text(
           'Default items restored',
-          style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+          style: FoamText.bodyLg(color: AppColors.onPrimary),
         ),
-        backgroundColor: const Color(0xFF10B981),
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -651,9 +621,9 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
         SnackBar(
           content: Text(
             'You need at least 2 store branches to copy items between stores.',
-            style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+            style: FoamText.bodyLg(color: AppColors.onPrimary),
           ),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -671,7 +641,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
         return StatefulBuilder(
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.surfaceContainerLowest,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -680,10 +650,10 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE5F7F8),
+                      color: AppColors.primaryTint,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.copy_rounded,
                       color: VendorColors.primary,
                       size: 20,
@@ -696,18 +666,13 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                       children: [
                         Text(
                           'Copy ${widget.serviceType} Prices',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: VendorColors.textMain,
-                          ),
+                          style: FoamText.titleLg(
+                              color: VendorColors.textMain),
                         ),
                         Text(
                           'From another branch',
-                          style: GoogleFonts.dmSans(
-                            fontSize: 12,
-                            color: VendorColors.textMuted,
-                          ),
+                          style: FoamText.bodyMd(
+                              color: VendorColors.textMuted),
                         ),
                       ],
                     ),
@@ -722,10 +687,8 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                   children: [
                     Text(
                       'Select a branch to copy all ${widget.serviceType.toLowerCase()} items, prices, and folding settings to "${vendor.currentStore.name}":',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 12.5,
-                        color: VendorColors.textMuted,
-                      ),
+                      style: FoamText.bodyMd(
+                          color: VendorColors.textMuted),
                     ),
                     const SizedBox(height: 12),
                     ...otherStores.map((store) {
@@ -747,13 +710,13 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                               horizontal: 12, vertical: 10),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? const Color(0xFFF0FDF4)
-                                : const Color(0xFFF8FAFC),
+                                ? AppColors.primaryTint
+                                : AppColors.surfaceContainerLow,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: isSelected
-                                  ? const Color(0xFF16A34A)
-                                  : const Color(0xFFE2E8F0),
+                                  ? AppColors.primary
+                                  : AppColors.outlineVariant,
                               width: isSelected ? 1.5 : 1.0,
                             ),
                           ),
@@ -764,7 +727,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                     ? Icons.radio_button_checked
                                     : Icons.radio_button_off,
                                 color: isSelected
-                                    ? const Color(0xFF16A34A)
+                                    ? AppColors.primary
                                     : VendorColors.textMuted,
                                 size: 18,
                               ),
@@ -775,16 +738,12 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                   children: [
                                     Text(
                                       store.name,
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: VendorColors.textMain,
-                                      ),
+                                      style: FoamText.titleMd(
+                                          color: VendorColors.textMain),
                                     ),
                                     Text(
                                       '${store.address.isNotEmpty ? store.address : "Store branch"} · ${count > 0 ? "$count priced items" : "Configured items"}',
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 11.5,
+                                      style: FoamText.labelMd(
                                         color: VendorColors.textMuted,
                                       ),
                                       maxLines: 1,
@@ -806,7 +765,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                   onPressed: isCopying ? null : () => Navigator.pop(dialogCtx),
                   child: Text(
                     'Cancel',
-                    style: GoogleFonts.dmSans(color: VendorColors.textMuted),
+                    style: FoamText.bodyLg(color: VendorColors.textMuted),
                   ),
                 ),
                 ElevatedButton(
@@ -858,10 +817,10 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                               SnackBar(
                                 content: Text(
                                   '${sourceStore.name} has no pricing configured for ${widget.serviceType} yet.',
-                                  style: GoogleFonts.dmSans(
-                                      fontWeight: FontWeight.w600),
+                                  style: FoamText.bodyLg(
+                                      color: AppColors.onPrimary),
                                 ),
-                                backgroundColor: const Color(0xFFEF4444),
+                                backgroundColor: AppColors.error,
                                 behavior: SnackBarBehavior.floating,
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10)),
@@ -904,10 +863,10 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                             SnackBar(
                               content: Text(
                                 'Copied ${newItems.length} items from ${sourceStore.name}! Tap "Save prices" to save.',
-                                style: GoogleFonts.dmSans(
-                                    fontWeight: FontWeight.w600),
+                                style: FoamText.bodyLg(
+                                    color: AppColors.onPrimary),
                               ),
-                              backgroundColor: const Color(0xFF10B981),
+                              backgroundColor: AppColors.primary,
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10)),
@@ -915,19 +874,18 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                           );
                         },
                   child: isCopying
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: AppColors.onPrimary,
                           ),
                         )
                       : Text(
                           'Copy Items',
-                          style: GoogleFonts.dmSans(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
+                          style: FoamText.titleMd(
+                            color: AppColors.onPrimary,
                           ),
                         ),
                 ),
@@ -967,9 +925,9 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
       SnackBar(
         content: Text(
           '${widget.serviceType} prices and folding options saved!',
-          style: GoogleFonts.dmSans(fontWeight: FontWeight.w600),
+          style: FoamText.bodyLg(color: AppColors.onPrimary),
         ),
-        backgroundColor: const Color(0xFF10B981),
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -984,12 +942,12 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
     final commission = vendor.foamCommissionPercentage;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: VendorColors.textMain),
+          icon: Icon(Icons.arrow_back, color: VendorColors.textMain),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -1008,11 +966,8 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                       Expanded(
                         child: Text(
                           widget.serviceType,
-                          style: GoogleFonts.dmSans(
+                          style: FoamText.headlineLg(
                             color: VendorColors.textMain,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
                           ),
                         ),
                       ),
@@ -1020,23 +975,21 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: AppColors.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          border: Border.all(color: AppColors.outlineVariant),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.admin_panel_settings_outlined,
+                            Icon(Icons.admin_panel_settings_outlined,
                                 size: 13, color: VendorColors.primary),
                             const SizedBox(width: 4),
                             Text(
                               'Foam: ${commission % 1 == 0 ? commission.toInt() : commission}% fee',
-                              style: GoogleFonts.dmSans(
+                              style: FoamText.labelMd(
                                 color: VendorColors.textMain,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 11.5,
-                              ),
+                              ).copyWith(fontWeight: FontWeight.w700),
                             ),
                           ],
                         ),
@@ -1046,9 +999,8 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                   const SizedBox(height: 4),
                   Text(
                     '${widget.serviceType} · price per item & folding options',
-                    style: GoogleFonts.dmSans(
+                    style: FoamText.labelLg(
                       color: VendorColors.textMuted,
-                      fontSize: 13.5,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1058,13 +1010,13 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: AppColors.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: AppColors.outlineVariant),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.info_outline,
                           size: 16,
                           color: VendorColors.primary,
@@ -1073,11 +1025,9 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                         Expanded(
                           child: Text(
                             'Folding is enabled by default (no extra cost). Toggle off if you want folding to be an optional add-on for customers.',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 11.5,
+                            style: FoamText.labelMd(
                               color: VendorColors.textMuted,
-                              height: 1.3,
-                            ),
+                            ).copyWith(height: 1.3),
                           ),
                         ),
                       ],
@@ -1099,16 +1049,14 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.copy_rounded,
+                                Icon(Icons.copy_rounded,
                                     size: 14, color: VendorColors.primary),
                                 const SizedBox(width: 3),
                                 Text(
                                   'Copy from store',
-                                  style: GoogleFonts.dmSans(
+                                  style: FoamText.bodyMd(
                                     color: VendorColors.primary,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12,
-                                  ),
+                                  ).copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ],
                             ),
@@ -1125,16 +1073,14 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.add,
+                              Icon(Icons.add,
                                   size: 15, color: VendorColors.primary),
                               const SizedBox(width: 2),
                               Text(
                                 'Add item',
-                                style: GoogleFonts.dmSans(
+                                style: FoamText.bodyMd(
                                   color: VendorColors.primary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12,
-                                ),
+                                ).copyWith(fontWeight: FontWeight.w700),
                               ),
                             ],
                           ),
@@ -1146,7 +1092,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            const Divider(color: VendorColors.border),
+            Divider(color: VendorColors.border),
 
             // Item cards list
             Expanded(
@@ -1167,7 +1113,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.inventory_2_outlined,
                                   size: 48,
                                   color: VendorColors.textMuted,
@@ -1175,9 +1121,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                 const SizedBox(height: 12),
                                 Text(
                                   'No items in this list',
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
+                                  style: FoamText.titleLg(
                                     color: VendorColors.textMain,
                                   ),
                                 ),
@@ -1185,8 +1129,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                 Text(
                                   'You removed all items. Add custom items or restore the default catalog.',
                                   textAlign: TextAlign.center,
-                                  style: GoogleFonts.dmSans(
-                                    fontSize: 13,
+                                  style: FoamText.bodyMd(
                                     color: VendorColors.textMuted,
                                   ),
                                 ),
@@ -1210,7 +1153,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                       label: const Text('Add item'),
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: VendorColors.primary,
-                                        foregroundColor: Colors.white,
+                                        foregroundColor: AppColors.onPrimary,
                                       ),
                                     ),
                                   ],
@@ -1241,7 +1184,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 14, vertical: 12),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.surfaceContainerLowest,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: hasPrice
@@ -1252,7 +1195,8 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.02),
+                                    color: AppColors.onSurface
+                                        .withValues(alpha: 0.02),
                                     blurRadius: 4,
                                     offset: const Offset(0, 2),
                                   ),
@@ -1272,9 +1216,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                             Expanded(
                                               child: Text(
                                                 item,
-                                                style: GoogleFonts.dmSans(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w700,
+                                                style: FoamText.titleLg(
                                                   color: VendorColors.textMain,
                                                 ),
                                                 maxLines: 2,
@@ -1289,29 +1231,29 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                                         horizontal: 6,
                                                         vertical: 2),
                                                 decoration: BoxDecoration(
-                                                  color:
-                                                      const Color(0xFFF1F5F9),
+                                                  color: AppColors
+                                                      .surfaceContainerLow,
                                                   borderRadius:
                                                       BorderRadius.circular(4),
                                                 ),
                                                 child: Text(
                                                   'Custom',
-                                                  style: GoogleFonts.dmSans(
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.w700,
+                                                  style: FoamText.labelSm(
                                                     color:
                                                         VendorColors.textMuted,
-                                                  ),
+                                                  ).copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w700),
                                                 ),
                                               ),
                                             ],
                                             const SizedBox(width: 4),
                                             // Delete icon button for ALL items (defaults & custom)
                                             IconButton(
-                                              icon: const Icon(
+                                              icon: Icon(
                                                 Icons.delete_outline,
                                                 size: 18,
-                                                color: Color(0xFFEF4444),
+                                                color: AppColors.error,
                                               ),
                                               padding: EdgeInsets.zero,
                                               constraints:
@@ -1340,7 +1282,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                         ),
                                         child: Row(
                                           children: [
-                                            const Padding(
+                                            Padding(
                                               padding: EdgeInsets.symmetric(
                                                   horizontal: 8.0),
                                               child: Text(
@@ -1360,9 +1302,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                                 textAlign: TextAlign.right,
                                                 onChanged: (val) =>
                                                     setState(() {}),
-                                                style: GoogleFonts.dmSans(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 15,
+                                                style: FoamText.titleLg(
                                                   color: VendorColors.textMain,
                                                 ),
                                                 decoration:
@@ -1382,8 +1322,9 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                   ),
 
                                   const SizedBox(height: 6),
-                                  const Divider(
-                                      height: 1, color: Color(0xFFF1F5F9)),
+                                  Divider(
+                                      height: 1,
+                                      color: AppColors.surfaceContainerLow),
                                   const SizedBox(height: 6),
 
                                   // Row 2: Smaller compact Folding Service toggle
@@ -1401,7 +1342,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                                       .radio_button_unchecked_rounded,
                                               size: 13,
                                               color: isFolding
-                                                  ? const Color(0xFF16A34A)
+                                                  ? AppColors.primary
                                                   : VendorColors.textMuted,
                                             ),
                                             const SizedBox(width: 5),
@@ -1409,14 +1350,14 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                               isFolding
                                                   ? 'Skip folding'
                                                   : 'Folding optional',
-                                              style: GoogleFonts.dmSans(
-                                                fontSize: 11,
+                                              style: FoamText.labelMd(
+                                                color: isFolding
+                                                    ? AppColors.primary
+                                                    : VendorColors.textMuted,
+                                              ).copyWith(
                                                 fontWeight: isFolding
                                                     ? FontWeight.w700
                                                     : FontWeight.w500,
-                                                color: isFolding
-                                                    ? const Color(0xFF15803D)
-                                                    : VendorColors.textMuted,
                                               ),
                                             ),
                                             const SizedBox(width: 4),
@@ -1425,8 +1366,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                                 isFolding
                                                     ? '· Included at no extra cost'
                                                     : '· Customer chooses at checkout',
-                                                style: GoogleFonts.dmSans(
-                                                  fontSize: 10,
+                                                style: FoamText.labelSm(
                                                   color: VendorColors.textMuted,
                                                 ),
                                                 maxLines: 1,
@@ -1445,7 +1385,7 @@ class _VendorPricingItemsScreenState extends State<VendorPricingItemsScreen> {
                                           child: Switch(
                                             value: isFolding,
                                             activeThumbColor:
-                                                const Color(0xFF16A34A),
+                                                AppColors.primary,
                                             materialTapTargetSize:
                                                 MaterialTapTargetSize
                                                     .shrinkWrap,

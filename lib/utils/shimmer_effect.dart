@@ -5,8 +5,8 @@ import 'package:shimmer/shimmer.dart';
 class ShimmerEffect {
   Shimmer basketLoadingCard() {
     return Shimmer.fromColors(
-      baseColor: Colors.grey.shade300,
-      highlightColor: Colors.grey.shade100,
+      baseColor: AppColors.surfaceContainerHigh,
+      highlightColor: AppColors.surfaceContainerLow,
       child: ListView.builder(
         itemCount: 10,
         itemBuilder: ((context, index) {
@@ -23,8 +23,8 @@ class ShimmerEffect {
                       child: Container(
                         height: MediaQuery.sizeOf(context).height * 0.15,
                         width: MediaQuery.sizeOf(context).width * 0.4,
-                        decoration: const BoxDecoration(
-                          color: Colors.grey,
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerHigh,
                           borderRadius: BorderRadius.all(
                             Radius.circular(
                               15.0,
@@ -43,7 +43,7 @@ class ShimmerEffect {
                             width: double.infinity,
                             height: 24,
                             decoration: BoxDecoration(
-                                color: Colors.grey,
+                                color: AppColors.surfaceContainerHigh,
                                 borderRadius: BorderRadius.circular(4)),
                           ),
                           AppSpaces.verticalSpace10,
@@ -51,7 +51,7 @@ class ShimmerEffect {
                             width: MediaQuery.sizeOf(context).width / 3,
                             height: 16,
                             decoration: BoxDecoration(
-                              color: Colors.grey,
+                              color: AppColors.surfaceContainerHigh,
                               borderRadius: BorderRadius.circular(4),
                             ),
                           ),
@@ -70,8 +70,8 @@ class ShimmerEffect {
 
   Shimmer servicesLoadingCard() {
     return Shimmer.fromColors(
-      baseColor: Colors.grey.shade300,
-      highlightColor: Colors.grey.shade100,
+      baseColor: AppColors.surfaceContainerHigh,
+      highlightColor: AppColors.surfaceContainerLow,
       child: ListView.builder(
         itemCount: 10,
         itemBuilder: ((context, index) {
@@ -86,8 +86,8 @@ class ShimmerEffect {
                       child: Container(
                         height: MediaQuery.sizeOf(context).height * 0.2,
                         width: MediaQuery.sizeOf(context).width * 0.4,
-                        decoration: const BoxDecoration(
-                          color: Colors.grey,
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerHigh,
                         ),
                       ),
                     ),
@@ -101,7 +101,7 @@ class ShimmerEffect {
                       width: double.infinity,
                       height: 24,
                       decoration: BoxDecoration(
-                          color: Colors.grey,
+                          color: AppColors.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(4)),
                     ),
                     AppSpaces.verticalSpace10,
@@ -109,7 +109,7 @@ class ShimmerEffect {
                       width: double.infinity,
                       height: 16,
                       decoration: BoxDecoration(
-                        color: Colors.grey,
+                        color: AppColors.surfaceContainerHigh,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -125,8 +125,8 @@ class ShimmerEffect {
 
   Shimmer addToBasketLoadingCard() {
     return Shimmer.fromColors(
-      baseColor: Colors.grey.shade300,
-      highlightColor: Colors.grey.shade100,
+      baseColor: AppColors.surfaceContainerHigh,
+      highlightColor: AppColors.surfaceContainerLow,
       child: ListView.builder(
         itemCount: 10,
         itemBuilder: ((context, index) {
@@ -143,8 +143,8 @@ class ShimmerEffect {
                       child: Container(
                         height: MediaQuery.sizeOf(context).height * 0.15,
                         width: MediaQuery.sizeOf(context).width * 0.4,
-                        decoration: const BoxDecoration(
-                          color: Colors.grey,
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerHigh,
                           borderRadius: BorderRadius.all(
                             Radius.circular(
                               15.0,
@@ -163,7 +163,7 @@ class ShimmerEffect {
                             width: double.infinity,
                             height: 24,
                             decoration: BoxDecoration(
-                                color: Colors.grey,
+                                color: AppColors.surfaceContainerHigh,
                                 borderRadius: BorderRadius.circular(4)),
                           ),
                           AppSpaces.verticalSpace10,
@@ -171,7 +171,7 @@ class ShimmerEffect {
                             width: MediaQuery.sizeOf(context).width / 3,
                             height: 16,
                             decoration: BoxDecoration(
-                              color: Colors.grey,
+                              color: AppColors.surfaceContainerHigh,
                               borderRadius: BorderRadius.circular(4),
                             ),
                           ),

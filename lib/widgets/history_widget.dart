@@ -98,7 +98,7 @@ class HistoryWidget extends StatelessWidget {
                         color: AppColors.primaryTint,
                         borderRadius: FoamRadius.all,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.local_laundry_service_outlined,
                         size: 20,
                         color: AppColors.primary,
@@ -134,7 +134,7 @@ class HistoryWidget extends StatelessWidget {
                 if (o.storeName != null && o.storeName!.isNotEmpty) ...[
                   Row(
                     children: [
-                      const Icon(Icons.storefront_outlined,
+                      Icon(Icons.storefront_outlined,
                           size: 16, color: AppColors.primary),
                       const SizedBox(width: 6),
                       Expanded(
@@ -153,7 +153,7 @@ class HistoryWidget extends StatelessWidget {
                 // Date
                 Row(
                   children: [
-                    const Icon(Icons.schedule_rounded,
+                    Icon(Icons.schedule_rounded,
                         size: 16, color: AppColors.onSurfaceVariant),
                     const SizedBox(width: 6),
                     Text(
@@ -183,7 +183,7 @@ class HistoryWidget extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 16),
-                const Divider(height: 1, color: AppColors.outlineVariant),
+                Divider(height: 1, color: AppColors.outlineVariant),
                 const SizedBox(height: 12),
 
                 // Footer: total + actions
@@ -213,13 +213,14 @@ class HistoryWidget extends StatelessWidget {
                               horizontal: 8, vertical: 8),
                           child: Row(
                             children: [
+                              Icon(Icons.near_me_outlined,
+                                  size: 14, color: AppColors.primary),
+                              const SizedBox(width: 4),
                               Text(
                                 'Track',
                                 style: FoamText.labelMd(
                                     color: AppColors.primary),
                               ),
-                              const Icon(Icons.near_me_outlined,
-                                  size: 16, color: AppColors.primary),
                             ],
                           ),
                         ),
@@ -237,7 +238,7 @@ class HistoryWidget extends StatelessWidget {
                               style: FoamText.labelMd(
                                   color: AppColors.onSurfaceVariant),
                             ),
-                            const Icon(Icons.chevron_right_rounded,
+                            Icon(Icons.chevron_right_rounded,
                                 size: 16,
                                 color: AppColors.onSurfaceVariant),
                           ],
@@ -301,7 +302,7 @@ class HistoryWidget extends StatelessWidget {
               ],
             ),
             AppSpaces.verticalSpace10,
-            const Divider(color: AppColors.outlineVariant),
+            Divider(color: AppColors.outlineVariant),
           ],
         ),
       ),

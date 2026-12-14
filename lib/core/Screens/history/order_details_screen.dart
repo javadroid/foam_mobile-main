@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:foam_mobile/core/Screens/history/model/order.dart';
 import 'package:foam_mobile/core/Screens/main_screen.dart';
 import 'package:foam_mobile/feature/schedule_pickup/views/08_pickup_leg_screen.dart';
+import 'package:foam_mobile/feature/schedule_pickup/views/11_delivered_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:intl/intl.dart';
 
@@ -149,7 +150,7 @@ class OrderDetailsScreen extends StatelessWidget {
                               horizontal: 12, vertical: 8),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.near_me_outlined,
                                 size: 16,
                                 color: AppColors.primary,
@@ -190,7 +191,7 @@ class OrderDetailsScreen extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.cancel,
+                        Icon(Icons.cancel,
                             color: AppColors.error, size: 28),
                         const SizedBox(width: 12),
                         Expanded(
@@ -314,7 +315,7 @@ class OrderDetailsScreen extends StatelessWidget {
                     child: Ink(
                       decoration: BoxDecoration(
                         borderRadius: FoamRadius.allMd,
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: AppColors.primaryGradient,
                         ),
                       ),
@@ -326,7 +327,7 @@ class OrderDetailsScreen extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.near_me_outlined,
                                 size: 18,
                                 color: AppColors.onPrimary,
@@ -344,6 +345,55 @@ class OrderDetailsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (stage == 'DELIVERED') ...[
+                    const SizedBox(height: 12),
+                    // Rate the order once it has been delivered
+                    Material(
+                      color: Colors.transparent,
+                      borderRadius: FoamRadius.allMd,
+                      child: Ink(
+                        decoration: BoxDecoration(
+                          borderRadius: FoamRadius.allMd,
+                          color: AppColors.primaryTint,
+                        ),
+                        child: InkWell(
+                          borderRadius: FoamRadius.allMd,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => CustomerDeliveredScreen(
+                                  orderId: order.id,
+                                  orderNumber: order.displayOrderNumber,
+                                  storeName: storeName,
+                                ),
+                              ),
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.star_outline_rounded,
+                                  size: 18,
+                                  color: AppColors.primary,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Rate This Order',
+                                  style: FoamText.labelLg(
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
                 const SizedBox(height: 20),
 
@@ -397,7 +447,7 @@ class OrderDetailsScreen extends StatelessWidget {
                             order.storeName!.isNotEmpty) ...[
                           Row(
                             children: [
-                              const Icon(Icons.storefront_outlined,
+                              Icon(Icons.storefront_outlined,
                                   size: 18, color: AppColors.primary),
                               const SizedBox(width: 8),
                               Expanded(
@@ -416,7 +466,7 @@ class OrderDetailsScreen extends StatelessWidget {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(Icons.location_on_outlined,
+                              Icon(Icons.location_on_outlined,
                                   size: 18, color: AppColors.primary),
                               const SizedBox(width: 8),
                               Expanded(
@@ -432,7 +482,7 @@ class OrderDetailsScreen extends StatelessWidget {
                         ],
                         Row(
                           children: [
-                            const Icon(Icons.checkroom_outlined,
+                            Icon(Icons.checkroom_outlined,
                                 size: 18, color: AppColors.primary),
                             const SizedBox(width: 8),
                             Expanded(
@@ -473,7 +523,7 @@ class OrderDetailsScreen extends StatelessWidget {
                             color: AppColors.primaryTint,
                             borderRadius: FoamRadius.allLg,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.local_laundry_service_outlined,
                             size: 22,
                             color: AppColors.primary,

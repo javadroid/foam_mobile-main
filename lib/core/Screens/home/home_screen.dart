@@ -202,7 +202,7 @@ class _HomePageState extends State<HomePage> {
                             height: 40,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: const LinearGradient(
+                              gradient: LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: [AppColors.aquaCyan, AppColors.primary],
@@ -240,7 +240,7 @@ class _HomePageState extends State<HomePage> {
                                 onTap: widget.toProfile,
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.location_on,
                                       size: 14,
                                       color: AppColors.primary,
@@ -255,7 +255,7 @@ class _HomePageState extends State<HomePage> {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    const Icon(
+                                    Icon(
                                       Icons.chevron_right,
                                       size: 14,
                                       color: AppColors.onSurfaceVariant,
@@ -289,7 +289,7 @@ class _HomePageState extends State<HomePage> {
                     child: Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [AppColors.primary, AppColors.aquaCyan],
@@ -305,18 +305,18 @@ class _HomePageState extends State<HomePage> {
                                 child: Text(
                                   'QUICK & RELIABLE',
                                   style: FoamText.labelSm(
-                                          color: AppColors.onPrimaryContainer)
+                                          color: AppColors.onPrimary)
                                       .copyWith(letterSpacing: 0.4),
                                 ),
                               ),
                               Container(
                                 width: 32,
                                 height: 32,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: AppColors.primaryContainer,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.local_laundry_service_outlined,
                                   size: 20,
                                   color: AppColors.aquaMist,
@@ -333,8 +333,8 @@ class _HomePageState extends State<HomePage> {
                           const SizedBox(height: 4),
                           Text(
                             'Doorstep laundry pickup and fast delivery across your city.',
-                            style: FoamText.bodyMd(
-                                color: AppColors.onPrimaryContainer),
+                            style:
+                                FoamText.bodyMd(color: AppColors.onPrimary),
                           ),
                           const SizedBox(height: 16),
                           Material(
@@ -358,7 +358,7 @@ class _HomePageState extends State<HomePage> {
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    const Icon(
+                                    Icon(
                                       Icons.arrow_forward,
                                       size: 18,
                                       color: AppColors.primary,
@@ -721,7 +721,7 @@ class _HomePageState extends State<HomePage> {
                                           ?.showSnackBar(
                                         SnackBar(
                                           content: Text(result.message),
-                                          backgroundColor: Colors.red.shade700,
+                                          backgroundColor: AppColors.error,
                                         ),
                                       );
                                     }
@@ -787,7 +787,7 @@ class _HomePageState extends State<HomePage> {
       child: Container(
         width: 44,
         height: 44,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surfaceContainerLowest,
           shape: BoxShape.circle,
         ),
@@ -806,7 +806,7 @@ class _HomePageState extends State<HomePage> {
       child: Ink(
         decoration: BoxDecoration(
           borderRadius: FoamRadius.allMd,
-          gradient: const LinearGradient(colors: AppColors.primaryGradient),
+          gradient: LinearGradient(colors: AppColors.primaryGradient),
         ),
         child: InkWell(
           onTap: onTap,
@@ -824,7 +824,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(Icons.arrow_forward,
+                Icon(Icons.arrow_forward,
                     size: 16, color: AppColors.onPrimary),
               ],
             ),
@@ -851,10 +851,10 @@ class _HomePageState extends State<HomePage> {
               imageUrl: imageUrl,
               fit: BoxFit.cover,
               fallbackBuilder: (_) => Container(
-                color: AppColors.inverseSurface,
-                child: const Center(
+                color: AppColors.surfaceContainerHighest,
+                child: Center(
                   child: Icon(Icons.local_laundry_service,
-                      color: Colors.white54, size: 40),
+                      color: AppColors.onSurfaceVariant, size: 40),
                 ),
               ),
               placeholder: Container(color: AppColors.surfaceContainerHigh),
@@ -866,9 +866,9 @@ class _HomePageState extends State<HomePage> {
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                   colors: [
-                    AppColors.inverseSurface.withValues(alpha: 0.9),
-                    AppColors.inverseSurface.withValues(alpha: 0.7),
-                    AppColors.inverseSurface.withValues(alpha: 0.25),
+                    Colors.black.withValues(alpha: 0.85),
+                    Colors.black.withValues(alpha: 0.6),
+                    Colors.black.withValues(alpha: 0.2),
                   ],
                 ),
               ),
@@ -891,13 +891,12 @@ class _HomePageState extends State<HomePage> {
                           Text(
                             title,
                             style:
-                                FoamText.headlineMd(color: AppColors.onPrimary),
+                                FoamText.headlineMd(color: Colors.white),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             subtitle,
-                            style: FoamText.bodyMd(
-                                color: AppColors.inverseOnSurface),
+                            style: FoamText.bodyMd(color: Colors.white70),
                           ),
                         ],
                       ),
@@ -937,10 +936,10 @@ class _HomePageState extends State<HomePage> {
             imageUrl: imageUrl,
             fit: BoxFit.cover,
             fallbackBuilder: (_) => Container(
-              color: AppColors.inverseSurface,
-              child: const Center(
+              color: AppColors.surfaceContainerHighest,
+              child: Center(
                 child: Icon(Icons.cleaning_services,
-                    color: Colors.white54, size: 36),
+                    color: AppColors.onSurfaceVariant, size: 36),
               ),
             ),
             placeholder: Container(color: AppColors.surfaceContainerHigh),
@@ -952,9 +951,9 @@ class _HomePageState extends State<HomePage> {
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
                 colors: [
-                  AppColors.inverseSurface.withValues(alpha: 0.95),
-                  AppColors.inverseSurface.withValues(alpha: 0.75),
-                  AppColors.inverseSurface.withValues(alpha: 0.2),
+                  Colors.black.withValues(alpha: 0.9),
+                  Colors.black.withValues(alpha: 0.65),
+                  Colors.black.withValues(alpha: 0.15),
                 ],
               ),
             ),
@@ -972,7 +971,7 @@ class _HomePageState extends State<HomePage> {
                     height: titleHeight,
                     child: Text(
                       title,
-                      style: FoamText.titleMd(color: AppColors.onPrimary),
+                      style: FoamText.titleMd(color: Colors.white),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -980,7 +979,7 @@ class _HomePageState extends State<HomePage> {
                     height: subtitleHeight,
                     child: Text(
                       subtitle,
-                      style: FoamText.bodyMd(color: AppColors.inverseOnSurface),
+                      style: FoamText.bodyMd(color: Colors.white70),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1052,7 +1051,8 @@ class _HomePageState extends State<HomePage> {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   minimumSize: const Size(0, 44),
-                  side: const BorderSide(color: AppColors.outlineVariant),
+                  side: BorderSide.none,
+                  backgroundColor: AppColors.primaryTint,
                   shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
                 ),
                 child: Text('Get Started',

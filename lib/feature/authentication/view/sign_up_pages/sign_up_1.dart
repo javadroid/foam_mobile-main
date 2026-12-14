@@ -7,8 +7,8 @@ import 'package:foam_mobile/feature/authentication/controller/provider/authprovi
 import 'package:foam_mobile/feature/authentication/model/log_out_model.dart';
 import 'package:foam_mobile/feature/authentication/model/sign_up_model.dart';
 import 'package:foam_mobile/utils/values.dart';
+import 'package:foam_mobile/widgets/foam_back_scope.dart';
 import 'package:foam_mobile/widgets/message_handler.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
@@ -148,7 +148,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
             borderRadius: BorderRadius.circular(24.0),
           ),
           elevation: 10,
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.surfaceContainerLowest,
           child: Padding(
             padding:
                 const EdgeInsets.symmetric(horizontal: 22.0, vertical: 24.0),
@@ -159,12 +159,12 @@ class _SignUpPage1State extends State<SignUpPage1> {
                   width: 60,
                   height: 60,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryAccentColor.withValues(alpha: 0.12),
+                    color: AppColors.primaryTint,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.location_off_rounded,
-                    color: AppColors.primaryAccentColor,
+                    color: AppColors.primary,
                     size: 30,
                   ),
                 ),
@@ -172,22 +172,14 @@ class _SignUpPage1State extends State<SignUpPage1> {
                 Text(
                   'Location Access Needed',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F172A),
-                  ),
+                  style: FoamText.titleLg(color: AppColors.onSurface),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   message ??
                       'We could not automatically detect your location. Please check your device location settings or enter your address manually below.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13.5,
-                    color: const Color(0xFF64748B),
-                    height: 1.4,
-                  ),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 ),
                 const SizedBox(height: 24),
                 SizedBox(
@@ -195,8 +187,8 @@ class _SignUpPage1State extends State<SignUpPage1> {
                   height: 48,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryAccentColor,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -209,10 +201,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                     icon: const Icon(Icons.settings_rounded, size: 18),
                     label: Text(
                       'Open Settings',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: FoamText.labelLg(color: AppColors.onPrimary),
                     ),
                   ),
                 ),
@@ -222,8 +211,8 @@ class _SignUpPage1State extends State<SignUpPage1> {
                   height: 46,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF475569),
-                      side: const BorderSide(color: Color(0xFFE2E8F0)),
+                      foregroundColor: AppColors.onSurfaceVariant,
+                      side: BorderSide(color: AppColors.outlineVariant),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -234,10 +223,8 @@ class _SignUpPage1State extends State<SignUpPage1> {
                     },
                     child: Text(
                       'Enter Manually',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style:
+                          FoamText.labelLg(color: AppColors.onSurfaceVariant),
                     ),
                   ),
                 ),
@@ -358,7 +345,8 @@ class _SignUpPage1State extends State<SignUpPage1> {
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldMessenger(
+    return FoamBackScope(
+      child: ScaffoldMessenger(
       key: _scaffoldKey,
       child: Scaffold(
         backgroundColor: AppColors.surfaceContainerLowest,
@@ -384,7 +372,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                           child: InkWell(
                             customBorder: const CircleBorder(),
                             onTap: () => Navigator.maybePop(context),
-                            child: const SizedBox(
+                            child: SizedBox(
                               width: 40,
                               height: 40,
                               child: Icon(
@@ -400,7 +388,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12.0, vertical: 4.0),
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: AppColors.primaryTint,
                               borderRadius:
                                   BorderRadius.all(Radius.circular(999)),
@@ -436,7 +424,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                         child: Container(
                           height: 4,
                           width: double.infinity,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             gradient:
                                 LinearGradient(colors: AppColors.primaryGradient),
                             color: AppColors.surfaceContainer,
@@ -475,7 +463,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 if (isDetectingLocation) ...[
-                                  const SizedBox(
+                                  SizedBox(
                                     width: 18,
                                     height: 18,
                                     child: CircularProgressIndicator(
@@ -485,7 +473,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                                     ),
                                   ),
                                 ] else
-                                  const Icon(
+                                  Icon(
                                     Icons.my_location,
                                     size: 20,
                                     color: AppColors.primary,
@@ -513,7 +501,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                     // Divider
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Divider(
                             height: 1,
                             thickness: 1,
@@ -529,7 +517,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                                 color: AppColors.onSurfaceVariant),
                           ),
                         ),
-                        const Expanded(
+                        Expanded(
                           child: Divider(
                             height: 1,
                             thickness: 1,
@@ -556,7 +544,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                       const SizedBox(height: 8),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(2),
-                        child: const LinearProgressIndicator(
+                        child: LinearProgressIndicator(
                           minHeight: 2,
                           backgroundColor: AppColors.surfaceContainer,
                           valueColor:
@@ -575,7 +563,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                           border: Border.all(color: AppColors.outlineVariant),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.06),
+                              color: AppColors.onSurface.withValues(alpha: 0.06),
                               blurRadius: 14,
                               offset: const Offset(0, 4),
                             ),
@@ -603,7 +591,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                                             <AddressSuggestion>[];
                                       });
                                     },
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.close_rounded,
                                       size: 16,
                                       color: AppColors.onSurfaceVariant,
@@ -612,13 +600,13 @@ class _SignUpPage1State extends State<SignUpPage1> {
                                 ],
                               ),
                             ),
-                            const Divider(
+                            Divider(
                                 height: 1, color: AppColors.outlineVariant),
                             ListView.separated(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               itemCount: _addressSuggestions.length,
-                              separatorBuilder: (_, __) => const Divider(
+                              separatorBuilder: (_, __) => Divider(
                                   height: 1, color: AppColors.outlineVariant),
                               itemBuilder: (BuildContext context, int index) {
                                 final AddressSuggestion suggestion =
@@ -627,7 +615,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                                   dense: true,
                                   contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 14.0, vertical: 2.0),
-                                  leading: const Icon(
+                                  leading: Icon(
                                     Icons.location_on_outlined,
                                     size: 20,
                                     color: AppColors.primary,
@@ -715,7 +703,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.check_circle_rounded,
+                            Icon(Icons.check_circle_rounded,
                                 size: 16, color: AppColors.primary),
                             const SizedBox(width: 8),
                             Expanded(
@@ -749,19 +737,19 @@ class _SignUpPage1State extends State<SignUpPage1> {
 
                                 if (street.isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text(
                                           'Please enter your street address'),
-                                      backgroundColor: Colors.redAccent,
+                                      backgroundColor: AppColors.error,
                                     ),
                                   );
                                   return;
                                 }
                                 if (city.isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text('Please enter your city'),
-                                      backgroundColor: Colors.redAccent,
+                                      backgroundColor: AppColors.error,
                                     ),
                                   );
                                   return;
@@ -819,11 +807,11 @@ class _SignUpPage1State extends State<SignUpPage1> {
                                             content: Text(
                                               data["message"] ??
                                                   'Pickup address updated successfully!',
-                                              style: GoogleFonts.dmSans(
-                                                  fontWeight: FontWeight.w600),
+                                              style: FoamText.labelLg(
+                                                  color: AppColors.onPrimary),
                                             ),
                                             backgroundColor:
-                                                const Color(0xFF10B981),
+                                                AppColors.primary,
                                             behavior:
                                                 SnackBarBehavior.floating,
                                             shape: RoundedRectangleBorder(
@@ -842,11 +830,11 @@ class _SignUpPage1State extends State<SignUpPage1> {
                                             content: Text(
                                               data["error"] ??
                                                   'Could not save address. Please try again.',
-                                              style: GoogleFonts.dmSans(
-                                                  fontWeight: FontWeight.w600),
+                                              style: FoamText.labelLg(
+                                                  color: AppColors.onPrimary),
                                             ),
                                             backgroundColor:
-                                                const Color(0xFFEF4444),
+                                                AppColors.error,
                                             behavior:
                                                 SnackBarBehavior.floating,
                                             shape: RoundedRectangleBorder(
@@ -863,8 +851,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
                                           .showSnackBar(
                                         SnackBar(
                                           content: Text('Network error: $e'),
-                                          backgroundColor:
-                                              const Color(0xFFEF4444),
+                                          backgroundColor: AppColors.error,
                                           behavior:
                                               SnackBarBehavior.floating,
                                         ),
@@ -902,27 +889,27 @@ class _SignUpPage1State extends State<SignUpPage1> {
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: FoamRadius.allMd,
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               colors: AppColors.primaryGradient,
                             ),
                           ),
                           child: Center(
                             child: loading
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 24,
                                     height: 24,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2.5,
                                       valueColor: AlwaysStoppedAnimation<Color>(
-                                          Colors.white),
+                                          AppColors.onPrimary),
                                     ),
                                   )
                                 : Text(
                                     widget.isFromProfile
                                         ? 'Save Pickup Address'
                                         : 'Complete Registration',
-                                    style:
-                                        FoamText.labelLg(color: Colors.white),
+                                    style: FoamText.labelLg(
+                                        color: AppColors.onPrimary),
                                   ),
                           ),
                         ),
@@ -936,6 +923,7 @@ class _SignUpPage1State extends State<SignUpPage1> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

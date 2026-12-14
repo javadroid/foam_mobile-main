@@ -4,7 +4,7 @@ import 'package:foam_mobile/feature/vendor/models/vendor_models.dart';
 import 'package:foam_mobile/feature/vendor/store_setup/vendor_pricing_items_screen.dart';
 import 'package:foam_mobile/feature/vendor/store_setup/vendor_review_live_screen.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class VendorPricingServiceScreen extends StatelessWidget {
@@ -27,12 +27,12 @@ class VendorPricingServiceScreen extends StatelessWidget {
     final dryCleaningCount = dryCleaningPrices.length;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: VendorColors.textMain),
+          icon: Icon(Icons.arrow_back, color: VendorColors.textMain),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -44,29 +44,17 @@ class VendorPricingServiceScreen extends StatelessWidget {
             children: [
               Text(
                 'Set prices',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.primary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: FoamText.labelLg(color: VendorColors.primary),
               ),
               const SizedBox(height: 4),
               Text(
                 storeName,
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMain,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
+                style: FoamText.headlineLg(color: VendorColors.textMain),
               ),
               const SizedBox(height: 6),
               Text(
                 'Which service are you pricing?',
-                style: GoogleFonts.dmSans(
-                  color: VendorColors.textMuted,
-                  fontSize: 15,
-                ),
+                style: FoamText.titleMd(color: VendorColors.textMuted),
               ),
               const SizedBox(height: 28),
 
@@ -129,16 +117,14 @@ class VendorPricingServiceScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline,
+                    Icon(Icons.info_outline,
                         size: 18, color: VendorColors.textMuted),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Prices apply to this store only. Your other stores keep their own prices.',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12,
-                          color: VendorColors.textMuted,
-                        ),
+                        style: FoamText.bodyMd(
+                            color: VendorColors.textMuted),
                       ),
                     ),
                   ],
@@ -179,7 +165,7 @@ class VendorPricingServiceScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isConfigured ? VendorColors.primary : VendorColors.border,
@@ -187,7 +173,7 @@ class VendorPricingServiceScreen extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
+              color: AppColors.onSurface.withValues(alpha: 0.02),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -221,35 +207,26 @@ class VendorPricingServiceScreen extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.dmSans(
-                      color: VendorColors.textMain,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16,
-                    ),
+                    style: FoamText.titleLg(color: VendorColors.textMain),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: GoogleFonts.dmSans(
-                      color: VendorColors.textMuted,
-                      fontSize: 13,
-                    ),
+                    style: FoamText.labelLg(color: VendorColors.textMuted),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     statusText,
-                    style: GoogleFonts.dmSans(
+                    style: FoamText.bodyMd(
                       color: isConfigured
                           ? VendorColors.primary
                           : VendorColors.textMuted,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right,
               color: VendorColors.border,
               size: 24,
@@ -271,20 +248,20 @@ class VendorPricingServiceScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
+          color: AppColors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFCBD5E1), width: 1.0),
+          border: Border.all(color: AppColors.outlineVariant, width: 1.0),
         ),
         child: Row(
           children: [
             Container(
               width: 40,
               height: 40,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE0F2FE),
+              decoration: BoxDecoration(
+                color: AppColors.primaryTint,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.copy_all_rounded,
                 color: VendorColors.primary,
                 size: 20,
@@ -297,24 +274,18 @@ class VendorPricingServiceScreen extends StatelessWidget {
                 children: [
                   Text(
                     'Copy pricing from another branch',
-                    style: GoogleFonts.dmSans(
-                      color: VendorColors.textMain,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14.5,
-                    ),
+                    style: FoamText.titleMd(color: VendorColors.textMain),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'Quickly duplicate items & prices from another branch',
-                    style: GoogleFonts.dmSans(
-                      color: VendorColors.textMuted,
-                      fontSize: 12,
-                    ),
+                    style: FoamText.bodyMd(
+                        color: VendorColors.textMuted),
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right,
               color: VendorColors.textMuted,
               size: 20,
@@ -341,7 +312,7 @@ class VendorPricingServiceScreen extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -364,7 +335,7 @@ class VendorPricingServiceScreen extends StatelessWidget {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE2E8F0),
+                        color: AppColors.outlineVariant,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -375,10 +346,10 @@ class VendorPricingServiceScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE5F7F8),
+                          color: AppColors.primaryTint,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.copy_rounded,
+                        child: Icon(Icons.copy_rounded,
                             color: VendorColors.primary, size: 20),
                       ),
                       const SizedBox(width: 10),
@@ -388,16 +359,13 @@ class VendorPricingServiceScreen extends StatelessWidget {
                           children: [
                             Text(
                               'Copy Pricing to ${currentStore.name}',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: VendorColors.textMain,
-                              ),
+                              style: FoamText.titleLg(
+                                  color: VendorColors.textMain),
                             ),
                             Text(
                               'Select source branch and services to copy',
-                              style: GoogleFonts.dmSans(
-                                  fontSize: 12, color: VendorColors.textMuted),
+                              style: FoamText.bodyMd(
+                                  color: VendorColors.textMuted),
                             ),
                           ],
                         ),
@@ -407,10 +375,7 @@ class VendorPricingServiceScreen extends StatelessWidget {
                   const SizedBox(height: 18),
                   Text(
                     'Source branch',
-                    style: GoogleFonts.dmSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: VendorColors.textMain),
+                    style: FoamText.labelLg(color: VendorColors.textMain),
                   ),
                   const SizedBox(height: 8),
                   ...otherStores.map((s) {
@@ -425,13 +390,13 @@ class VendorPricingServiceScreen extends StatelessWidget {
                             horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFFF0FDF4)
-                              : const Color(0xFFF8FAFC),
+                              ? AppColors.primaryTint
+                              : AppColors.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: isSelected
-                                ? const Color(0xFF16A34A)
-                                : const Color(0xFFE2E8F0),
+                                ? AppColors.primary
+                                : AppColors.outlineVariant,
                             width: isSelected ? 1.5 : 1.0,
                           ),
                         ),
@@ -442,7 +407,7 @@ class VendorPricingServiceScreen extends StatelessWidget {
                                   ? Icons.radio_button_checked
                                   : Icons.radio_button_off,
                               color: isSelected
-                                  ? const Color(0xFF16A34A)
+                                  ? AppColors.primary
                                   : VendorColors.textMuted,
                               size: 18,
                             ),
@@ -450,11 +415,8 @@ class VendorPricingServiceScreen extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 s.name,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: VendorColors.textMain,
-                                ),
+                                style: FoamText.titleMd(
+                                    color: VendorColors.textMain),
                               ),
                             ),
                           ],
@@ -465,10 +427,7 @@ class VendorPricingServiceScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     'Services to copy',
-                    style: GoogleFonts.dmSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: VendorColors.textMain),
+                    style: FoamText.labelLg(color: VendorColors.textMain),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -480,17 +439,14 @@ class VendorPricingServiceScreen extends StatelessWidget {
                         label: Text(opt),
                         selected: isSelected,
                         selectedColor: VendorColors.primary,
-                        labelStyle: GoogleFonts.dmSans(
+                        labelStyle: FoamText.bodyMd(
                           color:
-                              isSelected ? Colors.white : VendorColors.textMain,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12.5,
+                              isSelected ? AppColors.onPrimary : VendorColors.textMain,
                         ),
-                        backgroundColor: const Color(0xFFF1F5F9),
+                        backgroundColor: AppColors.surfaceContainerLow,
                         onSelected: (val) {
-                          if (val) {
-                            setModalState(() => selectedServiceOption = opt);
-                          }
+                          setModalState(() =>
+                              selectedServiceOption = val ? opt : 'All Services');
                         },
                       );
                     }).toList(),
@@ -525,12 +481,11 @@ class VendorPricingServiceScreen extends StatelessWidget {
                                   success
                                       ? 'Pricing successfully copied to ${currentStore.name}!'
                                       : 'Failed to copy pricing. Please ensure source branch has pricing set.',
-                                  style: GoogleFonts.dmSans(
-                                      fontWeight: FontWeight.w600),
+                                  style: FoamText.bodyLg(
+                                      color: AppColors.onPrimary),
                                 ),
-                                backgroundColor: success
-                                    ? const Color(0xFF10B981)
-                                    : const Color(0xFFEF4444),
+                                backgroundColor:
+                                    success ? AppColors.primary : AppColors.error,
                                 behavior: SnackBarBehavior.floating,
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10)),

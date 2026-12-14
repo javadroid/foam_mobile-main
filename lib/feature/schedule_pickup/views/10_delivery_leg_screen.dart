@@ -167,7 +167,7 @@ class _CustomerDeliveryLegScreenState extends State<CustomerDeliveryLegScreen> {
                             child: InkWell(
                               customBorder: const CircleBorder(),
                               onTap: () => Navigator.pop(context),
-                              child: const SizedBox(
+                              child: SizedBox(
                                 width: 32,
                                 height: 32,
                                 child: Icon(Icons.arrow_back_rounded,
@@ -226,7 +226,7 @@ class _CustomerDeliveryLegScreenState extends State<CustomerDeliveryLegScreen> {
               offset: const Offset(0, -16),
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLowest,
                   borderRadius: BorderRadius.vertical(
                       top: Radius.circular(FoamRadius.sheet)),
@@ -300,7 +300,7 @@ class _CustomerDeliveryLegScreenState extends State<CustomerDeliveryLegScreen> {
                             Container(
                               width: 40,
                               height: 40,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,
                               ),
@@ -326,7 +326,7 @@ class _CustomerDeliveryLegScreenState extends State<CustomerDeliveryLegScreen> {
                                   const SizedBox(height: 4),
                                   Row(
                                     children: [
-                                      const Icon(Icons.star_rounded,
+                                      Icon(Icons.star_rounded,
                                           size: 14, color: AppColors.primary),
                                       const SizedBox(width: 4),
                                       Text(
@@ -430,7 +430,7 @@ class _CustomerDeliveryLegScreenState extends State<CustomerDeliveryLegScreen> {
                             Navigator.pushNamed(
                                 context, CustomerDeliveredScreen.id);
                           },
-                          icon: const Icon(Icons.check_circle_rounded,
+                          icon: Icon(Icons.check_circle_rounded,
                               color: AppColors.primary, size: 18),
                           label: Text(
                             'Mark as Delivered',
@@ -453,7 +453,7 @@ class _CustomerDeliveryLegScreenState extends State<CustomerDeliveryLegScreen> {
     return Container(
       width: 32,
       height: 32,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         shape: BoxShape.circle,
       ),
@@ -473,9 +473,9 @@ class _CustomerDeliveryLegScreenState extends State<CustomerDeliveryLegScreen> {
       marker = Container(
         width: 24,
         height: 24,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
             color: AppColors.primary, shape: BoxShape.circle),
-        child: const Icon(Icons.check_rounded,
+        child: Icon(Icons.check_rounded,
             size: 16, color: AppColors.onPrimary),
       );
     } else if (isActive) {
@@ -491,7 +491,7 @@ class _CustomerDeliveryLegScreenState extends State<CustomerDeliveryLegScreen> {
           child: Container(
             width: 8,
             height: 8,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
                 color: AppColors.primary, shape: BoxShape.circle),
           ),
         ),

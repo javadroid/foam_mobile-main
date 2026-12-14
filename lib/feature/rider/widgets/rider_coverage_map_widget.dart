@@ -504,7 +504,7 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           _isLocating
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 16,
                                   height: 16,
                                   child: CircularProgressIndicator(
@@ -512,7 +512,7 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
                                     color: AppColors.primary,
                                   ),
                                 )
-                              : const Icon(Icons.my_location, size: 16, color: AppColors.primary),
+                              : Icon(Icons.my_location, size: 16, color: AppColors.primary),
                           const SizedBox(width: 6),
                           Text(
                             'My Location',
@@ -538,7 +538,7 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.radar, size: 14, color: AppColors.aquaMist),
+                      Icon(Icons.radar, size: 14, color: AppColors.aquaMist),
                       const SizedBox(width: 6),
                       Text(
                         'Center: ${_center.latitude.toStringAsFixed(4)}, ${_center.longitude.toStringAsFixed(4)}',
@@ -571,7 +571,7 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.route, size: 18, color: AppColors.primary),
+                        Icon(Icons.route, size: 18, color: AppColors.primary),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
@@ -659,7 +659,7 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.check_circle, size: 18, color: AppColors.primary),
+              Icon(Icons.check_circle, size: 18, color: AppColors.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -701,7 +701,7 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
       height: 54,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: AppColors.primaryGradient),
+          gradient: LinearGradient(colors: AppColors.primaryGradient),
           borderRadius: FoamRadius.allMd,
         ),
         child: Material(
@@ -711,7 +711,7 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
             onTap: _isSaving ? null : _handleSave,
             child: Center(
               child: _isSaving
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
@@ -765,10 +765,10 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
           decoration: InputDecoration(
             hintText: 'Search a location, area or address...',
             hintStyle: FoamText.bodyMd(),
-            prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.onSurfaceVariant),
+            prefixIcon: Icon(Icons.search, size: 20, color: AppColors.onSurfaceVariant),
             prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
             suffixIcon: _isSearchingSuggestions
-                ? const Padding(
+                ? Padding(
                     padding: EdgeInsets.all(14),
                     child: SizedBox(
                       width: 16,
@@ -781,7 +781,7 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
                   )
                 : (_searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.close, size: 18, color: AppColors.onSurfaceVariant),
+                        icon: Icon(Icons.close, size: 18, color: AppColors.onSurfaceVariant),
                         onPressed: _clearSearch,
                         tooltip: 'Clear search',
                       )
@@ -809,12 +809,12 @@ class _RiderCoverageMapWidgetState extends State<RiderCoverageMapWidget> {
               padding: EdgeInsets.zero,
               itemCount: _addressSuggestions.length,
               separatorBuilder: (_, __) =>
-                  const Divider(height: 1, color: AppColors.outlineVariant),
+                  Divider(height: 1, color: AppColors.outlineVariant),
               itemBuilder: (context, index) {
                 final AddressSuggestion suggestion = _addressSuggestions[index];
                 return ListTile(
                   dense: true,
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.location_on_outlined,
                     size: 18,
                     color: AppColors.primary,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Standard shimmer skeleton loading component for the Foam app.
@@ -15,8 +16,8 @@ class AppSkeletonLoader extends StatelessWidget {
     this.highlightColor,
   });
 
-  static const Color defaultBase = Color(0xFFF1F5F9); // Slate-100
-  static const Color defaultHighlight = Color(0xFFE2E8F0); // Slate-200
+  static Color get defaultBase => AppColors.surfaceContainerHigh;
+  static Color get defaultHighlight => AppColors.surfaceContainerLow;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,7 @@ class AppSkeletonLoader extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: color ?? Colors.white,
+        color: color ?? AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
     );
@@ -50,7 +51,7 @@ class AppSkeletonLoader extends StatelessWidget {
       width: radius * 2,
       height: radius * 2,
       decoration: BoxDecoration(
-        color: color ?? Colors.white,
+        color: color ?? AppColors.surfaceContainerLowest,
         shape: BoxShape.circle,
       ),
     );
@@ -63,9 +64,9 @@ class AppSkeletonLoader extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: AppColors.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,9 +107,9 @@ class AppSkeletonLoader extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: AppColors.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,7 +124,7 @@ class AppSkeletonLoader extends StatelessWidget {
             const SizedBox(height: 8),
             box(width: 220, height: 14, borderRadius: 4),
             const SizedBox(height: 14),
-            const Divider(color: Color(0xFFE2E8F0), height: 1),
+            Divider(color: AppColors.outlineVariant, height: 1),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -172,9 +173,9 @@ class AppSkeletonLoader extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         margin: const EdgeInsets.only(bottom: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE4E4E4), width: 0.8),
+          border: Border.all(color: AppColors.outlineVariant, width: 0.8),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,9 +238,9 @@ class AppSkeletonLoader extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: AppColors.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

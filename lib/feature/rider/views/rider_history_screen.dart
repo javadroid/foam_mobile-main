@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
 import 'package:foam_mobile/feature/rider/models/rider_models.dart';
+import 'package:foam_mobile/utils/values.dart';
 
 class RiderHistoryScreen extends StatefulWidget {
   static const String id = '/rider/history';
-  const RiderHistoryScreen({super.key});
+
+  /// When true the screen is rendered inside the rider shell (bottom nav),
+  /// so it hides its own back button.
+  final bool embedded;
+
+  const RiderHistoryScreen({super.key, this.embedded = false});
 
   @override
   State<RiderHistoryScreen> createState() => _RiderHistoryScreenState();
@@ -31,25 +36,24 @@ class _RiderHistoryScreenState extends State<RiderHistoryScreen> {
     final totalEarnings = history.fold<double>(0.0, (sum, item) => sum + item.earnings);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFB),
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: Text(
           'Delivery History',
-          style: GoogleFonts.dmSans(
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF212828),
-          ),
+          style: FoamText.titleLg(),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceContainerLowest,
         elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF212828)),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: widget.embedded
+            ? null
+            : IconButton(
+                icon: Icon(Icons.arrow_back, color: AppColors.onSurface),
+                onPressed: () => Navigator.pop(context),
+              ),
       ),
       body: SafeArea(
         child: RefreshIndicator(
-          color: const Color(0xFF00AABC),
+          color: AppColors.primary,
           onRefresh: () async => provider.fetchHistory(),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -65,7 +69,7 @@ class _RiderHistoryScreenState extends State<RiderHistoryScreen> {
                         title: 'Total Deliveries',
                         value: '${history.length}',
                         icon: Icons.check_circle_outline,
-                        color: const Color(0xFF21CAAD),
+                        color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -74,7 +78,7 @@ class _RiderHistoryScreenState extends State<RiderHistoryScreen> {
                         title: 'Total Earnings',
                         value: '₦${currencyFormatter.format(totalEarnings)}',
                         icon: Icons.payments_outlined,
-                        color: const Color(0xFF00AABC),
+                        color: AppColors.primary,
                       ),
                     ),
                   ],
@@ -83,19 +87,15 @@ class _RiderHistoryScreenState extends State<RiderHistoryScreen> {
 
                 Text(
                   'Completed Rides',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                    color: const Color(0xFF212828),
-                  ),
+                  style: FoamText.titleLg(),
                 ),
                 const SizedBox(height: 12),
 
                 if (provider.isLoading && history.isEmpty)
-                  const Center(
+                  Center(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 40),
-                      child: CircularProgressIndicator(color: Color(0xFF00AABC)),
+                      padding: const EdgeInsets.symmetric(vertical: 40),
+                      child: CircularProgressIndicator(color: AppColors.primary),
                     ),
                   )
                 else if (history.isEmpty)
@@ -121,9 +121,9 @@ class _RiderHistoryScreenState extends State<RiderHistoryScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
+        border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,16 +132,12 @@ class _RiderHistoryScreenState extends State<RiderHistoryScreen> {
           const SizedBox(height: 10),
           Text(
             value,
-            style: GoogleFonts.dmSans(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF212828),
-            ),
+            style: FoamText.titleLg(),
           ),
           const SizedBox(height: 2),
           Text(
             title,
-            style: GoogleFonts.dmSans(fontSize: 12, color: Colors.black54),
+            style: FoamText.bodyMd(),
           ),
         ],
       ),
@@ -159,9 +155,9 @@ class _RiderHistoryScreenState extends State<RiderHistoryScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
+        border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,27 +170,19 @@ class _RiderHistoryScreenState extends State<RiderHistoryScreen> {
                   item.orderNumber,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: const Color(0xFF212828),
-                  ),
+                  style: FoamText.labelLg(),
                 ),
               ),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5FBF7),
+                  color: AppColors.primaryTint,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   '+ ₦${currencyFormatter.format(item.earnings)}',
-                  style: GoogleFonts.dmSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                    color: const Color(0xFF21CAAD),
-                  ),
+                  style: FoamText.labelLg(color: AppColors.primary),
                 ),
               ),
             ],
@@ -202,18 +190,18 @@ class _RiderHistoryScreenState extends State<RiderHistoryScreen> {
           const SizedBox(height: 4),
           Text(
             formattedDate,
-            style: GoogleFonts.dmSans(fontSize: 11, color: Colors.black45),
+            style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
           ),
           const Divider(height: 18),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.storefront_outlined, size: 16, color: Color(0xFF00AABC)),
+              Icon(Icons.storefront_outlined, size: 16, color: AppColors.primary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   '${item.storeName} (${item.pickupAddress})',
-                  style: GoogleFonts.dmSans(fontSize: 12, color: Colors.black87),
+                  style: FoamText.bodyMd(color: AppColors.onSurface),
                 ),
               ),
             ],
@@ -222,12 +210,12 @@ class _RiderHistoryScreenState extends State<RiderHistoryScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.location_on_outlined, size: 16, color: Colors.redAccent),
+              Icon(Icons.location_on_outlined, size: 16, color: AppColors.error),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   item.deliveryAddress,
-                  style: GoogleFonts.dmSans(fontSize: 12, color: Colors.black87),
+                  style: FoamText.bodyMd(color: AppColors.onSurface),
                 ),
               ),
             ],
@@ -235,11 +223,11 @@ class _RiderHistoryScreenState extends State<RiderHistoryScreen> {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.route, size: 14, color: Colors.black45),
+              Icon(Icons.route, size: 14, color: AppColors.onSurfaceVariant),
               const SizedBox(width: 4),
               Text(
                 '${item.distanceKm} km',
-                style: GoogleFonts.dmSans(fontSize: 11, color: Colors.black45),
+                style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
               ),
             ],
           ),
@@ -253,27 +241,23 @@ class _RiderHistoryScreenState extends State<RiderHistoryScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
+        border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Column(
         children: [
-          const Icon(Icons.history_outlined, size: 48, color: Colors.black26),
+          Icon(Icons.history_outlined, size: 48, color: AppColors.onSurfaceVariant),
           const SizedBox(height: 12),
           Text(
             'No Deliveries Yet',
-            style: GoogleFonts.dmSans(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF212828),
-            ),
+            style: FoamText.titleLg(),
           ),
           const SizedBox(height: 6),
           Text(
             'Your completed customer deliveries will appear here with detailed earnings per ride.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.dmSans(fontSize: 13, color: Colors.black54),
+            style: FoamText.bodyMd(),
           ),
         ],
       ),

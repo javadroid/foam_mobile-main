@@ -7,8 +7,8 @@ import 'package:foam_mobile/feature/authentication/view/auth_pages/login_or_regi
 import 'package:foam_mobile/feature/authentication/view/sign_up_pages/sign_up_0.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/click_button.dart';
+import 'package:foam_mobile/widgets/foam_back_scope.dart';
 import 'package:foam_mobile/widgets/partner_selection_modal.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:foam_mobile/theme/theme_main_provider.dart';
@@ -56,20 +56,19 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
   @override
   Widget build(BuildContext context) {
     var mainProvider = Provider.of<ThemeProvider>(context, listen: true);
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    return FoamBackScope(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: Container(
           height: mainProvider.height,
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: const Alignment(0, 0),
-              end: const Alignment(0, 0.9),
-              colors: [
-                ...AppColors.gradientColor,
-              ],
+              begin: Alignment(0, 0),
+              end: Alignment(0, 0.9),
+              colors: [AppColors.primaryTint, AppColors.surface],
             ),
-            borderRadius: const BorderRadius.vertical(
+            borderRadius: BorderRadius.vertical(
               top: Radius.circular(5),
             ),
           ),
@@ -123,10 +122,7 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                 children: [
                   Text(
                     'Schedule your pickup today',
-                    style: GoogleFonts.dmSans(
-                      color: AppColors.blackAccentColor,
-                      fontSize: 16,
-                    ),
+                    style: FoamText.bodyLg(),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -135,8 +131,8 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                       Expanded(
                         child: ClickButton(
                           text: 'Sign me up!',
-                          textColor: Colors.white,
-                          color: AppColors.secondaryBackgroundColor,
+                          textColor: AppColors.onPrimary,
+                          color: AppColors.primary,
                           fontSize: 16.0,
                           onPressed: () =>
                               Navigator.of(context, rootNavigator: true)
@@ -157,12 +153,9 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: Text(
                         'Log in with your existing account',
-                        style: GoogleFonts.dmSans(
-                          color: AppColors.blackAccentColor,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          decoration: TextDecoration.underline,
-                        ),
+                        style: FoamText.labelLg(
+                          color: AppColors.primary,
+                        ).copyWith(decoration: TextDecoration.underline),
                       ),
                     ),
                   ),
@@ -173,12 +166,9 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: Text(
                         'Partner with us',
-                        style: GoogleFonts.dmSans(
-                          color: AppColors.blackAccentColor,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          decoration: TextDecoration.underline,
-                        ),
+                        style: FoamText.labelLg(
+                          color: AppColors.primary,
+                        ).copyWith(decoration: TextDecoration.underline),
                       ),
                     ),
                   ),
@@ -188,6 +178,7 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

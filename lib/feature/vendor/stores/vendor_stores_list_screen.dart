@@ -3,9 +3,9 @@ import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
 import 'package:foam_mobile/feature/vendor/store_setup/vendor_store_details_screen.dart';
 import 'package:foam_mobile/feature/vendor/stores/vendor_manage_store_screen.dart';
 import 'package:foam_mobile/feature/vendor/widgets/vendor_ui_components.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/app_skeleton_loader.dart';
 import 'package:foam_mobile/widgets/safe_network_image.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 class VendorStoresListScreen extends StatelessWidget {
@@ -18,36 +18,28 @@ class VendorStoresListScreen extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Row(
           children: [
-            const Icon(Icons.info_outline, color: Color(0xFFEF4444)),
+            Icon(Icons.info_outline, color: AppColors.error),
             const SizedBox(width: 8),
             Text(
               'Store Limit Reached',
-              style: GoogleFonts.dmSans(
-                fontWeight: FontWeight.w800,
-                fontSize: 18,
-                color: VendorColors.textMain,
-              ),
+              style: FoamText.titleLg(color: AppColors.onSurface),
             ),
           ],
         ),
         content: Text(
           'You have reached your limit of $maxStores stores (default limit is 10). To add more branches, please contact the administrator to adjust your capacity.',
-          style: GoogleFonts.dmSans(
-            fontSize: 14,
-            color: const Color(0xFF475569),
-            height: 1.4,
-          ),
+          style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
         ),
         actions: [
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: VendorColors.primary,
+              backgroundColor: AppColors.primary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               'Understood',
-              style: GoogleFonts.dmSans(fontWeight: FontWeight.w700, color: Colors.white),
+              style: FoamText.titleMd(color: AppColors.onPrimary),
             ),
           ),
         ],
@@ -63,28 +55,20 @@ class VendorStoresListScreen extends StatelessWidget {
     final bool canAdd = provider.canAddStore;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceContainerLowest,
         elevation: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Stores & Branches',
-              style: GoogleFonts.dmSans(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: VendorColors.textMain,
-              ),
+              style: FoamText.headlineMd(color: AppColors.onSurface),
             ),
             Text(
               '${stores.length} of $maxStores allowed · Admin managed',
-              style: GoogleFonts.dmSans(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: VendorColors.textMuted,
-              ),
+              style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
             ),
           ],
         ),
@@ -95,14 +79,11 @@ class VendorStoresListScreen extends StatelessWidget {
               icon: const Icon(Icons.add, size: 16),
               label: Text(
                 'Add Branch',
-                style: GoogleFonts.dmSans(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
+                style: FoamText.labelLg(),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: canAdd ? VendorColors.primary : const Color(0xFF94A3B8),
-                foregroundColor: Colors.white,
+                backgroundColor: canAdd ? AppColors.primary : AppColors.onSurfaceVariant,
+                foregroundColor: AppColors.onPrimary,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -126,7 +107,7 @@ class VendorStoresListScreen extends StatelessWidget {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () => provider.fetchStores(),
-          color: VendorColors.primary,
+          color: AppColors.primary,
           child: provider.isLoading && stores.isEmpty
               ? AppSkeletonLoader.list(
                   count: 3,
@@ -141,42 +122,34 @@ class VendorStoresListScreen extends StatelessWidget {
                           children: [
                             Container(
                               padding: const EdgeInsets.all(20),
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFEFF6FF),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryTint,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.storefront_outlined,
                                 size: 52,
-                                color: VendorColors.primary,
+                                color: AppColors.primary,
                               ),
                             ),
                             const SizedBox(height: 18),
                             Text(
                               'No Store Branches Yet',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w800,
-                                color: VendorColors.textMain,
-                              ),
+                              style: FoamText.headlineMd(color: AppColors.onSurface),
                             ),
                             const SizedBox(height: 8),
                             Text(
                               'Add up to $maxStores physical store branches for your laundry business.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 14,
-                                color: VendorColors.textMuted,
-                                height: 1.4,
-                              ),
+                              style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
                             ),
                             const SizedBox(height: 24),
                             ElevatedButton.icon(
                               icon: const Icon(Icons.add),
                               label: const Text('Add First Branch'),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: VendorColors.primary,
-                                foregroundColor: Colors.white,
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: AppColors.onPrimary,
                                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
@@ -203,12 +176,12 @@ class VendorStoresListScreen extends StatelessWidget {
                         return Container(
                           margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.surfaceContainerLowest,
                             borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            border: Border.all(color: AppColors.outlineVariant),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.03),
+                                color: AppColors.onSurface.withValues(alpha: 0.03),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -227,7 +200,7 @@ class VendorStoresListScreen extends StatelessWidget {
                                       child: Container(
                                         width: 58,
                                         height: 58,
-                                        color: const Color(0xFFF1F5F9),
+                                        color: AppColors.surfaceContainerLow,
                                         child: hasPhoto
                                             ? SafeNetworkImage(
                                                 imageUrl: store.photoUrl,
@@ -235,15 +208,15 @@ class VendorStoresListScreen extends StatelessWidget {
                                                 height: 58,
                                                 fit: BoxFit.cover,
                                                 borderRadius: BorderRadius.circular(12),
-                                                fallbackBuilder: (_) => const Icon(
+                                                fallbackBuilder: (_) => Icon(
                                                   Icons.storefront,
-                                                  color: VendorColors.primary,
+                                                  color: AppColors.primary,
                                                   size: 28,
                                                 ),
                                               )
-                                            : const Icon(
+                                            : Icon(
                                                 Icons.storefront,
-                                                color: VendorColors.primary,
+                                                color: AppColors.primary,
                                                 size: 28,
                                               ),
                                       ),
@@ -260,10 +233,8 @@ class VendorStoresListScreen extends StatelessWidget {
                                               Expanded(
                                                 child: Text(
                                                   store.name,
-                                                  style: GoogleFonts.dmSans(
-                                                    fontWeight: FontWeight.w800,
-                                                    fontSize: 16.5,
-                                                    color: VendorColors.textMain,
+                                                  style: FoamText.titleLg(
+                                                    color: AppColors.onSurface,
                                                   ),
                                                   maxLines: 1,
                                                   overflow: TextOverflow.ellipsis,
@@ -279,26 +250,24 @@ class VendorStoresListScreen extends StatelessWidget {
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 7, vertical: 2.5),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFFF0FDF4),
+                                              color: AppColors.primaryTint,
                                               borderRadius:
                                                   BorderRadius.circular(10),
                                               border: Border.all(
-                                                  color: const Color(0xFFDCFCE7)),
+                                                  color: AppColors.outlineVariant),
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                const Icon(
+                                                Icon(
                                                     Icons.check_circle_rounded,
                                                     size: 11,
-                                                    color: Color(0xFF16A34A)),
+                                                    color: AppColors.primary),
                                                 const SizedBox(width: 3.5),
                                                 Text(
                                                   'Verified Partner',
-                                                  style: GoogleFonts.dmSans(
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.w700,
-                                                    color: const Color(0xFF15803D),
+                                                  style: FoamText.labelMd(
+                                                    color: AppColors.primary,
                                                   ),
                                                 ),
                                               ],
@@ -307,17 +276,16 @@ class VendorStoresListScreen extends StatelessWidget {
                                           const SizedBox(height: 5),
                                           Row(
                                             children: [
-                                              const Icon(
+                                              Icon(
                                                   Icons.location_on_outlined,
                                                   size: 14,
-                                                  color: VendorColors.textMuted),
+                                                  color: AppColors.onSurfaceVariant),
                                               const SizedBox(width: 4),
                                               Expanded(
                                                 child: Text(
                                                   store.address,
-                                                  style: GoogleFonts.dmSans(
-                                                    fontSize: 12.5,
-                                                    color: VendorColors.textMuted,
+                                                  style: FoamText.bodyMd(
+                                                    color: AppColors.onSurfaceVariant,
                                                   ),
                                                   maxLines: 1,
                                                   overflow:
@@ -329,20 +297,17 @@ class VendorStoresListScreen extends StatelessWidget {
                                           const SizedBox(height: 4),
                                           Row(
                                             children: [
-                                              const Icon(Icons.access_time,
+                                              Icon(Icons.access_time,
                                                   size: 13,
-                                                  color: VendorColors.textMuted),
+                                                  color: AppColors.onSurfaceVariant),
                                               const SizedBox(width: 4),
                                               Flexible(
                                                 child: Text(
                                                   store.hoursMonFri.isNotEmpty
                                                       ? store.hoursMonFri
                                                       : '8:00 AM – 6:00 PM',
-                                                  style: GoogleFonts.dmSans(
-                                                    fontSize: 11.5,
-                                                    color:
-                                                        const Color(0xFF64748B),
-                                                    fontWeight: FontWeight.w500,
+                                                  style: FoamText.labelMd(
+                                                    color: AppColors.onSurfaceVariant,
                                                   ),
                                                   maxLines: 1,
                                                   overflow:
@@ -352,12 +317,10 @@ class VendorStoresListScreen extends StatelessWidget {
                                               const SizedBox(width: 8),
                                               Text(
                                                 '· ${store.itemsPricedCount} prices set',
-                                                style: GoogleFonts.dmSans(
-                                                  fontSize: 11.5,
-                                                  fontWeight: FontWeight.w600,
+                                                style: FoamText.labelMd(
                                                   color: store.itemsPricedCount > 0
-                                                      ? const Color(0xFF0284C7)
-                                                      : const Color(0xFFEF4444),
+                                                      ? AppColors.primary
+                                                      : AppColors.error,
                                                 ),
                                               ),
                                             ],
@@ -368,7 +331,7 @@ class VendorStoresListScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                              Divider(height: 1, color: AppColors.surfaceContainerLow),
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
                                 child: Row(
@@ -378,14 +341,11 @@ class VendorStoresListScreen extends StatelessWidget {
                                         icon: const Icon(Icons.edit_location_alt_outlined, size: 16),
                                         label: Text(
                                           'Edit Store Profile',
-                                          style: GoogleFonts.dmSans(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 12.5,
-                                          ),
+                                          style: FoamText.labelLg(),
                                         ),
                                         style: OutlinedButton.styleFrom(
-                                          foregroundColor: VendorColors.textMain,
-                                          side: const BorderSide(color: Color(0xFFCBD5E1)),
+                                          foregroundColor: AppColors.onSurface,
+                                          side: BorderSide(color: AppColors.outlineVariant),
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(10),
                                           ),
@@ -407,14 +367,11 @@ class VendorStoresListScreen extends StatelessWidget {
                                         icon: const Icon(Icons.sell_outlined, size: 15),
                                         label: Text(
                                           'Pricing Catalog',
-                                          style: GoogleFonts.dmSans(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 12.5,
-                                          ),
+                                          style: FoamText.labelLg(),
                                         ),
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: VendorColors.primary,
-                                          foregroundColor: Colors.white,
+                                          backgroundColor: AppColors.primary,
+                                          foregroundColor: AppColors.onPrimary,
                                           elevation: 0,
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(10),

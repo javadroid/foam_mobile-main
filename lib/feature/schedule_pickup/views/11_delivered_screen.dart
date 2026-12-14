@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/core/Screens/main_screen.dart';
 import 'package:foam_mobile/feature/schedule_pickup/controller/schedule_pickup_provider.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class CustomerDeliveredScreen extends StatefulWidget {
   static const String id = '/schedule_pickup/delivered';
 
-  const CustomerDeliveredScreen({super.key});
+  /// Optional order context so the screen also works when opened from
+  /// order history for an already delivered order.
+  final String? orderId;
+  final String? orderNumber;
+  final String? storeName;
+
+  const CustomerDeliveredScreen({
+    super.key,
+    this.orderId,
+    this.orderNumber,
+    this.storeName,
+  });
 
   @override
   State<CustomerDeliveredScreen> createState() =>
@@ -63,8 +74,8 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
               isFilled ? Icons.star_rounded : Icons.star_outline_rounded,
               size: 34,
               color: isFilled
-                  ? const Color(0xFFF59E0B) // Amber star
-                  : const Color(0xFFD1D5DB), // Neutral gray
+                  ? AppColors.tertiary // Amber star
+                  : AppColors.outlineVariant, // Neutral gray
             ),
           ),
         );
@@ -76,17 +87,27 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
   Widget build(BuildContext context) {
     final provider = Provider.of<SchedulePickupProvider>(context);
     final tracking = provider.trackingData;
-    final orderNumber = tracking?.orderNumber ??
+    final orderNumber = widget.orderNumber ??
+        tracking?.orderNumber ??
         (provider.lastCreatedOrder?['orderNumber'] as String? ?? '');
-    final storeName = tracking?.storeName ??
+    final storeName = widget.storeName ??
+        tracking?.storeName ??
         (provider.lastCreatedOrder?['storeName'] as String? ?? 'Laundry Store');
     final rider = tracking?.pickupRider ?? tracking?.deliveryRider;
     final riderName = rider?.name ?? '';
 
     return PopScope(
       canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          MainScreen.id,
+          (route) => false,
+        );
+      },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF9FAFB),
+        backgroundColor: AppColors.surface,
         body: SafeArea(
           child: SingleChildScrollView(
             padding:
@@ -99,15 +120,15 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                 Container(
                   width: 76,
                   height: 76,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF00AABC),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Icons.check_rounded,
                       size: 44,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                     ),
                   ),
                 ),
@@ -116,20 +137,12 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
 
                 Text(
                   'Delivered!',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF212828),
-                  ),
+                  style: FoamText.headlineMd(color: AppColors.onSurface),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'Order #$orderNumber · ${provider.totalBasketCount > 0 ? provider.totalBasketCount : 6} items from $storeName',
-                  style: GoogleFonts.dmSans(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w400,
-                    color: const Color(0xFF5E5E5E),
-                  ),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                   textAlign: TextAlign.center,
                 ),
 
@@ -140,13 +153,13 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(14),
                     border:
-                        Border.all(color: const Color(0xFFE5E7EB), width: 1.0),
+                        Border.all(color: AppColors.outlineVariant, width: 1.0),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.03),
+                        color: AppColors.onSurface.withValues(alpha: 0.03),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -161,21 +174,14 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                           Expanded(
                             child: Text(
                               'How was $storeName?',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF212828),
-                              ),
+                              style: FoamText.titleLg(color: AppColors.onSurface),
                             ),
                           ),
                           if (provider.ratingStore > 0)
                             Text(
                               '${provider.ratingStore}.0 / 5.0',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFFF59E0B),
-                              ),
+                              style: FoamText.labelLg(
+                                  color: AppColors.tertiary),
                             ),
                         ],
                       ),
@@ -187,12 +193,10 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                       const SizedBox(height: 6),
                       Text(
                         _getRatingLabel(provider.ratingStore),
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
+                        style: FoamText.labelMd(
                           color: provider.ratingStore > 0
-                              ? const Color(0xFF00AABC)
-                              : const Color(0xFF9CA3AF),
+                              ? AppColors.primary
+                              : AppColors.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -206,13 +210,13 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(14),
                     border:
-                        Border.all(color: const Color(0xFFE5E7EB), width: 1.0),
+                        Border.all(color: AppColors.outlineVariant, width: 1.0),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.03),
+                        color: AppColors.onSurface.withValues(alpha: 0.03),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -229,21 +233,14 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                               riderName.isNotEmpty
                                   ? 'How was $riderName (Rider)?'
                                   : 'How was your rider?',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF212828),
-                              ),
+                              style: FoamText.titleLg(color: AppColors.onSurface),
                             ),
                           ),
                           if (provider.ratingRider > 0)
                             Text(
                               '${provider.ratingRider}.0 / 5.0',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFFF59E0B),
-                              ),
+                              style: FoamText.labelLg(
+                                  color: AppColors.tertiary),
                             ),
                         ],
                       ),
@@ -255,12 +252,10 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                       const SizedBox(height: 6),
                       Text(
                         _getRatingLabel(provider.ratingRider),
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
+                        style: FoamText.labelMd(
                           color: provider.ratingRider > 0
-                              ? const Color(0xFF00AABC)
-                              : const Color(0xFF9CA3AF),
+                              ? AppColors.primary
+                              : AppColors.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -274,21 +269,17 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(14),
                     border:
-                        Border.all(color: const Color(0xFFE5E7EB), width: 1.0),
+                        Border.all(color: AppColors.outlineVariant, width: 1.0),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Feedback & Comments (optional)',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: const Color(0xFF212828),
-                        ),
+                        style: FoamText.titleMd(color: AppColors.onSurface),
                       ),
                       const SizedBox(height: 8),
                       TextField(
@@ -297,25 +288,23 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                         decoration: InputDecoration(
                           hintText:
                               'Share your experience with the wash quality or delivery...',
-                          hintStyle: GoogleFonts.dmSans(
-                            fontSize: 13,
-                            color: const Color(0xFF9CA3AF),
-                          ),
+                          hintStyle: FoamText.bodyMd(
+                              color: AppColors.onSurfaceVariant),
                           contentPadding: const EdgeInsets.all(12),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide:
-                                const BorderSide(color: Color(0xFFE5E7EB)),
+                            borderSide: BorderSide(
+                                color: AppColors.outlineVariant),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide:
-                                const BorderSide(color: Color(0xFFE5E7EB)),
+                            borderSide: BorderSide(
+                                color: AppColors.outlineVariant),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                             borderSide:
-                                const BorderSide(color: Color(0xFF00AABC)),
+                                BorderSide(color: AppColors.primary),
                           ),
                         ),
                       ),
@@ -330,15 +319,15 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                   width: double.infinity,
                   height: 52,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF00AABC), Color(0xFF22D3EE)],
+                    gradient: LinearGradient(
+                      colors: AppColors.primaryGradient,
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                     ),
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF00AABC).withValues(alpha: 0.3),
+                        color: AppColors.primary.withValues(alpha: 0.3),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -353,7 +342,8 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                       ),
                     ),
                     onPressed: () async {
-                      final orderId = tracking?.orderId ??
+                      final orderId = widget.orderId ??
+                          tracking?.orderId ??
                           (provider.lastCreatedOrder?['id']?.toString() ?? '');
                       if (orderId.isNotEmpty) {
                         await provider.submitReview(
@@ -369,11 +359,10 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                           SnackBar(
                             content: Text(
                               'Thank you for your rating!',
-                              style: GoogleFonts.dmSans(
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: FoamText.titleMd(
+                                  color: AppColors.onPrimary),
                             ),
-                            backgroundColor: const Color(0xFF10B981),
+                            backgroundColor: AppColors.primary,
                           ),
                         );
                         Navigator.pushNamedAndRemoveUntil(
@@ -385,12 +374,8 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                     },
                     child: Text(
                       'Submit Rating',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        letterSpacing: 0.4,
-                      ),
+                      style: FoamText.titleLg(color: AppColors.onPrimary)
+                          .copyWith(letterSpacing: 0.4),
                     ),
                   ),
                 ),
@@ -409,11 +394,8 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                   },
                   child: Text(
                     'Skip for now',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF6B7280),
-                    ),
+                    style: FoamText.bodyLg(
+                        color: AppColors.onSurfaceVariant),
                   ),
                 ),
 
@@ -426,19 +408,16 @@ class _CustomerDeliveredScreenState extends State<CustomerDeliveredScreen> {
                       SnackBar(
                         content: Text(
                           'Support ticket opened. Our team will contact you shortly.',
-                          style: GoogleFonts.dmSans(),
+                          style: FoamText.bodyLg(
+                              color: AppColors.onPrimary),
                         ),
-                        backgroundColor: const Color(0xFF001C1F),
+                        backgroundColor: AppColors.inverseSurface,
                       ),
                     );
                   },
                   child: Text(
                     'Report an issue with this order',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF00AABC),
-                    ),
+                    style: FoamText.labelLg(color: AppColors.primary),
                   ),
                 ),
                 const SizedBox(height: 16),

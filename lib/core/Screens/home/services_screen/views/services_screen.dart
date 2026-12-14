@@ -70,13 +70,13 @@ class _ServicesScreenState extends State<ServicesScreen> {
             child: Container(
               width: 40,
               height: 40,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLow,
                 shape: BoxShape.circle,
               ),
               child: IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back,
                   size: 20,
                   color: AppColors.onSurface,
@@ -123,7 +123,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => Container(
                             color: AppColors.surfaceContainerHigh,
-                            child: const Icon(
+                            child: Icon(
                               Icons.image_outlined,
                               color: AppColors.onSurfaceVariant,
                             ),
@@ -174,7 +174,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 4),
-                                  const Icon(
+                                  Icon(
                                     Icons.arrow_forward,
                                     size: 18,
                                     color: AppColors.primary,

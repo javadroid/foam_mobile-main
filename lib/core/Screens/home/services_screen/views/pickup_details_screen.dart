@@ -122,7 +122,7 @@ class _PickupDetailsScreenState extends State<PickupDetailsScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 15.0),
                       child: ClickButton(
                         text: 'Go to basket',
-                        textColor: Colors.white,
+                        textColor: AppColors.onPrimary,
                         onPressed: () {
                           Navigator.pushAndRemoveUntil(
                             context,

@@ -4,7 +4,6 @@ import 'package:foam_mobile/feature/authentication/controller/social_auth_servic
 import 'package:foam_mobile/feature/authentication/model/sign_up_model.dart';
 import 'package:foam_mobile/feature/authentication/view/auth_pages/login_or_register_page.dart';
 import 'package:foam_mobile/utils/values.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class SignUpPage0 extends StatefulWidget {
   final VoidCallback? onTap;
@@ -54,17 +53,18 @@ class _SignUpPage0State extends State<SignUpPage0> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.error_outline_rounded, color: Colors.white, size: 20),
+            Icon(Icons.error_outline_rounded,
+                color: AppColors.onPrimary, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 message,
-                style: GoogleFonts.dmSans(color: Colors.white, fontSize: 13.5),
+                style: FoamText.labelLg(color: AppColors.onPrimary),
               ),
             ),
           ],
         ),
-        backgroundColor: const Color(0xFFEF4444),
+        backgroundColor: AppColors.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
@@ -204,7 +204,7 @@ class _SignUpPage0State extends State<SignUpPage0> {
                             widthFactor: 0.5,
                             heightFactor: 1,
                             child: Container(
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: AppColors.primaryGradient,
                                 ),
@@ -323,7 +323,7 @@ class _SignUpPage0State extends State<SignUpPage0> {
                       width: double.infinity,
                       height: 54,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: AppColors.primaryGradient,
                         ),
                         borderRadius: FoamRadius.allMd,
@@ -336,19 +336,20 @@ class _SignUpPage0State extends State<SignUpPage0> {
                           onTap: _loading ? null : _handleSignUp,
                           child: Center(
                             child: _loading
-                                ? const SizedBox(
+                                ? SizedBox(
                                     height: 22,
                                     width: 22,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2.4,
                                       valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white,
+                                        AppColors.onPrimary,
                                       ),
                                     ),
                                   )
                                 : Text(
                                     'Continue',
-                                    style: FoamText.labelLg(color: Colors.white),
+                                    style: FoamText.labelLg(
+                                        color: AppColors.onPrimary),
                                   ),
                           ),
                         ),
@@ -360,7 +361,7 @@ class _SignUpPage0State extends State<SignUpPage0> {
                     // Social Section
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Divider(
                             color: AppColors.outlineVariant,
                             thickness: 1,
@@ -375,7 +376,7 @@ class _SignUpPage0State extends State<SignUpPage0> {
                           ),
                         ),
                         const SizedBox(width: 16),
-                        const Expanded(
+                        Expanded(
                           child: Divider(
                             color: AppColors.outlineVariant,
                             thickness: 1,
@@ -455,7 +456,7 @@ class _SignUpPage0State extends State<SignUpPage0> {
           _navigateToLogin();
         }
       },
-      icon: const Icon(
+      icon: Icon(
         Icons.arrow_back,
         color: AppColors.onSurfaceVariant,
         size: 20,
@@ -544,7 +545,7 @@ class _SignUpPage0State extends State<SignUpPage0> {
           height: 52,
           child: Center(
             child: isLoading
-                ? const SizedBox(
+                ? SizedBox(
                     height: 20,
                     width: 20,
                     child: CircularProgressIndicator(

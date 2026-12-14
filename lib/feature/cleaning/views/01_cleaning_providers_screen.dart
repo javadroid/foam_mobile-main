@@ -4,8 +4,7 @@ import 'package:foam_mobile/feature/authentication/controller/provider/authprovi
 import 'package:foam_mobile/feature/cleaning/controller/cleaning_customer_provider.dart';
 import 'package:foam_mobile/feature/cleaning/models/cleaning_models.dart';
 import 'package:foam_mobile/feature/cleaning/views/02_provider_detail_screen.dart';
-import 'package:foam_mobile/feature/cleaning/views/03_request_form_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:foam_mobile/utils/values.dart';
 import 'package:provider/provider.dart';
 
 class CleaningProvidersScreen extends StatefulWidget {
@@ -31,11 +30,25 @@ class _CleaningProvidersScreenState extends State<CleaningProvidersScreen> {
     });
   }
 
-  void _loadInitialLocationAndProviders() {
+  Future<void> _loadInitialLocationAndProviders() async {
     final auth = Provider.of<AuthProvider>(context, listen: false);
     if (auth.addressStreet.isNotEmpty) {
       _currentAddress = auth.addressStreet;
     }
+    // Prefer the device's real location; fall back to the saved profile address
+    // (never to stale hardcoded coordinates, which hide nearby providers).
+    final result = await LocationService.autoDetectLocation();
+    if (result != null && mounted) {
+      _currentAddress = result.formattedAddress;
+      _currentLat = result.latitude;
+      _currentLng = result.longitude;
+      setState(() {});
+    } else if (auth.addressLatitude != null &&
+        auth.addressLongitude != null) {
+      _currentLat = auth.addressLatitude!;
+      _currentLng = auth.addressLongitude!;
+    }
+    if (!mounted) return;
     final cleaningProvider = Provider.of<CleaningCustomerProvider>(context, listen: false);
     cleaningProvider.fetchNearbyProviders(lat: _currentLat, lng: _currentLng);
   }
@@ -71,128 +84,131 @@ class _CleaningProvidersScreenState extends State<CleaningProvidersScreen> {
     final displayedProviders = _getFilteredProviders(provider.providers);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF212828), size: 18),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'House Cleaning',
-          style: GoogleFonts.dmSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF212828),
-          ),
-        ),
-        centerTitle: false,
-      ),
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Column(
           children: [
-            // Location Header Banner
+            // Header
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-              child: InkWell(
-                onTap: _detectLocation,
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF0F3F3),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF00AABC),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Service Location',
-                              style: GoogleFonts.dmSans(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w400,
-                                color: const Color(0xFF5E5E5E),
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              _currentAddress,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFF212828),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.my_location, color: Color(0xFF00AABC), size: 20),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // Filter Chips
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+              padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
               child: Row(
                 children: [
-                  _buildFilterChip('Closest', 'closest'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip('Top Rated', 'rating'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip('Best Price', 'price'),
+                  IconButton(
+                    icon: Icon(AppIcons.back, color: AppColors.onSurface, size: 20),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  Expanded(
+                    child: Text(
+                      'Cleaning providers',
+                      textAlign: TextAlign.center,
+                      style: FoamText.titleLg(color: AppColors.onSurface),
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(AppIcons.filter, color: AppColors.onSurface, size: 22),
+                    onPressed: () => setState(() {
+                      const order = ['closest', 'rating', 'price'];
+                      _selectedFilter =
+                          order[(order.indexOf(_selectedFilter) + 1) % order.length];
+                    }),
+                  ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 8),
+            // Location row
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Row(
+                children: [
+                  InkWell(
+                    onTap: _detectLocation,
+                    borderRadius: FoamRadius.allXl,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainerLow,
+                        borderRadius: FoamRadius.allXl,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(AppIcons.location, color: AppColors.primary, size: 16),
+                          const SizedBox(width: 6),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 190),
+                            child: Text(
+                              _currentAddress,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: FoamText.bodyMd(color: AppColors.onSurface),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: _detectLocation,
+                    child: Text(
+                      'Refresh location',
+                      style: FoamText.labelLg(color: AppColors.primary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Segmented filter
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerLow,
+                  borderRadius: FoamRadius.all,
+                ),
+                child: Row(
+                  children: [
+                    _buildFilterChip('Nearest', 'closest'),
+                    _buildFilterChip('Top rated', 'rating'),
+                    _buildFilterChip('Price', 'price'),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 12),
 
             // Providers List
             Expanded(
               child: provider.isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(color: Color(0xFF00AABC)),
+                  ? Center(
+                      child: CircularProgressIndicator(color: AppColors.primary),
                     )
                   : displayedProviders.isEmpty
                       ? Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.cleaning_services_outlined, size: 64, color: Colors.grey.shade400),
+                              Icon(AppIcons.cleaningService, size: 64, color: AppColors.onSurfaceVariant),
                               const SizedBox(height: 16),
                               Text(
                                 'No cleaning providers found nearby',
-                                style: GoogleFonts.dmSans(fontSize: 16, fontWeight: FontWeight.w600),
+                                style: FoamText.titleLg(color: AppColors.onSurface),
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 'Try expanding your search or selecting another location.',
-                                style: GoogleFonts.dmSans(fontSize: 13, color: Colors.grey),
+                                style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                               ),
                               const SizedBox(height: 16),
                               ElevatedButton(
                                 onPressed: _detectLocation,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF00AABC),
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: AppColors.primary,
+                                  foregroundColor: AppColors.onPrimary,
                                 ),
                                 child: const Text('Refresh Location'),
                               )
@@ -200,7 +216,7 @@ class _CleaningProvidersScreenState extends State<CleaningProvidersScreen> {
                           ),
                         )
                       : RefreshIndicator(
-                          color: const Color(0xFF00AABC),
+                          color: AppColors.primary,
                           onRefresh: () => provider.fetchNearbyProviders(lat: _currentLat, lng: _currentLng),
                           child: ListView.separated(
                             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -221,21 +237,22 @@ class _CleaningProvidersScreenState extends State<CleaningProvidersScreen> {
 
   Widget _buildFilterChip(String label, String value) {
     final isSelected = _selectedFilter == value;
-    return InkWell(
-      onTap: () => setState(() => _selectedFilter = value),
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF00AABC) : const Color(0xFFF1F5F9),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.dmSans(
-            fontSize: 12.5,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? Colors.white : const Color(0xFF475569),
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _selectedFilter = value),
+        borderRadius: FoamRadius.allSm,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.surfaceContainerLowest : Colors.transparent,
+            borderRadius: FoamRadius.allSm,
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: FoamText.labelLg(
+              color: isSelected ? AppColors.onSurface : AppColors.onSurfaceVariant,
+            ),
           ),
         ),
       ),
@@ -250,179 +267,97 @@ class _CleaningProvidersScreenState extends State<CleaningProvidersScreen> {
           arguments: sp.id,
         );
       },
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: FoamRadius.allXl,
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: AppColors.surfaceContainerLowest,
+          borderRadius: FoamRadius.allXl,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: sp.photoUrl != null && sp.photoUrl!.isNotEmpty
-                      ? Image.network(
-                          sp.photoUrl!,
-                          width: 58,
-                          height: 58,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => _buildPlaceholderAvatar(sp.businessName),
-                        )
-                      : _buildPlaceholderAvatar(sp.businessName),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            ClipRRect(
+              borderRadius: FoamRadius.all,
+              child: sp.photoUrl != null && sp.photoUrl!.isNotEmpty
+                  ? Image.network(
+                      sp.photoUrl!,
+                      width: 64,
+                      height: 64,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _buildPlaceholderAvatar(sp.businessName),
+                    )
+                  : _buildPlaceholderAvatar(sp.businessName),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              sp.businessName,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF0F172A),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const Icon(Icons.verified, color: Color(0xFF00AABC), size: 16),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Text(
-                            sp.formattedRating,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFFD97706),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            '•  ${sp.distanceKm.toStringAsFixed(1)} km away',
-                            style: GoogleFonts.dmSans(
-                              fontSize: 12.5,
-                              color: const Color(0xFF64748B),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        sp.startingPriceText,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF00AABC),
+                      Flexible(
+                        child: Text(
+                          sp.businessName,
+                          style: FoamText.titleMd(color: AppColors.onSurface),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
+                      const SizedBox(width: 4),
+                      Icon(AppIcons.verified, color: AppColors.primary, size: 16),
                     ],
                   ),
-                ),
-              ],
-            ),
-            if (sp.description != null && sp.description!.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(
-                sp.description!,
-                style: GoogleFonts.dmSans(
-                  fontSize: 12.5,
-                  color: const Color(0xFF475569),
-                  height: 1.3,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-            const SizedBox(height: 12),
-            // Offerings pills
-            if (sp.offerings.isNotEmpty)
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: sp.offerings.take(3).map((o) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      o.name,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF334155),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(AppIcons.star, color: AppColors.tertiary, size: 14),
+                      const SizedBox(width: 3),
+                      Text(
+                        sp.isNew ? 'New' : sp.rating.toStringAsFixed(1),
+                        style: FoamText.labelMd(color: AppColors.onSurface)
+                            .copyWith(fontWeight: FontWeight.w700),
                       ),
+                      if (!sp.isNew) ...[
+                        const SizedBox(width: 4),
+                        Text(
+                          '(${sp.ratingCount})',
+                          style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (sp.offerings.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: sp.offerings.take(2).map((o) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainerLow,
+                            borderRadius: FoamRadius.allSm,
+                          ),
+                          child: Text(
+                            o.name,
+                            style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
+                          ),
+                        );
+                      }).toList(),
                     ),
-                  );
-                }).toList(),
+                  ],
+                  const SizedBox(height: 6),
+                  Text(
+                    '${sp.distanceKm.toStringAsFixed(1)} km away · ${sp.startingPriceText}',
+                    style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.of(context).pushNamed(
-                        ProviderDetailScreen.id,
-                        arguments: sp.id,
-                      );
-                    },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF0F172A),
-                      side: const BorderSide(color: Color(0xFFCBD5E1)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                    ),
-                    child: Text(
-                      'View Profile',
-                      style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pushNamed(
-                        RequestFormScreen.id,
-                        arguments: sp,
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00AABC),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                    ),
-                    child: Text(
-                      'Request Quote',
-                      style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ),
-              ],
             ),
+            const SizedBox(width: 4),
+            Icon(AppIcons.chevronRight, color: AppColors.onSurfaceVariant, size: 22),
           ],
         ),
       ),
@@ -432,17 +367,13 @@ class _CleaningProvidersScreenState extends State<CleaningProvidersScreen> {
   Widget _buildPlaceholderAvatar(String name) {
     final initials = name.isNotEmpty ? name[0].toUpperCase() : 'C';
     return Container(
-      width: 58,
-      height: 58,
-      color: const Color(0xFFE0F2FE),
+      width: 64,
+      height: 64,
+      color: AppColors.primaryTint,
       child: Center(
         child: Text(
           initials,
-          style: GoogleFonts.dmSans(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: const Color(0xFF0284C7),
-          ),
+          style: FoamText.headlineMd(color: AppColors.primary),
         ),
       ),
     );

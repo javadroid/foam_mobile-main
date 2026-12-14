@@ -106,7 +106,7 @@ class BillingWidget extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.only(bottom: 12),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
                           color: AppColors.surfaceContainerLow,
@@ -144,11 +144,11 @@ class BillingWidget extends StatelessWidget {
                           Container(
                             width: 20,
                             height: 20,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: AppColors.primaryTint,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.check,
                               size: 14,
                               color: AppColors.primary,
@@ -178,7 +178,7 @@ class BillingWidget extends StatelessWidget {
                         borderRadius: FoamRadius.allMd,
                         color: highlighted ? null : AppColors.primaryTint,
                         gradient: highlighted
-                            ? const LinearGradient(
+                            ? LinearGradient(
                                 colors: AppColors.primaryGradient)
                             : null,
                       ),

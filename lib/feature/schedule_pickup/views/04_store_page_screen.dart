@@ -62,7 +62,7 @@ class _CustomerStorePageScreenState extends State<CustomerStorePageScreen> {
                         child: InkWell(
                           customBorder: const CircleBorder(),
                           onTap: () => Navigator.pop(context),
-                          child: const SizedBox(
+                          child: SizedBox(
                             width: 32,
                             height: 32,
                             child: Icon(
@@ -160,7 +160,7 @@ class _CustomerStorePageScreenState extends State<CustomerStorePageScreen> {
                     color: Colors.transparent,
                     child: Ink(
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: AppColors.primaryGradient,
                         ),
                         borderRadius: FoamRadius.allMd,
@@ -268,7 +268,7 @@ class _CustomerStorePageScreenState extends State<CustomerStorePageScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Icon(
+              Icon(
                 Icons.chevron_right,
                 size: 20,
                 color: AppColors.onSurfaceVariant,

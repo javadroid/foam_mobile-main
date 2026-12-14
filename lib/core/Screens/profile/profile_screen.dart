@@ -8,6 +8,8 @@ import 'package:foam_mobile/feature/authentication/controller/provider/authprovi
 import 'package:foam_mobile/feature/authentication/model/change_password_model.dart';
 import 'package:foam_mobile/feature/authentication/model/log_out_model.dart';
 import 'package:foam_mobile/core/Screens/profile/customer_address_screen.dart';
+import 'package:foam_mobile/feature/cleaning/views/00_my_cleaning_requests_screen.dart';
+import 'package:foam_mobile/feature/disputes/views/my_disputes_screen.dart';
 import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
 import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
@@ -50,7 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surfaceContainerLowest,
           borderRadius: BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
         ),
@@ -88,7 +90,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     color: AppColors.primaryTint,
                     borderRadius: FoamRadius.allMd,
                   ),
-                  child: const Icon(Icons.photo_library_outlined,
+                  child: Icon(Icons.photo_library_outlined,
                       color: AppColors.primary),
                 ),
                 title: Text('Choose from Gallery', style: FoamText.labelLg()),
@@ -105,7 +107,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     color: AppColors.primaryTint,
                     borderRadius: FoamRadius.allMd,
                   ),
-                  child: const Icon(Icons.camera_alt_outlined,
+                  child: Icon(Icons.camera_alt_outlined,
                       color: AppColors.primary),
                 ),
                 title: Text('Take Photo', style: FoamText.labelLg()),
@@ -265,7 +267,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 top: 24,
                 bottom: MediaQuery.of(modalCtx).viewInsets.bottom + 24,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLowest,
                 borderRadius:
                     BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
@@ -291,7 +293,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       children: [
                         Text('Edit Profile', style: FoamText.titleLg()),
                         IconButton(
-                          icon: const Icon(Icons.close_rounded,
+                          icon: Icon(Icons.close_rounded,
                               color: AppColors.onSurfaceVariant),
                           onPressed: () => Navigator.pop(modalCtx),
                         ),
@@ -416,7 +418,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 top: 24,
                 bottom: MediaQuery.of(modalContext).viewInsets.bottom + 24,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLowest,
                 borderRadius:
                     BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
@@ -442,7 +444,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       children: [
                         Text('Change Password', style: FoamText.titleLg()),
                         IconButton(
-                          icon: const Icon(Icons.close_rounded,
+                          icon: Icon(Icons.close_rounded,
                               color: AppColors.onSurfaceVariant),
                           onPressed: () => Navigator.pop(modalContext),
                         ),
@@ -586,7 +588,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           shape: RoundedRectangleBorder(borderRadius: FoamRadius.allXl),
           title: Row(
             children: [
-              const Icon(Icons.warning_amber_rounded,
+              Icon(Icons.warning_amber_rounded,
                   color: AppColors.error, size: 24),
               const SizedBox(width: 8),
               Text('Delete Account', style: FoamText.titleLg()),
@@ -658,8 +660,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             titleSpacing: 24,
             leading: Navigator.canPop(context)
                 ? IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
+                    icon: Icon(
+                      AppIcons.back,
                       color: AppColors.onSurface,
                       size: 20,
                     ),
@@ -685,11 +687,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             final String email = authProvider.email;
             final String address = authProvider.addressStreet;
             final String city = authProvider.addressCity;
-            final bool isVendor = authProvider.role == 'VENDOR' ||
-                authProvider.businessName.isNotEmpty;
+            final vendorProvider = Provider.of<VendorProvider>(context);
+            final bool isVendor = authProvider.isVendor ||
+                authProvider.vendorStatus != 'NOT_STARTED' ||
+                vendorProvider.kycStatus.reviewStatus != 'NOT_STARTED' ||
+                vendorProvider.stores.isNotEmpty;
             final riderProvider = Provider.of<RiderProvider>(context);
-            final bool isRiderApproved = riderProvider.isApproved ||
-                (authProvider.role == 'RIDER' && authProvider.isRiderVerified);
+            final bool isRider = riderProvider.isRegistered ||
+                authProvider.isRiderRegistered;
             final serviceProvider =
                 Provider.of<ServiceProviderProvider>(context);
             final bool isServiceProvider = authProvider.isServiceProvider ||
@@ -728,7 +733,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Container(
                               width: 64,
                               height: 64,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 gradient: LinearGradient(
                                   colors: AppColors.primaryGradient,
@@ -738,7 +743,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                               child: ClipOval(
                                 child: _isUploadingPhoto
-                                    ? const Center(
+                                    ? Center(
                                         child: SizedBox(
                                           width: 22,
                                           height: 22,
@@ -776,7 +781,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   border: Border.all(
                                       color: AppColors.surface, width: 2),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.photo_camera_outlined,
                                   size: 14,
                                   color: AppColors.primary,
@@ -803,7 +808,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           InkWell(
                             onTap: () => _showEditProfileModal(authProvider),
                             borderRadius: FoamRadius.allSm,
-                            child: const Padding(
+                            child: Padding(
                               padding: EdgeInsets.all(4.0),
                               child: Icon(
                                 Icons.edit_outlined,
@@ -835,7 +840,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: AppColors.primaryGradient,
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -851,7 +856,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   AppColors.onPrimary.withValues(alpha: 0.14),
                               borderRadius: FoamRadius.allMd,
                             ),
-                            child: const Icon(Icons.storefront_rounded,
+                            child: Icon(AppIcons.vendor,
                                 color: AppColors.onPrimary, size: 20),
                           ),
                           const SizedBox(width: 14),
@@ -884,7 +889,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     style: FoamText.labelMd(
                                         color: AppColors.onPrimary)),
                                 const SizedBox(width: 4),
-                                const Icon(Icons.arrow_forward_ios_rounded,
+                                Icon(AppIcons.forward,
                                     color: AppColors.onPrimary, size: 11),
                               ],
                             ),
@@ -896,8 +901,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 24),
                 ],
 
-                // If user is also an approved rider, show rider quick switch card
-                if (isRiderApproved) ...[
+                // If user is also a rider, show rider quick switch card
+                if (isRider) ...[
                   InkWell(
                     onTap: () {
                       Provider.of<RiderProvider>(context, listen: false)
@@ -907,7 +912,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: [
                             AppColors.secondary,
                             AppColors.onSecondaryContainer,
@@ -926,7 +931,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   AppColors.onPrimary.withValues(alpha: 0.14),
                               borderRadius: FoamRadius.allMd,
                             ),
-                            child: const Icon(Icons.two_wheeler_rounded,
+                            child: Icon(AppIcons.rider,
                                 color: AppColors.onPrimary, size: 20),
                           ),
                           const SizedBox(width: 14),
@@ -959,7 +964,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     style: FoamText.labelMd(
                                         color: AppColors.onPrimary)),
                                 const SizedBox(width: 4),
-                                const Icon(Icons.arrow_forward_ios_rounded,
+                                Icon(AppIcons.forward,
                                     color: AppColors.onPrimary, size: 11),
                               ],
                             ),
@@ -983,8 +988,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF00AABC), Color(0xFF008C9B)],
+                        gradient: LinearGradient(
+                          colors: AppColors.primaryGradient,
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -999,7 +1004,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   AppColors.onPrimary.withValues(alpha: 0.14),
                               borderRadius: FoamRadius.allMd,
                             ),
-                            child: const Icon(Icons.cleaning_services_rounded,
+                            child: Icon(AppIcons.cleaningService,
                                 color: AppColors.onPrimary, size: 20),
                           ),
                           const SizedBox(width: 14),
@@ -1032,7 +1037,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     style: FoamText.labelMd(
                                         color: AppColors.onPrimary)),
                                 const SizedBox(width: 4),
-                                const Icon(Icons.arrow_forward_ios_rounded,
+                                Icon(AppIcons.forward,
                                     color: AppColors.onPrimary, size: 11),
                               ],
                             ),
@@ -1103,6 +1108,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 const SizedBox(height: 24),
 
+                // Cleaning Requests Section
+                _buildSectionHeader('Cleaning Services'),
+                const SizedBox(height: 8),
+                _buildSectionCard([
+                  _buildDetailTile(
+                    icon: Icons.cleaning_services_outlined,
+                    title: 'My Cleaning Requests',
+                    value: 'Reopen your quotes and negotiate with providers',
+                    valueStyle: FoamText.bodyMd(color: AppColors.onSurface),
+                    trailingWidget: _buildThemedPill('View'),
+                    onTap: () => Navigator.pushNamed(
+                        context, MyCleaningRequestsScreen.id),
+                  ),
+                ]),
+
+                const SizedBox(height: 24),
+
+                // Disputes Section
+                _buildSectionHeader('Disputes'),
+                const SizedBox(height: 8),
+                _buildSectionCard([
+                  _buildDetailTile(
+                    icon: Icons.report_problem_outlined,
+                    title: 'My Disputes',
+                    value: 'Track issues you raised on orders, jobs or payments',
+                    valueStyle: FoamText.bodyMd(color: AppColors.onSurface),
+                    trailingWidget: _buildThemedPill('View'),
+                    onTap: () =>
+                        Navigator.pushNamed(context, MyDisputesScreen.id),
+                  ),
+                ]),
+
+                const SizedBox(height: 24),
+
                 // 3. Saved Address Section
                 _buildSectionHeader('Saved Address'),
                 const SizedBox(height: 8),
@@ -1156,7 +1195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.logout_rounded,
+                          Icon(Icons.logout_rounded,
                               color: AppColors.error, size: 20),
                           const SizedBox(width: 8),
                           Text('Log Out',
@@ -1212,7 +1251,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildCardDivider() {
-    return const Divider(
+    return Divider(
       height: 1,
       thickness: 1,
       color: AppColors.surfaceContainerLow,
@@ -1249,7 +1288,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: FoamRadius.allMd,
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
     );
   }
@@ -1300,7 +1339,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (trailingWidget != null)
                 trailingWidget
               else if (onTap != null)
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   size: 20,
                   color: AppColors.onSurfaceVariant,

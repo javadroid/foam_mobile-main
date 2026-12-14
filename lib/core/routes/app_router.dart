@@ -56,6 +56,7 @@ import 'package:foam_mobile/feature/cleaning/views/01_cleaning_providers_screen.
 import 'package:foam_mobile/feature/cleaning/views/02_provider_detail_screen.dart';
 import 'package:foam_mobile/feature/cleaning/views/03_request_form_screen.dart';
 import 'package:foam_mobile/feature/cleaning/views/04_quote_thread_screen.dart';
+import 'package:foam_mobile/feature/cleaning/views/00_my_cleaning_requests_screen.dart';
 import 'package:foam_mobile/feature/cleaning/views/05_payment_screen.dart';
 import 'package:foam_mobile/feature/cleaning/views/06_job_tracking_screen.dart';
 import 'package:foam_mobile/feature/cleaning/views/07_review_screen.dart';
@@ -65,6 +66,12 @@ import 'package:foam_mobile/feature/service_provider/views/sp_pending_screen.dar
 import 'package:foam_mobile/feature/service_provider/views/sp_request_detail_screen.dart';
 import 'package:foam_mobile/feature/service_provider/views/sp_active_job_screen.dart';
 import 'package:foam_mobile/feature/service_provider/views/sp_wallet_screen.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_manage_profile_screen.dart';
+import 'package:foam_mobile/feature/service_provider/views/sp_manage_offerings_screen.dart';
+import 'package:foam_mobile/feature/disputes/models/dispute_models.dart';
+import 'package:foam_mobile/feature/disputes/views/01_create_dispute_screen.dart';
+import 'package:foam_mobile/feature/disputes/views/my_disputes_screen.dart';
+import 'package:foam_mobile/feature/disputes/views/dispute_detail_screen.dart';
 
 class AppRouter {
   static final GlobalKey<NavigatorState> navigatorKey =
@@ -452,6 +459,12 @@ class AppRouter {
           settings: settings,
         );
 
+      case MyCleaningRequestsScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const MyCleaningRequestsScreen(),
+          settings: settings,
+        );
+
       case CleaningPaymentScreen.id:
         return MaterialPageRoute(
           builder: (_) => const CleaningPaymentScreen(),
@@ -495,6 +508,18 @@ class AppRouter {
           settings: settings,
         );
 
+      case SPManageProfileScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const SPManageProfileScreen(),
+          settings: settings,
+        );
+
+      case SPManageOfferingsScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const SPManageOfferingsScreen(),
+          settings: settings,
+        );
+
       case SPRequestDetailScreen.id:
         final req = settings.arguments as ServiceRequestModel;
         return MaterialPageRoute(
@@ -506,6 +531,38 @@ class AppRouter {
         final job = settings.arguments as ServiceJobModel;
         return MaterialPageRoute(
           builder: (_) => SPActiveJobScreen(job: job),
+          settings: settings,
+        );
+
+      // --- Dispute Resolution Routes ---
+      case MyDisputesScreen.id:
+        return MaterialPageRoute(
+          builder: (_) => const MyDisputesScreen(),
+          settings: settings,
+        );
+
+      case CreateDisputeScreen.id:
+        final args =
+            settings.arguments is Map<String, dynamic>
+                ? settings.arguments as Map<String, dynamic>
+                : const <String, dynamic>{};
+        return MaterialPageRoute(
+          builder: (_) => CreateDisputeScreen(
+            orderId: args['orderId'],
+            serviceRequestId: args['serviceRequestId'],
+            serviceJobId: args['serviceJobId'],
+            againstUserId: args['againstUserId'],
+            againstUserName: args['againstUserName'],
+            paymentRef: args['paymentRef'],
+            amount: (args['amount'] as num?)?.toDouble(),
+          ),
+          settings: settings,
+        );
+
+      case DisputeDetailScreen.id:
+        final dispute = settings.arguments as DisputeModel;
+        return MaterialPageRoute(
+          builder: (_) => DisputeDetailScreen(dispute: dispute),
           settings: settings,
         );
 
