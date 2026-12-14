@@ -51,23 +51,11 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
       'isDefault': true,
     },
   ];
-  bool _isDetectingLocation = false;
-  int _activeCoverageIndex = 0;
-
-  // Coverage location search
-  final TextEditingController _coverageSearchController = TextEditingController();
-  final FocusNode _coverageSearchFocusNode = FocusNode();
-  Timer? _coverageSearchDebounce;
-  List<AddressSuggestion> _coverageSuggestions = <AddressSuggestion>[];
-  bool _isSearchingCoverage = false;
-  bool _showCoverageSuggestions = false;
-  String? _lastSelectedCoverageAddress;
 
   /// Existing `operatingHours` from the profile, preserved when saving coverage areas.
   Map<String, dynamic>? _existingOperatingHours;
 
   // Service Offerings
-  int _offeringsVersion = 0;
   int _customOfferingSeq = 0;
   late List<Map<String, dynamic>> _offerings = _defaultOfferings();
 
@@ -283,9 +271,6 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
 
   @override
   void dispose() {
-    _coverageSearchDebounce?.cancel();
-    _coverageSearchController.dispose();
-    _coverageSearchFocusNode.dispose();
     _businessNameController.dispose();
     _ownerNameController.dispose();
     _emailController.dispose();
@@ -325,41 +310,44 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
     });
   }
 
-  void _updateOfferingField(String key, String field, dynamic value) {
-    final offering = _offerings.firstWhere((o) => o['key'] == key);
-    offering[field] = value;
-  }
+  Future<void> _openOfferingSheet({String? key}) async {
+    final existing =
+        key == null ? null : _offerings.firstWhere((o) => o['key'] == key);
+    final result = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ServiceOfferingSheet(
+        initial: existing,
+        pricingUnits: _pricingUnits,
+      ),
+    );
+    if (result == null || !mounted) return;
 
-  void _addOffering() {
     setState(() {
-      _offerings.add({
-        'key': _newOfferingKey(),
-        'name': '',
-        'description': '',
-        'priceRangeMin': 0.0,
-        'priceRangeMax': 0.0,
-        'pricingUnit': 'per_job',
-        'selected': true,
-      });
-      _offeringsVersion++;
+      if (existing == null) {
+        _offerings.add({
+          'key': _newOfferingKey(),
+          ...result,
+          'selected': true,
+        });
+      } else {
+        existing.addAll(result);
+      }
     });
   }
 
   void _removeOffering(String key) {
     setState(() {
       _offerings.removeWhere((o) => o['key'] == key);
-      _offeringsVersion++;
     });
   }
 
   void _resetOfferingsToDefaults() {
     setState(() {
       _offerings = _defaultOfferings();
-      _offeringsVersion++;
     });
   }
-
-  double _sliderMaxFor(double radius) => radius > 50.0 ? (radius / 10).ceil() * 10 + 10 : 50.0;
 
   Map<String, dynamic> get _primaryCoverageArea => _coverageAreas.first;
 
@@ -367,17 +355,37 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
   List<Map<String, dynamic>> get _extraCoverageAreas =>
       _coverageAreas.length > 1 ? _coverageAreas.sublist(1) : <Map<String, dynamic>>[];
 
-  void _addCoverageArea() {
-    final primary = _primaryCoverageArea;
+  Future<void> _openCoverageSheet({int? index}) async {
+    final areaIndex = index ?? 0;
+    final isNew = index == null;
+    final existing = isNew
+        ? <String, dynamic>{
+            'label': '',
+            'latitude': _primaryCoverageArea['latitude'],
+            'longitude': _primaryCoverageArea['longitude'],
+            'radiusKm': 5.0,
+          }
+        : _coverageAreas[areaIndex];
+
+    final result = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _CoverageAreaSheet(
+        title: isNew
+            ? 'Add coverage area'
+            : (areaIndex == 0 ? 'Primary area' : 'Area ${areaIndex + 1}'),
+        initial: Map<String, dynamic>.from(existing),
+      ),
+    );
+    if (result == null || !mounted) return;
+
     setState(() {
-      _coverageAreas.add({
-        'label': '',
-        'latitude': primary['latitude'],
-        'longitude': primary['longitude'],
-        'radiusKm': 5.0,
-        'isDefault': false,
-      });
-      _activeCoverageIndex = _coverageAreas.length - 1;
+      if (isNew) {
+        _coverageAreas.add({...result, 'isDefault': false});
+      } else {
+        existing.addAll(result);
+      }
     });
   }
 
@@ -385,71 +393,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
     if (_coverageAreas.length <= 1) return;
     setState(() {
       _coverageAreas.removeAt(index);
-      if (_activeCoverageIndex >= _coverageAreas.length) {
-        _activeCoverageIndex = _coverageAreas.length - 1;
-      }
     });
-  }
-
-  void _onCoverageSearchChanged(String query) {
-    final String trimmed = query.trim();
-    if (_lastSelectedCoverageAddress != null && trimmed == _lastSelectedCoverageAddress) {
-      return;
-    }
-    _lastSelectedCoverageAddress = null;
-    _coverageSearchDebounce?.cancel();
-
-    if (trimmed.length < 2) {
-      setState(() {
-        _coverageSuggestions = <AddressSuggestion>[];
-        _isSearchingCoverage = false;
-        _showCoverageSuggestions = false;
-      });
-      return;
-    }
-
-    _coverageSearchDebounce = Timer(const Duration(milliseconds: 280), () async {
-      setState(() => _isSearchingCoverage = true);
-      final results = await LocationService.searchAddressSuggestions(trimmed);
-      if (!mounted) return;
-      setState(() {
-        _coverageSuggestions = results;
-        _isSearchingCoverage = false;
-        _showCoverageSuggestions = results.isNotEmpty;
-      });
-    });
-  }
-
-  Future<void> _selectCoverageSuggestion(AddressSuggestion suggestion) async {
-    _coverageSearchFocusNode.unfocus();
-    setState(() {
-      _showCoverageSuggestions = false;
-      _coverageSuggestions = <AddressSuggestion>[];
-      _isSearchingCoverage = true;
-    });
-
-    _coverageSearchController.text =
-        suggestion.fullAddress.isNotEmpty ? suggestion.fullAddress : suggestion.title;
-    _lastSelectedCoverageAddress = _coverageSearchController.text;
-
-    final details = await LocationService.resolveSuggestionDetails(suggestion);
-    if (!mounted) return;
-
-    setState(() {
-      _isSearchingCoverage = false;
-      if (details.latitude != 0 && details.longitude != 0) {
-        final area = _coverageAreas[_activeCoverageIndex];
-        area['latitude'] = details.latitude;
-        area['longitude'] = details.longitude;
-        area['label'] = details.formattedAddress.isNotEmpty
-            ? details.formattedAddress
-            : _coverageSearchController.text;
-      }
-    });
-
-    if (details.latitude == 0 && details.longitude == 0) {
-      _showSnack('Could not locate that address. Try another search.', isError: true);
-    }
   }
 
   String _parseApiError(http.Response res, {String fallback = 'An unexpected error occurred'}) {
@@ -502,24 +446,6 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
         duration: const Duration(seconds: 4),
       ),
     );
-  }
-
-  Future<void> _detectLocation([int? index]) async {
-    setState(() => _isDetectingLocation = true);
-    final result = await LocationService.autoDetectLocation();
-    if (!mounted) return;
-    setState(() {
-      _isDetectingLocation = false;
-      if (result != null) {
-        final area = _coverageAreas[index ?? _activeCoverageIndex];
-        area['latitude'] = result.latitude;
-        area['longitude'] = result.longitude;
-        area['label'] = result.formattedAddress;
-      }
-    });
-    if (result != null) {
-      _showSnack('Coverage base updated to ${result.formattedAddress}');
-    }
   }
 
   Future<void> _saveDraftAndExit() async {
@@ -1225,7 +1151,7 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
               ),
             ),
             TextButton.icon(
-              onPressed: _addCoverageArea,
+              onPressed: () => _openCoverageSheet(),
               icon: Icon(AppIcons.add, size: 16, color: AppColors.primary),
               label: Text(
                 'Add area',
@@ -1239,9 +1165,6 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        _buildCoverageSearchField(),
-        if (_showCoverageSuggestions) _buildCoverageSuggestions(),
         const SizedBox(height: 12),
         ...List.generate(_coverageAreas.length, _buildCoverageAreaCard),
 
@@ -1273,14 +1196,14 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Tick the services you offer, adjust your rates, or add your own.',
+          'Tick the services you offer, then tap a card to edit its rates.',
           style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
         ..._offerings.map(_buildOfferingCard),
         const SizedBox(height: 4),
         InkWell(
-          onTap: _addOffering,
+          onTap: () => _openOfferingSheet(),
           borderRadius: FoamRadius.all,
           child: Container(
             width: double.infinity,
@@ -1335,184 +1258,69 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
   // ==========================================
   // COVERAGE AREAS & OFFERINGS BUILDERS
   // ==========================================
-  Widget _buildCoverageSearchField() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
-        borderRadius: FoamRadius.all,
-      ),
-      child: Row(
-        children: [
-          Icon(AppIcons.search, size: 18, color: AppColors.onSurfaceVariant),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: _coverageSearchController,
-              focusNode: _coverageSearchFocusNode,
-              onChanged: _onCoverageSearchChanged,
-              textAlignVertical: TextAlignVertical.center,
-              style: FoamText.bodyMd(color: AppColors.onSurface),
-              decoration: InputDecoration(
-                hintText: 'Search a location for area ${_activeCoverageIndex + 1}',
-                hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-          ),
-          if (_isSearchingCoverage)
-            SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation(AppColors.primary),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCoverageSuggestions() {
-    return Container(
-      margin: const EdgeInsets.only(top: 6),
-      constraints: const BoxConstraints(maxHeight: 220),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: FoamRadius.allLg,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.onSurface.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: ListView.separated(
-        shrinkWrap: true,
-        padding: EdgeInsets.zero,
-        itemCount: _coverageSuggestions.length,
-        separatorBuilder: (_, __) => const Divider(height: 1, indent: 14, endIndent: 14),
-        itemBuilder: (_, idx) {
-          final suggestion = _coverageSuggestions[idx];
-          return ListTile(
-            dense: true,
-            leading: Icon(AppIcons.location, size: 20, color: AppColors.primary),
-            title: Text(
-              suggestion.title,
-              style: FoamText.labelMd(color: AppColors.onSurface),
-            ),
-            subtitle: suggestion.subtitle.isNotEmpty
-                ? Text(
-                    suggestion.subtitle,
-                    style: FoamText.labelSm(color: AppColors.onSurfaceVariant),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  )
-                : null,
-            onTap: () => _selectCoverageSuggestion(suggestion),
-          );
-        },
-      ),
-    );
-  }
-
   Widget _buildCoverageAreaCard(int index) {
     final area = _coverageAreas[index];
-    final isActive = index == _activeCoverageIndex;
-    final radius = area['radiusKm'] as double;
+    final radius = (area['radiusKm'] as num?)?.toDouble() ?? 5.0;
     final label = (area['label'] as String?) ?? '';
-    final sliderMax = _sliderMaxFor(radius);
+    final hasLocation = label.isNotEmpty;
 
-    return GestureDetector(
-      onTap: () => setState(() => _activeCoverageIndex = index),
+    return InkWell(
+      onTap: () => _openCoverageSheet(index: index),
+      borderRadius: FoamRadius.all,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isActive ? AppColors.primaryTint : AppColors.surfaceContainerLow,
+          color: AppColors.surfaceContainerLow,
           borderRadius: FoamRadius.all,
-          border: isActive ? Border.all(color: AppColors.primary, width: 2) : null,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppColors.primaryTint,
+                borderRadius: FoamRadius.all,
+              ),
+              child: Icon(AppIcons.location, size: 20, color: AppColors.primary),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
                     index == 0 ? 'Primary area' : 'Area ${index + 1}',
-                    style: FoamText.titleMd(),
+                    style: FoamText.labelSm(color: AppColors.onSurfaceVariant),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '${radius.toStringAsFixed(0)} km',
-                  style: FoamText.labelMd(color: AppColors.primary),
-                ),
-                if (_coverageAreas.length > 1)
-                  InkWell(
-                    onTap: () => _removeCoverageArea(index),
-                    borderRadius: FoamRadius.allXl,
-                    child: Padding(
-                      padding: EdgeInsets.only(left: 10),
-                      child: Icon(AppIcons.delete, size: 18, color: AppColors.error),
-                    ),
+                  const SizedBox(height: 2),
+                  Text(
+                    hasLocation ? label : 'No location selected yet',
+                    style: hasLocation
+                        ? FoamText.titleMd()
+                        : FoamText.titleMd(color: AppColors.onSurfaceVariant),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Icon(AppIcons.location, color: AppColors.primary, size: 18),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          label.isNotEmpty ? label : 'No location selected yet',
-                          style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 2),
+                  Text(
+                    '${radius.toStringAsFixed(0)} km radius',
+                    style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                   ),
-                ),
-                TextButton(
-                  onPressed: _isDetectingLocation ? null : () => _detectLocation(index),
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(
-                    _isDetectingLocation ? 'Detecting...' : 'Use GPS',
-                    style: FoamText.labelMd(color: AppColors.primary),
-                  ),
-                ),
-              ],
-            ),
-            SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                activeTrackColor: AppColors.primary,
-                inactiveTrackColor: AppColors.outlineVariant,
-                thumbColor: AppColors.primary,
-                overlayColor: AppColors.primary.withValues(alpha: 0.12),
-                trackHeight: 3,
-              ),
-              child: Slider(
-                value: radius.clamp(1.0, sliderMax),
-                min: 1.0,
-                max: sliderMax,
-                divisions: sliderMax == 50.0 ? 49 : (sliderMax - 1).round(),
-                onChanged: (val) => setState(() => area['radiusKm'] = val),
+                ],
               ),
             ),
+            if (_coverageAreas.length > 1)
+              InkWell(
+                onTap: () => _removeCoverageArea(index),
+                borderRadius: FoamRadius.allXl,
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(AppIcons.delete, size: 18, color: AppColors.error),
+                ),
+              ),
+            Icon(AppIcons.chevronRight, size: 18, color: AppColors.onSurfaceVariant),
           ],
         ),
       ),
@@ -1522,176 +1330,81 @@ class _SPRegistrationScreenState extends State<SPRegistrationScreen> {
   Widget _buildOfferingCard(Map<String, dynamic> offering) {
     final key = offering['key'] as String;
     final isSelected = offering['selected'] as bool;
+    final min = (offering['priceRangeMin'] as num?)?.toDouble() ?? 0;
+    final max = (offering['priceRangeMax'] as num?)?.toDouble() ?? 0;
+    final unit = _pricingUnits[offering['pricingUnit']] ?? '';
 
-    return Container(
-      key: ValueKey('$key-$_offeringsVersion'),
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isSelected ? AppColors.primaryTint : AppColors.surfaceContainerLow,
-        borderRadius: FoamRadius.all,
-        border: isSelected ? Border.all(color: AppColors.primary, width: 2) : null,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              SizedBox(
-                width: 24,
-                height: 24,
-                child: Checkbox(
-                  value: isSelected,
-                  activeColor: AppColors.primary,
-                  side: BorderSide(color: AppColors.outline),
-                  shape: RoundedRectangleBorder(borderRadius: FoamRadius.allSm),
-                  onChanged: (val) => _toggleOffering(key, val ?? false),
-                ),
+    return InkWell(
+      onTap: () => _openOfferingSheet(key: key),
+      borderRadius: FoamRadius.all,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerLow,
+          borderRadius: FoamRadius.all,
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: Checkbox(
+                value: isSelected,
+                activeColor: AppColors.primary,
+                side: BorderSide(color: AppColors.outline),
+                shape: RoundedRectangleBorder(borderRadius: FoamRadius.allSm),
+                onChanged: (val) => _toggleOffering(key, val ?? false),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextFormField(
-                  initialValue: offering['name'] as String,
-                  onChanged: (val) => _updateOfferingField(key, 'name', val),
-                  style: FoamText.titleMd(),
-                  decoration: InputDecoration(
-                    hintText: 'Service name',
-                    hintStyle: FoamText.titleMd(color: AppColors.onSurfaceVariant),
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    (offering['name'] as String).trim().isEmpty
+                        ? 'Untitled service'
+                        : offering['name'] as String,
+                    style: FoamText.titleMd(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '₦${_formatNaira(min)} – ₦${_formatNaira(max)} · $unit',
+                    style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              InkWell(
-                onTap: () => _removeOffering(key),
-                borderRadius: FoamRadius.allXl,
+            ),
+            const SizedBox(width: 8),
+            InkWell(
+              onTap: () => _removeOffering(key),
+              borderRadius: FoamRadius.allXl,
+              child: Padding(
+                padding: const EdgeInsets.all(6),
                 child: Icon(AppIcons.close, size: 18, color: AppColors.error),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.only(left: 36),
-            child: TextFormField(
-              initialValue: (offering['description'] as String?) ?? '',
-              onChanged: (val) => _updateOfferingField(key, 'description', val),
-              style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
-              decoration: InputDecoration(
-                hintText: 'Short description (optional)',
-                hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.only(left: 36),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final stacked = constraints.maxWidth < 280;
-                final rateFields = [
-                  _buildRateField(
-                    (offering['priceRangeMin'] as double).toStringAsFixed(0),
-                    'Min ₦',
-                    (val) => _updateOfferingField(key, 'priceRangeMin', val),
-                    label: 'Minimum rate',
-                  ),
-                  _buildRateField(
-                    (offering['priceRangeMax'] as double).toStringAsFixed(0),
-                    'Max ₦',
-                    (val) => _updateOfferingField(key, 'priceRangeMax', val),
-                    label: 'Maximum rate',
-                  ),
-                  _buildPricingUnitField(offering, key),
-                ];
-
-                if (stacked) {
-                  return Column(
-                    children: [
-                      for (final field in rateFields) ...[
-                        field,
-                        const SizedBox(height: 8),
-                      ],
-                    ],
-                  );
-                }
-
-                return Row(
-                  children: [
-                    Expanded(child: rateFields[0]),
-                    const SizedBox(width: 8),
-                    Expanded(child: rateFields[1]),
-                    const SizedBox(width: 8),
-                    Expanded(child: rateFields[2]),
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPricingUnitField(Map<String, dynamic> offering, String key) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: FoamRadius.allSm,
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: offering['pricingUnit'] as String,
-          isDense: true,
-          isExpanded: true,
-          icon: Icon(AppIcons.expandMore, size: 16, color: AppColors.onSurfaceVariant),
-          style: FoamText.labelMd(color: AppColors.onSurface),
-          items: _pricingUnits.entries
-              .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
-              .toList(),
-          onChanged: (val) {
-            if (val != null) {
-              setState(() => _updateOfferingField(key, 'pricingUnit', val));
-            }
-          },
+           ],
         ),
       ),
     );
   }
 
-  Widget _buildRateField(
-    String initialValue,
-    String hint,
-    ValueChanged<double> onChanged, {
-    String? label,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: FoamRadius.allSm,
-      ),
-      alignment: Alignment.center,
-      child: TextFormField(
-        initialValue: initialValue,
-        keyboardType: TextInputType.number,
-        onChanged: (val) => onChanged(double.tryParse(val.trim()) ?? 0.0),
-        style: FoamText.labelLg(),
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: FoamText.labelMd(color: AppColors.onSurfaceVariant),
-          border: InputBorder.none,
-          isDense: true,
-          contentPadding: EdgeInsets.zero,
-        ),
-      ),
-    );
+  static String _formatNaira(double value) {
+    final digits = value.round().toString();
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
+      buffer.write(digits[i]);
+    }
+    return buffer.toString();
   }
+
 
   // ==========================================
   // STEP 1: BUSINESS DOCUMENTS
@@ -2234,7 +1947,7 @@ class _SPBankPickerSheetState extends State<_SPBankPickerSheet> {
       height: MediaQuery.sizeOf(context).height * 0.75,
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
       ),
       child: Column(
         children: [
@@ -2244,7 +1957,7 @@ class _SPBankPickerSheetState extends State<_SPBankPickerSheet> {
             height: 4,
             decoration: BoxDecoration(
               color: AppColors.outlineVariant,
-              borderRadius: BorderRadius.all(Radius.circular(2)),
+              borderRadius: const BorderRadius.all(Radius.circular(2)),
             ),
           ),
           const SizedBox(height: 16),
@@ -2328,6 +2041,603 @@ class _SPBankPickerSheetState extends State<_SPBankPickerSheet> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ==========================================
+// COVERAGE AREA SHEET
+// ==========================================
+class _CoverageAreaSheet extends StatefulWidget {
+  final String title;
+  final Map<String, dynamic> initial;
+
+  const _CoverageAreaSheet({required this.title, required this.initial});
+
+  @override
+  State<_CoverageAreaSheet> createState() => _CoverageAreaSheetState();
+}
+
+class _CoverageAreaSheetState extends State<_CoverageAreaSheet> {
+  late final TextEditingController _searchController;
+  final FocusNode _searchFocusNode = FocusNode();
+  Timer? _debounce;
+
+  late String _label;
+  late double _latitude;
+  late double _longitude;
+  late double _radiusKm;
+
+  List<AddressSuggestion> _suggestions = <AddressSuggestion>[];
+  bool _isSearching = false;
+  bool _showSuggestions = false;
+  bool _isDetecting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _label = (widget.initial['label'] as String?) ?? '';
+    _latitude = (widget.initial['latitude'] as num?)?.toDouble() ?? 0;
+    _longitude = (widget.initial['longitude'] as num?)?.toDouble() ?? 0;
+    _radiusKm = (widget.initial['radiusKm'] as num?)?.toDouble() ?? 5.0;
+    _searchController = TextEditingController(text: _label);
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
+
+  double get _sliderMax {
+    if (_radiusKm <= 10) return 50;
+    if (_radiusKm <= 50) return 100;
+    return 200;
+  }
+
+  void _onSearchChanged(String query) {
+    _debounce?.cancel();
+    setState(() {
+      _showSuggestions = true;
+      if (query.trim().length < 2) {
+        _suggestions = <AddressSuggestion>[];
+        _isSearching = false;
+        return;
+      }
+      _isSearching = true;
+    });
+    if (query.trim().length < 2) return;
+
+    _debounce = Timer(const Duration(milliseconds: 450), () async {
+      final results = await LocationService.searchAddressSuggestions(query);
+      if (!mounted) return;
+      setState(() {
+        _suggestions = results;
+        _isSearching = false;
+      });
+    });
+  }
+
+  Future<void> _selectSuggestion(AddressSuggestion suggestion) async {
+    _searchFocusNode.unfocus();
+    setState(() {
+      _showSuggestions = false;
+      _suggestions = <AddressSuggestion>[];
+      _isSearching = true;
+      _label = suggestion.fullAddress.isNotEmpty
+          ? suggestion.fullAddress
+          : suggestion.title;
+      _searchController.text = _label;
+    });
+
+    final details = await LocationService.resolveSuggestionDetails(suggestion);
+    if (!mounted) return;
+    setState(() {
+      _latitude = details.latitude;
+      _longitude = details.longitude;
+      if (_label.isEmpty) {
+        _label = details.formattedAddress;
+        _searchController.text = _label;
+      }
+      _isSearching = false;
+    });
+  }
+
+  Future<void> _useGps() async {
+    _searchFocusNode.unfocus();
+    setState(() {
+      _isDetecting = true;
+      _showSuggestions = false;
+      _suggestions = <AddressSuggestion>[];
+    });
+
+    final details = await LocationService.autoDetectLocation();
+    if (!mounted) return;
+    setState(() {
+      _isDetecting = false;
+      if (details != null) {
+        _latitude = details.latitude;
+        _longitude = details.longitude;
+        _label = details.formattedAddress;
+        _searchController.text = _label;
+      }
+    });
+    if (details == null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not detect your location. Try searching instead.')),
+      );
+    }
+  }
+
+  void _save() {
+    if (_label.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pick a location for this coverage area.')),
+      );
+      return;
+    }
+    Navigator.pop(context, <String, dynamic>{
+      'label': _label.trim(),
+      'latitude': _latitude,
+      'longitude': _longitude,
+      'radiusKm': _radiusKm,
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerLowest,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 12),
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.outlineVariant,
+                  borderRadius: const BorderRadius.all(Radius.circular(2)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(widget.title, style: FoamText.titleLg()),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Search for the area or use your current location, then set how far you cover.',
+                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainerLow,
+                        borderRadius: FoamRadius.allMd,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(AppIcons.search, size: 20, color: AppColors.onSurfaceVariant),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextField(
+                              controller: _searchController,
+                              focusNode: _searchFocusNode,
+                              onChanged: _onSearchChanged,
+                              textInputAction: TextInputAction.search,
+                              style: FoamText.bodyMd(color: AppColors.onSurface),
+                              decoration: InputDecoration(
+                                hintText: 'Search a location',
+                                hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                                border: InputBorder.none,
+                                contentPadding:
+                                    const EdgeInsets.symmetric(vertical: 14),
+                              ),
+                            ),
+                          ),
+                          if (_isSearching)
+                            SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation(AppColors.primary),
+                              ),
+                            )
+                          else if (_searchController.text.isNotEmpty)
+                            InkWell(
+                              onTap: () {
+                                _searchController.clear();
+                                _onSearchChanged('');
+                              },
+                              borderRadius: FoamRadius.allXl,
+                              child: Icon(AppIcons.close,
+                                  size: 18, color: AppColors.onSurfaceVariant),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    InkWell(
+                      onTap: _isDetecting ? null : _useGps,
+                      borderRadius: FoamRadius.allMd,
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTint,
+                          borderRadius: FoamRadius.allMd,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(AppIcons.myLocation, size: 20, color: AppColors.primary),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                _isDetecting ? 'Detecting your location...' : 'Use my current location',
+                                style: FoamText.labelMd(color: AppColors.primary),
+                              ),
+                            ),
+                            if (_isDetecting)
+                              SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation(AppColors.primary),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (_showSuggestions && _suggestions.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        constraints: const BoxConstraints(maxHeight: 220),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLow,
+                          borderRadius: FoamRadius.allMd,
+                        ),
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          padding: EdgeInsets.zero,
+                          itemCount: _suggestions.length,
+                          separatorBuilder: (_, __) =>
+                              const Divider(height: 1, indent: 14, endIndent: 14),
+                          itemBuilder: (_, idx) {
+                            final suggestion = _suggestions[idx];
+                            return ListTile(
+                              dense: true,
+                              leading: Icon(AppIcons.location,
+                                  size: 20, color: AppColors.primary),
+                              title: Text(
+                                suggestion.title,
+                                style: FoamText.labelMd(color: AppColors.onSurface),
+                              ),
+                              subtitle: suggestion.subtitle.isNotEmpty
+                                  ? Text(
+                                      suggestion.subtitle,
+                                      style: FoamText.labelSm(
+                                          color: AppColors.onSurfaceVariant),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    )
+                                  : null,
+                              onTap: () => _selectSuggestion(suggestion),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text('Coverage radius', style: FoamText.titleMd()),
+                        ),
+                        Text(
+                          '${_radiusKm.toStringAsFixed(0)} km',
+                          style: FoamText.labelMd(color: AppColors.primary),
+                        ),
+                      ],
+                    ),
+                    SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        activeTrackColor: AppColors.primary,
+                        inactiveTrackColor: AppColors.outlineVariant,
+                        thumbColor: AppColors.primary,
+                        overlayColor: AppColors.primary.withValues(alpha: 0.12),
+                        trackHeight: 3,
+                      ),
+                      child: Slider(
+                        value: _radiusKm.clamp(1.0, _sliderMax),
+                        min: 1.0,
+                        max: _sliderMax,
+                        divisions: _sliderMax.round() - 1,
+                        onChanged: (val) => setState(() => _radiusKm = val),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: _save,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.onPrimary,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: FoamRadius.allMd,
+                          ),
+                        ),
+                        child: Text('Save area', style: FoamText.labelMd(color: AppColors.onPrimary)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==========================================
+// SERVICE OFFERING SHEET
+// ==========================================
+class _ServiceOfferingSheet extends StatefulWidget {
+  final Map<String, dynamic>? initial;
+  final Map<String, String> pricingUnits;
+
+  const _ServiceOfferingSheet({this.initial, required this.pricingUnits});
+
+  @override
+  State<_ServiceOfferingSheet> createState() => _ServiceOfferingSheetState();
+}
+
+class _ServiceOfferingSheetState extends State<_ServiceOfferingSheet> {
+  late final TextEditingController _nameController;
+  late final TextEditingController _descriptionController;
+  late final TextEditingController _minController;
+  late final TextEditingController _maxController;
+  late String _pricingUnit;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initial;
+    _nameController = TextEditingController(text: (initial?['name'] as String?) ?? '');
+    _descriptionController =
+        TextEditingController(text: (initial?['description'] as String?) ?? '');
+    _minController = TextEditingController(
+      text: initial?['priceRangeMin'] == null
+          ? ''
+          : (initial!['priceRangeMin'] as num).toStringAsFixed(0),
+    );
+    _maxController = TextEditingController(
+      text: initial?['priceRangeMax'] == null
+          ? ''
+          : (initial!['priceRangeMax'] as num).toStringAsFixed(0),
+    );
+    _pricingUnit = (initial?['pricingUnit'] as String?) ?? widget.pricingUnits.keys.first;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descriptionController.dispose();
+    _minController.dispose();
+    _maxController.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final name = _nameController.text.trim();
+    final min = double.tryParse(_minController.text.trim());
+    final max = double.tryParse(_maxController.text.trim());
+
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Give this service a name.')),
+      );
+      return;
+    }
+    if (min == null || max == null || min <= 0 || max < min) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a valid rate range (max must be at least the min).')),
+      );
+      return;
+    }
+
+    Navigator.pop(context, <String, dynamic>{
+      'name': name,
+      'description': _descriptionController.text.trim(),
+      'priceRangeMin': min,
+      'priceRangeMax': max,
+      'pricingUnit': _pricingUnit,
+    });
+  }
+
+  Widget _label(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(text, style: FoamText.labelMd(color: AppColors.onSurfaceVariant)),
+      );
+
+  Widget _field(TextEditingController controller,
+      {String? hint, TextInputType? keyboardType, int maxLines = 1}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: FoamRadius.allMd,
+      ),
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        maxLines: maxLines,
+        style: FoamText.bodyMd(color: AppColors.onSurface),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final isEditing = widget.initial != null;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerLowest,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(FoamRadius.sheet)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.outlineVariant,
+                borderRadius: const BorderRadius.all(Radius.circular(2)),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(isEditing ? 'Edit service' : 'Add a service',
+                        style: FoamText.titleLg()),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Set the service name, a short description, and the rates you charge.',
+                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 16),
+                    _label('Service name'),
+                    _field(_nameController, hint: 'e.g. Deep Cleaning'),
+                    const SizedBox(height: 14),
+                    _label('Short description'),
+                    _field(_descriptionController,
+                        hint: 'What is included? (optional)', maxLines: 3),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _label('Minimum rate (₦)'),
+                              _field(_minController,
+                                  hint: '15000',
+                                  keyboardType: TextInputType.number),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _label('Maximum rate (₦)'),
+                              _field(_maxController,
+                                  hint: '25000',
+                                  keyboardType: TextInputType.number),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    _label('Pricing unit'),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainerLow,
+                        borderRadius: FoamRadius.allMd,
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: _pricingUnit,
+                          isExpanded: true,
+                          icon: Icon(AppIcons.expandMore,
+                              size: 18, color: AppColors.onSurfaceVariant),
+                          style: FoamText.bodyMd(color: AppColors.onSurface),
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          items: widget.pricingUnits.entries
+                              .map((e) =>
+                                  DropdownMenuItem(value: e.key, child: Text(e.value)))
+                              .toList(),
+                          onChanged: (val) {
+                            if (val != null) setState(() => _pricingUnit = val);
+                          },
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: _save,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.onPrimary,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: FoamRadius.allMd,
+                          ),
+                        ),
+                        child: Text(
+                          isEditing ? 'Save changes' : 'Add service',
+                          style: FoamText.labelMd(color: AppColors.onPrimary),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

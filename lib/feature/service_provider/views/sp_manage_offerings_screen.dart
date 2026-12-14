@@ -148,36 +148,76 @@ class _SPManageOfferingsScreenState extends State<SPManageOfferingsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: Icon(AppIcons.back, color: AppColors.onSurface, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text('Services & pricing', style: FoamText.titleLg(color: AppColors.onSurface)),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: provider.isLoading ? null : () => _openEditor(),
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onPrimary,
-        icon: const Icon(AppIcons.add),
-        label: Text('Add service', style: FoamText.labelLg(color: AppColors.onPrimary)),
-      ),
-      body: !provider.profileLoaded
-          ? Center(child: CircularProgressIndicator(color: AppColors.primary))
-          : offerings.isEmpty
-              ? _emptyState()
-              : RefreshIndicator(
-                  onRefresh: () => provider.fetchProfile(),
-                  color: AppColors.primary,
-                  child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                    itemCount: offerings.length,
-                    itemBuilder: (ctx, i) => _offeringCard(offerings[i]),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        icon: Icon(AppIcons.back, color: AppColors.onSurface, size: 20),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        'Services & pricing',
+                        style: FoamText.headlineMd(color: AppColors.primary),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Customers see these when requesting a quote',
+                    style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: !provider.profileLoaded
+                  ? Center(child: CircularProgressIndicator(color: AppColors.primary))
+                  : offerings.isEmpty
+                      ? _emptyState()
+                      : RefreshIndicator(
+                          onRefresh: () => provider.fetchProfile(),
+                          color: AppColors.primary,
+                          child: ListView.builder(
+                            padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                            itemCount: offerings.length,
+                            itemBuilder: (ctx, i) => _offeringCard(offerings[i]),
+                          ),
+                        ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              child: SizedBox(
+                height: 54,
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: provider.isLoading ? null : () => _openEditor(),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.onPrimary,
+                    shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
+                  ),
+                  icon: const Icon(AppIcons.add, size: 20),
+                  label: Text(
+                    'Add service',
+                    style: FoamText.labelLg(color: AppColors.onPrimary),
                   ),
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -202,9 +242,16 @@ class _SPManageOfferingsScreenState extends State<SPManageOfferingsScreen> {
   }
 
   Widget _offeringCard(ServiceOffering offering) {
+    final active = offering.isActive;
+    final foreground = active ? AppColors.onSurface : AppColors.onSurfaceVariant;
+    final hours = offering.estimatedHours;
+    final meta = hours != null
+        ? '≈ ${hours.toStringAsFixed(hours % 1 == 0 ? 0 : 1)} hrs'
+        : offering.pricingUnit.replaceAll('_', ' ');
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         borderRadius: FoamRadius.allXl,
@@ -213,20 +260,68 @@ class _SPManageOfferingsScreenState extends State<SPManageOfferingsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(offering.name, style: FoamText.titleMd(color: AppColors.onSurface)),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(offering.name, style: FoamText.titleLg(color: foreground)),
+                    if (!active)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                        child: Text(
+                          'Paused',
+                          style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-              Switch.adaptive(
-                value: offering.isActive,
-                activeTrackColor: AppColors.primary,
-                onChanged: (_) => _toggleActive(offering),
+              PopupMenuButton<String>(
+                icon: Icon(AppIcons.expandMore, size: 20, color: AppColors.onSurfaceVariant),
+                padding: EdgeInsets.zero,
+                color: AppColors.surfaceContainerLowest,
+                shape: RoundedRectangleBorder(borderRadius: FoamRadius.allLg),
+                onSelected: (value) {
+                  switch (value) {
+                    case 'edit':
+                      _openEditor(existing: offering);
+                    case 'toggle':
+                      _toggleActive(offering);
+                    case 'delete':
+                      _delete(offering);
+                  }
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Text('Edit', style: FoamText.bodyLg(color: AppColors.onSurface)),
+                  ),
+                  PopupMenuItem(
+                    value: 'toggle',
+                    child: Text(
+                      active ? 'Pause service' : 'Activate service',
+                      style: FoamText.bodyLg(color: AppColors.onSurface),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Text('Delete', style: FoamText.bodyLg(color: AppColors.error)),
+                  ),
+                ],
               ),
             ],
           ),
           if (offering.description?.trim().isNotEmpty == true)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 12),
               child: Text(
                 offering.description!,
                 maxLines: 2,
@@ -236,36 +331,31 @@ class _SPManageOfferingsScreenState extends State<SPManageOfferingsScreen> {
             ),
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryTint,
-                  borderRadius: FoamRadius.allXl,
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: active ? AppColors.primaryTint : AppColors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Text(
+                    offering.formattedPrice,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FoamText.monoMd(
+                      color: active ? AppColors.primary : AppColors.onSurfaceVariant,
+                    ),
+                  ),
                 ),
-                child: Text(offering.formattedPrice, style: FoamText.labelMd(color: AppColors.primary)),
               ),
-              const SizedBox(width: 8),
-              Text(
-                offering.pricingUnit.replaceAll('_', ' '),
-                style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
-              ),
-              if (offering.estimatedHours != null) ...[
-                const SizedBox(width: 8),
-                Text(
-                  '• ${offering.estimatedHours!.toStringAsFixed(1)} hrs',
-                  style: FoamText.labelMd(color: AppColors.onSurfaceVariant),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 ),
-              ],
-              const Spacer(),
-              IconButton(
-                onPressed: () => _openEditor(existing: offering),
-                icon: Icon(AppIcons.edit, size: 18, color: AppColors.primary),
-                visualDensity: VisualDensity.compact,
-              ),
-              IconButton(
-                onPressed: () => _delete(offering),
-                icon: Icon(AppIcons.delete, size: 18, color: AppColors.error),
-                visualDensity: VisualDensity.compact,
               ),
             ],
           ),

@@ -185,7 +185,7 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       padding: EdgeInsets.fromLTRB(
         24,
@@ -345,9 +345,14 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
               customIcon,
               const SizedBox(width: 16),
               Expanded(
-                child: Text(
-                  title,
-                  style: FoamText.titleLg(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: FoamText.titleLg(),
+                    ),
+                  ],
                 ),
               ),
               Icon(
@@ -585,8 +590,8 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
             child: Icon(Icons.apple, color: AppColors.onSurface, size: 20),
           ),
         );
-      case FoamPaymentMethod.paystack:
       case FoamPaymentMethod.wallet:
+      case FoamPaymentMethod.paystack:
         return Container(
           width: 44,
           height: 32,
@@ -725,7 +730,7 @@ class _FoamPaymentSheetState extends State<FoamPaymentSheet> {
         ),
         onPressed: _isProcessing
             ? null
-            : () => _handlePaymentFor(FoamPaymentMethod.paystack),
+            : () => _handlePaymentFor(_selectedMethod),
         child: _isProcessing
             ? SizedBox(
                 width: 22,

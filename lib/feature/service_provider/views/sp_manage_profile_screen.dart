@@ -208,97 +208,98 @@ class _SPManageProfileScreenState extends State<SPManageProfileScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: Icon(AppIcons.back, color: AppColors.onSurface, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text('Business profile', style: FoamText.titleLg(color: AppColors.onSurface)),
-      ),
-      body: !_initialized
-          ? Center(child: CircularProgressIndicator(color: AppColors.primary))
-          : SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _sectionTitle('Business details'),
-                    _field(label: 'Business name', controller: _businessName, hint: 'e.g. Sparkle Home Cleaning'),
-                    const SizedBox(height: 16),
-                    _field(
-                      label: 'About your service',
-                      controller: _description,
-                      hint: 'Describe your specialties…',
-                      maxLines: 3,
-                    ),
-                    const SizedBox(height: 28),
-
-                    _sectionTitle('Coverage areas'),
-                    ...List.generate(_coverageAreas.length, _coverageCard),
-                    TextButton.icon(
-                      onPressed: () {
-                        final primary = _coverageAreas.first;
-                        setState(() {
-                          _coverageAreas.add({
-                            'label': 'Additional area',
-                            'latitude': primary['latitude'],
-                            'longitude': primary['longitude'],
-                            'radiusKm': 5.0,
-                          });
-                        });
-                      },
-                      icon: Icon(AppIcons.addLocation, size: 18, color: AppColors.primary),
-                      label: Text('Add coverage area', style: FoamText.labelMd(color: AppColors.primary)),
-                    ),
-                    const SizedBox(height: 20),
-
-                    _sectionTitle('Availability schedule'),
-                    _field(label: 'Monday – Friday', controller: _monFri, hint: '8:00 AM – 6:00 PM'),
-                    const SizedBox(height: 16),
-                    _field(label: 'Saturday', controller: _sat, hint: '9:00 AM – 4:00 PM'),
-                    const SizedBox(height: 16),
-                    _field(label: 'Sunday', controller: _sun, hint: 'Closed'),
-                    const SizedBox(height: 28),
-
-                    _sectionTitle('Payout details'),
-                    _bankField(),
-                    const SizedBox(height: 16),
-                    _field(
-                      label: 'Account number',
-                      controller: _bankAccountNumber,
-                      keyboardType: TextInputType.number,
-                      hint: '0123456789',
-                    ),
-                    const SizedBox(height: 16),
-                    _field(
-                      label: 'Account name',
-                      controller: _bankAccountName,
-                      hint: 'Resolved account name',
-                      suffix: _resolving
-                          ? const Padding(
-                              padding: EdgeInsets.all(12),
-                              child: SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                            )
-                          : IconButton(
-                              onPressed: _resolveAccount,
-                              icon: Icon(AppIcons.verified, size: 18, color: AppColors.primary),
-                            ),
-                    ),
-                    const SizedBox(height: 32),
-                    _saveButton(),
-                    const SizedBox(height: 12),
-                  ],
-                ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    icon: Icon(AppIcons.back, color: AppColors.onSurface, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    'Business profile',
+                    style: FoamText.headlineMd(color: AppColors.primary),
+                  ),
+                ],
               ),
             ),
+            Expanded(
+              child: !_initialized
+                  ? Center(child: CircularProgressIndicator(color: AppColors.primary))
+                  : SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _sectionTitle('Business details'),
+                          _field(label: 'Business name', controller: _businessName, hint: 'e.g. Sparkle Home Cleaning'),
+                          const SizedBox(height: 12),
+                          _field(
+                            label: 'About your service',
+                            controller: _description,
+                            hint: 'Describe your specialties…',
+                            maxLines: 3,
+                          ),
+                          const SizedBox(height: 28),
+
+                          _sectionTitle('Coverage'),
+                          _coverageSection(),
+                          const SizedBox(height: 28),
+
+                          _sectionTitle('Working hours'),
+                          _field(label: 'Monday – Friday', controller: _monFri, hint: '8:00 AM – 6:00 PM'),
+                          const SizedBox(height: 12),
+                          _field(label: 'Saturday', controller: _sat, hint: '9:00 AM – 4:00 PM'),
+                          const SizedBox(height: 12),
+                          _field(label: 'Sunday', controller: _sun, hint: 'Closed'),
+                          const SizedBox(height: 28),
+
+                          _sectionTitle('Payout details'),
+                          _bankField(),
+                          const SizedBox(height: 12),
+                          _field(
+                            label: 'Account number',
+                            controller: _bankAccountNumber,
+                            keyboardType: TextInputType.number,
+                            hint: '0123456789',
+                          ),
+                          const SizedBox(height: 12),
+                          _field(
+                            label: 'Account name',
+                            controller: _bankAccountName,
+                            hint: 'Resolved account name',
+                            suffix: _resolving
+                                ? const Padding(
+                                    padding: EdgeInsets.all(12),
+                                    child: SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    ),
+                                  )
+                                : IconButton(
+                                    onPressed: _resolveAccount,
+                                    icon: Icon(AppIcons.verified, size: 18, color: AppColors.primary),
+                                  ),
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+            if (_initialized)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                child: _saveButton(),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -309,13 +310,18 @@ class _SPManageProfileScreenState extends State<SPManageProfileScreen> {
     );
   }
 
-  Widget _coverageCard(int index) {
-    final area = _coverageAreas[index];
-    final radius = (area['radiusKm'] as num).toDouble();
-    final label = area['label']?.toString() ?? '';
+  Widget _coverageSection() {
+    if (_coverageAreas.isEmpty) {
+      return Text(
+        'No coverage area set yet.',
+        style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+      );
+    }
+    final primary = _coverageAreas.first;
+    final radius = (primary['radiusKm'] as num?)?.toDouble() ?? 5.0;
+    final label = primary['label']?.toString() ?? '';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
@@ -324,43 +330,131 @@ class _SPManageProfileScreenState extends State<SPManageProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  index == 0 ? 'Primary area' : 'Area ${index + 1}',
-                  style: FoamText.titleMd(color: AppColors.onSurface),
+          Container(
+            height: 120,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.primaryTint,
+              borderRadius: FoamRadius.allLg,
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 88,
+                  height: 88,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                  ),
                 ),
-              ),
-              Text('${radius.toStringAsFixed(0)} km', style: FoamText.labelMd(color: AppColors.primary)),
-              if (index > 0)
-                InkWell(
-                  onTap: () => setState(() => _coverageAreas.removeAt(index)),
-                  borderRadius: FoamRadius.allXl,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 10),
-                    child: Icon(AppIcons.delete, size: 18, color: AppColors.error),
+                Icon(AppIcons.location, size: 22, color: AppColors.primary),
+                Positioned(
+                  left: 12,
+                  bottom: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainerLowest,
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(AppIcons.location, size: 12, color: AppColors.primary),
+                        const SizedBox(width: 4),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 180),
+                          child: Text(
+                            label.isNotEmpty ? label : 'Primary area',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: FoamText.labelMd(color: AppColors.onSurface),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var i = 0; i < _coverageAreas.length; i++)
+                Container(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 6, 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 120),
+                        child: Text(
+                          (_coverageAreas[i]['label']?.toString().isNotEmpty ?? false)
+                              ? _coverageAreas[i]['label'].toString()
+                              : 'Area ${i + 1}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: FoamText.labelMd(color: AppColors.onSurface),
+                        ),
+                      ),
+                      if (i > 0)
+                        GestureDetector(
+                          onTap: () => setState(() => _coverageAreas.removeAt(i)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: Icon(AppIcons.close, size: 14, color: AppColors.onSurfaceVariant),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
             ],
           ),
+          const SizedBox(height: 4),
+          TextButton.icon(
+            onPressed: () {
+              setState(() {
+                _coverageAreas.add({
+                  'label': 'Additional area',
+                  'latitude': primary['latitude'],
+                  'longitude': primary['longitude'],
+                  'radiusKm': 5.0,
+                });
+              });
+            },
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: Icon(AppIcons.add, size: 16, color: AppColors.primary),
+            label: Text('Add coverage area', style: FoamText.labelMd(color: AppColors.primary)),
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
-              Icon(AppIcons.location, color: AppColors.primary, size: 16),
-              const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  label.isNotEmpty ? label : 'No location set',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  'Coverage radius',
                   style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
                 ),
               ),
+              Text(
+                '${radius.toStringAsFixed(0)} km',
+                style: FoamText.monoMd(color: AppColors.primary),
+              ),
               TextButton(
-                onPressed: () => _detectLocation(index),
+                onPressed: () => _detectLocation(0),
                 style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -381,7 +475,7 @@ class _SPManageProfileScreenState extends State<SPManageProfileScreen> {
               min: 1.0,
               max: 50.0,
               divisions: 49,
-              onChanged: (val) => setState(() => area['radiusKm'] = val),
+              onChanged: (val) => setState(() => primary['radiusKm'] = val),
             ),
           ),
         ],
@@ -464,28 +558,20 @@ class _SPManageProfileScreenState extends State<SPManageProfileScreen> {
     return SizedBox(
       height: 54,
       width: double.infinity,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: FoamRadius.allMd,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: AppColors.primaryGradient),
-            borderRadius: FoamRadius.allMd,
-          ),
-          child: InkWell(
-            borderRadius: FoamRadius.allMd,
-            onTap: _saving ? null : _save,
-            child: Center(
-              child: _saving
-                  ? SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
-                    )
-                  : Text('Save changes', style: FoamText.labelLg(color: AppColors.onPrimary)),
-            ),
-          ),
+      child: FilledButton(
+        onPressed: _saving ? null : _save,
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
+          shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
         ),
+        child: _saving
+            ? SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
+              )
+            : Text('Save changes', style: FoamText.labelLg(color: AppColors.onPrimary)),
       ),
     );
   }

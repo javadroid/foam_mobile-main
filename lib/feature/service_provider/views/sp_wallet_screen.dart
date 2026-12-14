@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:foam_mobile/core/Screens/home/notifications/notification_screen.dart';
 import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
+import 'package:foam_mobile/feature/service_provider/models/service_provider_models.dart';
 import 'package:foam_mobile/utils/values.dart';
 
 class SPWalletScreen extends StatefulWidget {
@@ -15,7 +17,9 @@ class SPWalletScreen extends StatefulWidget {
 
 class _SPWalletScreenState extends State<SPWalletScreen> {
   final _currencyFormat = NumberFormat('#,###.00');
+  final _amountFormat = NumberFormat('#,###');
   final _amountController = TextEditingController();
+  bool _showAll = false;
 
   @override
   void initState() {
@@ -29,6 +33,18 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
   void dispose() {
     _amountController.dispose();
     super.dispose();
+  }
+
+  String _money(double value) {
+    final hasFraction = value % 1 != 0;
+    return hasFraction ? _currencyFormat.format(value) : _amountFormat.format(value);
+  }
+
+  double _thisWeek(ServiceProviderProvider provider) {
+    final cutoff = DateTime.now().subtract(const Duration(days: 7));
+    return provider.transactions
+        .where((tx) => tx.isCredit && tx.createdAt.isAfter(cutoff))
+        .fold(0.0, (sum, tx) => sum + tx.amount);
   }
 
   void _showWithdrawalModal(BuildContext context) {
@@ -63,7 +79,7 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Withdraw Earnings',
+                'Withdraw earnings',
                 style: FoamText.titleLg(color: AppColors.onSurface),
               ),
               const SizedBox(height: 4),
@@ -72,11 +88,12 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
                 style: FoamText.labelLg(color: AppColors.primary),
               ),
               const SizedBox(height: 16),
-              TextFormField(
+              TextField(
                 controller: _amountController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                style: FoamText.bodyLg(color: AppColors.onSurface),
                 decoration: InputDecoration(
-                  labelText: 'Withdrawal Amount (₦)',
+                  labelText: 'Withdrawal amount (₦)',
                   hintText: 'e.g. 20000',
                   prefixText: '₦ ',
                   filled: true,
@@ -96,7 +113,7 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
               SizedBox(
                 width: double.infinity,
                 height: 50,
-                child: ElevatedButton(
+                child: FilledButton(
                   onPressed: () async {
                     final amount = double.tryParse(_amountController.text.trim());
                     if (amount == null || amount <= 0) {
@@ -123,14 +140,15 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
                       );
                     }
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.onSurface,
+                    foregroundColor: AppColors.surface,
                     shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
                     elevation: 0,
                   ),
                   child: Text(
                     'Confirm Withdrawal',
-                    style: FoamText.titleLg(color: AppColors.onPrimary),
+                    style: FoamText.labelLg(color: AppColors.surface),
                   ),
                 ),
               ),
@@ -148,192 +166,301 @@ class _SPWalletScreenState extends State<SPWalletScreen> {
     final balance = provider.walletBalance;
     final pendingEscrow = provider.pendingEscrow;
     final transactions = provider.transactions;
+    final visible = _showAll ? transactions : transactions.take(3).toList();
+    final canPop = Navigator.canPop(context);
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
-          'Provider Wallet',
-          style: FoamText.headlineMd(color: AppColors.primary),
-        ),
-      ),
       body: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
           onRefresh: () => provider.fetchWallet(),
           color: AppColors.primary,
-          child: SingleChildScrollView(
+          child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Balance Card
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: AppColors.primaryGradient,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: FoamRadius.allLg,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+            children: [
+              _header(canPop),
+              const SizedBox(height: 20),
+              _balanceCard(context, balance),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _statCard('This week', '₦${_money(_thisWeek(provider))}'),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Available Balance',
-                        style: FoamText.labelLg(
-                          color: AppColors.onPrimary.withValues(alpha: 0.9),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '₦${_currencyFormat.format(balance)}',
-                        style: FoamText.displayLgMobile(
-                            color: AppColors.onPrimary),
-                      ),
-                      if (pendingEscrow > 0) ...[
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Icon(AppIcons.escrow,
-                                size: 14,
-                                color: AppColors.onPrimary.withValues(alpha: 0.9)),
-                            const SizedBox(width: 6),
-                            Text(
-                              '₦${_currencyFormat.format(pendingEscrow)} pending escrow',
-                              style: FoamText.bodyMd(
-                                color: AppColors.onPrimary.withValues(alpha: 0.9),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        height: 42,
-                        child: ElevatedButton(
-                          onPressed: balance > 0 ? () => _showWithdrawalModal(context) : null,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.surfaceContainerLowest,
-                            foregroundColor: AppColors.primary,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(borderRadius: FoamRadius.allMd),
-                          ),
-                          child: Text(
-                            'Withdraw to Bank',
-                            style: FoamText.labelLg(color: AppColors.primary),
-                          ),
-                        ),
-                      ),
-                    ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _statCard('Pending payouts', '₦${_money(pendingEscrow)}'),
                   ),
-                ),
-                const SizedBox(height: 28),
-
-                // Transactions Header
-                Text(
-                  'Transaction History',
-                  style: FoamText.titleLg(color: AppColors.onSurface),
-                ),
-                const SizedBox(height: 12),
-
-                if (transactions.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(32),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerLowest,
-                      borderRadius: FoamRadius.allXl,
+                ],
+              ),
+              const SizedBox(height: 28),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Recent transactions',
+                      style: FoamText.titleLg(color: AppColors.onSurface),
                     ),
-                    child: Center(
-                      child: Column(
-                        children: [
-                          Icon(AppIcons.orders,
-                              size: 40, color: AppColors.onSurfaceVariant),
-                          const SizedBox(height: 10),
-                          Text(
-                            'No transactions yet',
-                            style: FoamText.bodyLg(
-                                color: AppColors.onSurfaceVariant),
-                          ),
-                        ],
+                  ),
+                  if (transactions.length > 3)
+                    GestureDetector(
+                      onTap: () => setState(() => _showAll = !_showAll),
+                      child: Text(
+                        _showAll ? 'Show less' : 'See all',
+                        style: FoamText.labelMd(color: AppColors.primary),
                       ),
                     ),
-                  )
-                else
-                  ...transactions.map((tx) {
-                    final isEarning = tx.isCredit;
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLowest,
-                        borderRadius: FoamRadius.allXl,
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: isEarning
-                                  ? AppColors.primary.withValues(alpha: 0.12)
-                                  : AppColors.error.withValues(alpha: 0.12),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              isEarning ? AppIcons.moneyIn : AppIcons.moneyOut,
-                              color: isEarning ? AppColors.primary : AppColors.error,
-                              size: 18,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  tx.description.isNotEmpty ? tx.description : tx.type,
-                                  style: FoamText.labelLg(
-                                      color: AppColors.onSurface),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  DateFormat('MMM d, yyyy • hh:mm a').format(tx.createdAt),
-                                  style: FoamText.bodyMd(
-                                      color: AppColors.onSurfaceVariant),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            '${isEarning ? '+' : '-'}₦${_currencyFormat.format(tx.amount)}',
-                            style: FoamText.titleMd(
-                              color: isEarning
-                                  ? AppColors.primary
-                                  : AppColors.error,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-              ],
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (transactions.isEmpty)
+                _emptyTransactions()
+              else
+                for (final tx in visible) _transactionTile(tx),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _header(bool canPop) {
+    return Row(
+      children: [
+        if (canPop)
+          IconButton(
+            onPressed: () => Navigator.pop(context),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            icon: Icon(AppIcons.back, size: 20, color: AppColors.onSurface),
+          )
+        else
+          Icon(AppIcons.walletActive, size: 22, color: AppColors.primary),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            'Wallet',
+            style: FoamText.headlineMd(color: AppColors.primary),
+          ),
+        ),
+        Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => Navigator.pushNamed(context, NotificationScreen.id),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Icon(
+                AppIcons.notifications,
+                size: 22,
+                color: AppColors.onSurfaceVariant,
+              ),
             ),
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _balanceCard(BuildContext context, double balance) {
+    return ClipRRect(
+      borderRadius: FoamRadius.allXl,
+      child: Container(
+        width: double.infinity,
+        color: AppColors.primary,
+        child: Stack(
+          children: [
+            Positioned(
+              right: -40,
+              top: -40,
+              child: Container(
+                width: 170,
+                height: 170,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.onPrimary.withValues(alpha: 0.06),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Available balance',
+                    style: FoamText.labelMd(
+                      color: AppColors.onPrimary.withValues(alpha: 0.8),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '₦${_currencyFormat.format(balance)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FoamText.monoMd(color: AppColors.onPrimary)
+                        .copyWith(fontSize: 26, fontWeight: FontWeight.w500),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 44,
+                          child: FilledButton(
+                            onPressed: balance > 0
+                                ? () => _showWithdrawalModal(context)
+                                : null,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.surfaceContainerLowest,
+                              foregroundColor: AppColors.primary,
+                              disabledBackgroundColor:
+                                  AppColors.onPrimary.withValues(alpha: 0.4),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: FoamRadius.allMd),
+                              elevation: 0,
+                            ),
+                            child: Text(
+                              'Withdraw',
+                              style: FoamText.labelLg(color: AppColors.primary),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SizedBox(
+                          height: 44,
+                          child: OutlinedButton(
+                            onPressed: () =>
+                                setState(() => _showAll = !_showAll),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.onPrimary,
+                              side: BorderSide(
+                                color: AppColors.onPrimary.withValues(alpha: 0.5),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: FoamRadius.allMd),
+                            ),
+                            child: Text(
+                              'History',
+                              style: FoamText.labelLg(color: AppColors.onPrimary),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _statCard(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: FoamRadius.allLg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: FoamText.bodyMd(color: AppColors.onSurfaceVariant)),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FoamText.monoMd(color: AppColors.onSurface)
+                .copyWith(fontSize: 16, fontWeight: FontWeight.w500),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _transactionTile(ProviderTransactionItem tx) {
+    final isCredit = tx.isCredit;
+    final label = tx.description.isNotEmpty ? tx.description : tx.type;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allXl,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: isCredit ? AppColors.primaryTint : AppColors.surfaceContainerLow,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isCredit ? AppIcons.moneyIn : AppIcons.moneyOut,
+              color: isCredit ? AppColors.primary : AppColors.onSurfaceVariant,
+              size: 18,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FoamText.labelLg(color: AppColors.onSurface),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  DateFormat('MMM d, h:mm a').format(tx.createdAt),
+                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '${isCredit ? '+' : '-'}₦${_money(tx.amount)}',
+            style: FoamText.monoMd(
+              color: isCredit ? AppColors.primary : AppColors.onSurface,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _emptyTransactions() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: FoamRadius.allXl,
+      ),
+      child: Column(
+        children: [
+          Icon(AppIcons.orders, size: 40, color: AppColors.onSurfaceVariant),
+          const SizedBox(height: 10),
+          Text(
+            'No transactions yet',
+            style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
+          ),
+        ],
       ),
     );
   }

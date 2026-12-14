@@ -42,6 +42,7 @@ abstract final class AppIcons {
 
   // Actions
   static const IconData send = Icons.send_rounded;
+  static const IconData notifications = Icons.notifications_none_rounded;
   static const IconData play = Icons.play_arrow_rounded;
   static const IconData finish = Icons.task_alt_rounded;
   static const IconData logout = Icons.logout_rounded;
