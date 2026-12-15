@@ -120,35 +120,40 @@ class _CleaningProvidersScreenState extends State<CleaningProvidersScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  InkWell(
-                    onTap: _detectLocation,
-                    borderRadius: FoamRadius.allXl,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
-                        borderRadius: FoamRadius.allXl,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(AppIcons.location, color: AppColors.primary, size: 16),
-                          const SizedBox(width: 6),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 190),
-                            child: Text(
-                              _currentAddress,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: FoamText.bodyMd(color: AppColors.onSurface),
+                  Flexible(
+                    child: InkWell(
+                      onTap: _detectLocation,
+                      borderRadius: FoamRadius.allXl,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLow,
+                          borderRadius: FoamRadius.allXl,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(AppIcons.location, color: AppColors.primary, size: 16),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 190),
+                                child: Text(
+                                  _currentAddress,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: FoamText.bodyMd(color: AppColors.onSurface),
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 12),
                   TextButton(
                     onPressed: _detectLocation,
                     child: Text(
