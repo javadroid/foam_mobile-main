@@ -1034,6 +1034,10 @@ class _PickupAddressScreenState extends State<PickupAddressScreen> {
           if (mounted) {
             // The ordered items leave the basket so they never leak into the next order.
             await context.read<BasketProvider>().clearBasket(scaffoldKey);
+            // Reset in-memory item quantities too (same store catalog is reused).
+            for (final item in sched.items) {
+              item.quantity = 0;
+            }
             if (!mounted) return;
             Navigator.pushReplacementNamed(
                 context, ScheduleOrderPlacedScreen.id);

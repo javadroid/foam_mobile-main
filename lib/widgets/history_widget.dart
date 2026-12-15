@@ -37,7 +37,8 @@ class HistoryWidget extends StatelessWidget {
     final isAccepted = status == 'ACCEPTED' || vendorStatus == 'ACCEPTED';
     final isOngoing = status == 'ONGOING' ||
         status == 'IN_PROGRESS' ||
-        ['WASHING', 'READY', 'OUT_FOR_DELIVERY'].contains(vendorStatus);
+        ['AT_STORE', 'WASHING', 'READY', 'RIDER_TO_STORE', 'OUT_FOR_DELIVERY']
+            .contains(vendorStatus);
 
     Color badgeBg = AppColors.primaryTint;
     Color badgeText = AppColors.primary;
@@ -52,13 +53,18 @@ class HistoryWidget extends StatelessWidget {
     } else if (isAccepted) {
       statusLabel = 'Accepted';
     } else if (isOngoing) {
-      statusLabel = vendorStatus == 'WASHING'
-          ? 'Washing'
-          : (vendorStatus == 'READY'
-              ? 'Ready'
-              : (vendorStatus == 'OUT_FOR_DELIVERY'
-                  ? 'Out for Delivery'
-                  : 'In Progress'));
+      if (vendorStatus == 'AT_STORE') {
+        statusLabel = 'At Store';
+      } else if (vendorStatus == 'WASHING') {
+        statusLabel = 'Washing';
+      } else if (vendorStatus == 'READY') {
+        statusLabel = 'Ready';
+      } else if (vendorStatus == 'RIDER_TO_STORE' ||
+          vendorStatus == 'OUT_FOR_DELIVERY') {
+        statusLabel = 'Out for Delivery';
+      } else {
+        statusLabel = 'In Progress';
+      }
     } else {
       badgeBg = AppColors.surfaceContainerHigh;
       badgeText = AppColors.onSurfaceVariant;

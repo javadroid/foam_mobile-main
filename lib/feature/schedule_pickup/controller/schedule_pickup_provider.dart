@@ -413,7 +413,7 @@ class SchedulePickupProvider extends ChangeNotifier {
     );
   }
 
-  void toggleItemFolding(int itemId) {
+  void toggleItemFolding(String itemId) {
     final idx = _items.indexWhere((i) => i.id == itemId);
     if (idx != -1) {
       _items[idx].userWantsFolding = !_items[idx].userWantsFolding;
@@ -548,7 +548,7 @@ class SchedulePickupProvider extends ChangeNotifier {
     }
   }
 
-  void incrementItem(int itemId) {
+  void incrementItem(String itemId) {
     final idx = _items.indexWhere((i) => i.id == itemId);
     if (idx != -1) {
       _items[idx].quantity++;
@@ -556,7 +556,7 @@ class SchedulePickupProvider extends ChangeNotifier {
     }
   }
 
-  void decrementItem(int itemId) {
+  void decrementItem(String itemId) {
     final idx = _items.indexWhere((i) => i.id == itemId);
     if (idx != -1 && _items[idx].quantity > 0) {
       _items[idx].quantity--;
@@ -573,7 +573,9 @@ class SchedulePickupProvider extends ChangeNotifier {
     final distance = currentStore.distanceKm;
     final perKm = _pricingConfig.deliveryFeePerKm;
     final base = _pricingConfig.baseDeliveryFee;
-    return (base + (distance * perKm)).round();
+    // Customer pays one delivery fee per leg: pickup→store (Leg 1) and
+    // store→customer (Leg 2). Each leg's rider earns the single-leg fee.
+    return ((base + (distance * perKm)).round()) * 2;
   }
 
   int get serviceFee {

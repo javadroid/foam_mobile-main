@@ -76,6 +76,7 @@ class OrderDetailsScreen extends StatelessWidget {
         upperVendorStatus == 'RECEIVED_AT_STORE' ||
         upperVendorStatus == 'WASHING' ||
         upperVendorStatus == 'READY' ||
+        upperVendorStatus == 'RIDER_TO_STORE' ||
         upperVendorStatus == 'AT_STORE') {
       stage = 'AT_STORE';
     } else if (upperVendorStatus == 'PICKED_UP') {

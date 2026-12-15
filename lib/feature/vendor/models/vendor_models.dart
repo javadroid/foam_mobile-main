@@ -148,6 +148,11 @@ class VendorOrder {
   String? readyAt;
   String? pickupPin;
   String? deliveryPin;
+  /// Store-issued handover codes the store shows the rider at each handover:
+  /// the drop-off code (rider hands laundry in) and the pickup code (rider
+  /// collects clean laundry for delivery).
+  String? storeDropoffPin;
+  String? storePickupPin;
   final List<VendorOrderItem> items;
 
   VendorOrder({
@@ -167,6 +172,8 @@ class VendorOrder {
     this.readyAt,
     this.pickupPin,
     this.deliveryPin,
+    this.storeDropoffPin,
+    this.storePickupPin,
     required this.items,
   });
 
@@ -225,6 +232,8 @@ class VendorOrder {
               : (json['status']?.toString() ?? 'ACCEPTED')),
       pickupPin: json['pickupPin']?.toString(),
       deliveryPin: json['deliveryPin']?.toString(),
+      storeDropoffPin: json['storeDropoffPin']?.toString(),
+      storePickupPin: json['storePickupPin']?.toString(),
       items: items,
     );
   }
@@ -236,6 +245,8 @@ class VendorOrder {
         'RECEIVED_AT_STORE',
         'WASHING',
         'READY',
+        'RIDER_TO_STORE',
+        'RIDER_TO_STORE',
         'OUT_FOR_DELIVERY'
       ].contains(status);
   bool get isDone => [

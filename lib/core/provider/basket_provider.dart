@@ -23,6 +23,7 @@ class BasketProvider extends ChangeNotifier {
       _currentQuote?.subtotal ??
       _basketItems.fold(0, (sum, item) => sum + (item.price * item.quantity));
   int get foldingSurchargeTotal => _currentQuote?.foldingSurchargeTotal ?? 0;
+  // Fallback = 2 legs × base leg fee (₦1,500); the live quote is authoritative.
   int get deliveryFee => _currentQuote?.deliveryFee ?? 3000;
   int get serviceFee => _currentQuote?.serviceFee ?? 300;
   int get totalPrice =>

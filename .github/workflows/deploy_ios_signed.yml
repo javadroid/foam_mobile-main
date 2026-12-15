@@ -26,13 +26,41 @@ jobs:
 
       - name: Select Latest Xcode & iOS SDK
         run: |
-          LATEST_XCODE=$(find /Applications -maxdepth 1 -name "Xcode*.app" | sort -V | tail -n 1)
-          if [ -n "$LATEST_XCODE" ]; then
-            echo "Selecting $LATEST_XCODE"
-            sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          # Pick the NEWEST Xcode installed on the runner (reads each bundle's real
+          # version rather than trusting the default), because App Store Connect
+          # requires the iOS 27 SDK (Xcode 27+) for builds uploaded from April 2027.
+          BEST_APP=""
+          BEST_VER=""
+          for APP in /Applications/Xcode*.app; do
+            [ -d "$APP" ] || continue
+            VER=$("$APP/Contents/Developer/usr/bin/xcodebuild" -version 2>/dev/null | head -n1 | awk '{print $2}')
+            [ -z "$VER" ] && continue
+            if [ -z "$BEST_VER" ] || [ "$(printf '%s\n%s\n' "$BEST_VER" "$VER" | sort -V | tail -n1)" = "$VER" ]; then
+              BEST_APP="$APP"
+              BEST_VER="$VER"
+            fi
+          done
+
+          if [ -n "$BEST_APP" ]; then
+            echo "Selecting $BEST_APP (Xcode $BEST_VER)"
+            sudo xcode-select -s "$BEST_APP/Contents/Developer"
+          else
+            echo "::warning::No versioned Xcode found; falling back to the runner default."
           fi
-          echo "Active Xcode version:"
+
+          echo "Active Xcode:"
           xcodebuild -version
+          SDK_VER=$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || echo "unknown")
+          echo "Active iOS SDK version: $SDK_VER"
+          echo "Installed iOS SDKs:"
+          xcodebuild -showsdks 2>/dev/null | grep -i "iphoneos" || true
+
+          # Informational only (do NOT fail): warn while the runner still ships a
+          # pre-27 SDK so the April 2027 deadline is visible in the logs.
+          MAJOR=${SDK_VER%%.*}
+          if [ -n "$MAJOR" ] && [ "$MAJOR" -lt 27 ] 2>/dev/null; then
+            echo "::notice::iOS SDK ${SDK_VER} is below 27. App Store Connect will require the iOS 27 SDK (Xcode 27+) for uploads from April 2027; this runner image does not ship Xcode 27 yet."
+          fi
 
       - name: Check Required Secrets
         env:

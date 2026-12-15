@@ -420,7 +420,7 @@ class NearbyStore {
 
 /// Item selectable in laundry basket
 class ScheduleItem {
-  final int id;
+  final String id;
   final String name;
   final int price;
   int quantity;
@@ -448,7 +448,7 @@ class ScheduleItem {
     final rawCat = json['category'];
 
     return ScheduleItem(
-      id: (json['id'] ?? json['categoryId'] as num?)?.toInt() ?? 0,
+      id: (json['id'] ?? json['categoryId'] ?? '').toString(),
       name: json['name'] as String? ?? 'Item',
       price: (json['price'] as num?)?.toInt() ?? 0,
       quantity: (json['quantity'] as num?)?.toInt() ?? 0,
