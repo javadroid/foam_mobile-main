@@ -50,42 +50,53 @@ class VendorActiveOrderScreen extends StatelessWidget {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${order.customerName} · ${order.itemCount} items',
-                        style: FoamText.headlineMd(),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        order.serviceType,
-                        style: FoamText.bodyLg(color: AppColors.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryTint,
-                      borderRadius: BorderRadius.circular(10),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 24.0, vertical: 12.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${order.customerName} · ${order.itemCount} items',
+                                style: FoamText.headlineMd(),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                order.serviceType,
+                                style: FoamText.bodyLg(
+                                    color: AppColors.onSurfaceVariant),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryTint,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            '₦${currencyFormatter.format(order.vendorEarnings)}',
+                            style: FoamText.titleLg(color: AppColors.primary),
+                          ),
+                        ),
+                      ],
                     ),
-                    child: Text(
-                      '₦${currencyFormatter.format(order.vendorEarnings)}',
-                      style: FoamText.titleLg(color: AppColors.primary),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
+                    const SizedBox(height: 16),
 
               // Status Progression Stepper
               _buildStepItem(
@@ -132,92 +143,108 @@ class VendorActiveOrderScreen extends StatelessWidget {
                 isLast: true,
               ),
 
-              const SizedBox(height: 8),
-              _buildHandoverCodesCard(order),
-
-              const Spacer(),
-
-              // Helpful prompt
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.info_outline, color: AppColors.primary, size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        vendorHandlesDelivery
-                            ? 'Your store handles delivery. Marking ready lets you hand off to your own delivery team.'
-                            : 'Marking ready notifies a Foam rider to collect from your store.',
-                        style: FoamText.bodyMd(),
-                      ),
-                    ),
+                    const SizedBox(height: 8),
+                    _buildHandoverCodesCard(order),
+                    const SizedBox(height: 16),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+            ),
 
-              if (vendorHandlesDelivery && order.status == 'READY')
-                VendorButton(
-                  text: 'Hand to my delivery team',
-                  onPressed: () {
-                    provider.updateOrderStatus(order.id, 'OUT_FOR_DELIVERY');
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                            'Marked out for delivery — your team handles delivery.'),
-                      ),
-                    );
-                  },
-                )
-              else if (order.status == 'READY') // Foam delivery: awaiting rider pickup
-                const VendorButton(
-                  text: 'Awaiting rider pickup',
-                  onPressed: null,
-                )
-              else if (order.status == 'RIDER_TO_STORE') // Leg 2 rider en route to collect
-                const VendorButton(
-                  text: 'Awaiting rider collection',
-                  onPressed: null,
-                )
-              else if (currentStep == 3) // Delivering -> Complete
-                VendorButton(
-                  text: 'Confirm delivery complete',
-                  onPressed: () {
-                    provider.updateOrderStatus(order.id, 'COMPLETED');
-                    Navigator.pop(context);
-                  },
-                )
-              else if (currentStep == 1) // Washing -> Mark as ready
-                VendorButton(
-                  text: 'Mark as ready',
-                  onPressed: () {
-                    provider.updateOrderStatus(order.id, 'READY');
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          vendorHandlesDelivery
-                              ? 'Ready — hand off to your delivery team.'
-                              : 'Rider notified for pickup!',
-                        ),
-                      ),
-                    );
-                  },
-                )
-              else
-                VendorButton(
-                  text: 'Start washing',
-                  onPressed: () {
-                    provider.updateOrderStatus(order.id, 'WASHING');
-                  },
+            // Pinned bottom info prompt & action button
+            Container(
+              padding: const EdgeInsets.fromLTRB(24.0, 12.0, 24.0, 16.0),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                border: Border(
+                  top: BorderSide(color: AppColors.outlineVariant),
                 ),
-              const SizedBox(height: 16),
-            ],
-          ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.info_outline,
+                            color: AppColors.primary, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            vendorHandlesDelivery
+                                ? 'Your store handles delivery. Marking ready lets you hand off to your own delivery team.'
+                                : 'Marking ready notifies a Foam rider to collect from your store.',
+                            style: FoamText.bodyMd(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  if (vendorHandlesDelivery && order.status == 'READY')
+                    VendorButton(
+                      text: 'Hand to my delivery team',
+                      onPressed: () {
+                        provider.updateOrderStatus(order.id, 'OUT_FOR_DELIVERY');
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                                'Marked out for delivery — your team handles delivery.'),
+                          ),
+                        );
+                      },
+                    )
+                  else if (order.status == 'READY') // Foam delivery: awaiting rider pickup
+                    const VendorButton(
+                      text: 'Awaiting rider pickup',
+                      onPressed: null,
+                    )
+                  else if (order.status == 'RIDER_TO_STORE') // Leg 2 rider en route to collect
+                    const VendorButton(
+                      text: 'Awaiting rider collection',
+                      onPressed: null,
+                    )
+                  else if (currentStep == 3) // Delivering -> Complete
+                    VendorButton(
+                      text: 'Confirm delivery complete',
+                      onPressed: () {
+                        provider.updateOrderStatus(order.id, 'COMPLETED');
+                        Navigator.pop(context);
+                      },
+                    )
+                  else if (currentStep == 1) // Washing -> Mark as ready
+                    VendorButton(
+                      text: 'Mark as ready',
+                      onPressed: () {
+                        provider.updateOrderStatus(order.id, 'READY');
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              vendorHandlesDelivery
+                                  ? 'Ready — hand off to your delivery team.'
+                                  : 'Rider notified for pickup!',
+                            ),
+                          ),
+                        );
+                      },
+                    )
+                  else
+                    VendorButton(
+                      text: 'Start washing',
+                      onPressed: () {
+                        provider.updateOrderStatus(order.id, 'WASHING');
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -306,15 +333,25 @@ class VendorActiveOrderScreen extends StatelessWidget {
     );
   }
 
-  /// Shows the store-issued handover codes. The rider must enter the matching
-  /// code to prove each store handover, so the store displays them here.
+  /// Shows the active store handover code one at a time based on the order's
+  /// stage. The rider must enter the matching code to prove each handover.
   Widget _buildHandoverCodesCard(VendorOrder order) {
     final hasDropoff =
         order.storeDropoffPin != null && order.storeDropoffPin!.isNotEmpty;
     final hasPickup =
         order.storePickupPin != null && order.storePickupPin!.isNotEmpty;
 
-    if (!hasDropoff && !hasPickup) return const SizedBox.shrink();
+    final isDropoffStage =
+        order.status == 'ACCEPTED' || order.status == 'RECEIVED_AT_STORE';
+    final isPickupStage = order.status == 'AT_STORE' ||
+        order.status == 'WASHING' ||
+        order.status == 'READY' ||
+        order.status == 'RIDER_TO_STORE';
+
+    final showDropoff = isDropoffStage && hasDropoff;
+    final showPickup = isPickupStage && hasPickup;
+
+    if (!showDropoff && !showPickup) return const SizedBox.shrink();
 
     return Container(
       width: double.infinity,
@@ -330,30 +367,29 @@ class VendorActiveOrderScreen extends StatelessWidget {
             children: [
               Icon(Icons.lock_outline, size: 18, color: AppColors.primary),
               const SizedBox(width: 8),
-              Text('Handover codes', style: FoamText.titleMd()),
+              Text('Handover code', style: FoamText.titleMd()),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            'Share the matching code with the rider to confirm each handover.',
+            showDropoff
+                ? 'Share this code with the rider dropping off laundry for wash.'
+                : 'Share this code with the rider collecting clean laundry.',
             style: FoamText.bodyMd(),
           ),
-          if (hasDropoff) ...[
-            const SizedBox(height: 14),
+          const SizedBox(height: 14),
+          if (showDropoff)
             _buildCodeRow(
               label: 'Store drop-off code',
               hint: 'Give to the rider handing in laundry for wash',
               code: order.storeDropoffPin!,
-            ),
-          ],
-          if (hasPickup) ...[
-            const SizedBox(height: 14),
+            )
+          else
             _buildCodeRow(
               label: 'Store pickup code',
               hint: 'Give to the rider collecting clean laundry',
               code: order.storePickupPin!,
             ),
-          ],
         ],
       ),
     );

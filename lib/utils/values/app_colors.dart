@@ -18,23 +18,18 @@ class AppColors {
   }
 
   // ---------------- legacy tokens ----------------
-  static Color get primaryBackgroundColor => isDark
-      ? const Color(0xFF0E1314)
-      : HexColor.fromHex("FFFFFF");
-  static Color get secondaryBackgroundColor => isDark
-      ? const Color(0xFFE0E3E3)
-      : HexColor.fromHex("001C1F");
+  static Color get primaryBackgroundColor =>
+      isDark ? const Color(0xFF0E1314) : HexColor.fromHex("FFFFFF");
+  static Color get secondaryBackgroundColor =>
+      isDark ? const Color(0xFFE0E3E3) : HexColor.fromHex("001C1F");
   static final Color primaryAccentColor = HexColor.fromHex("00AABC");
   static final Color secondaryAccentColor = HexColor.fromHex("C5EFF3");
-  static Color get blackAccentColor => isDark
-      ? const Color(0xFFE0E3E3)
-      : HexColor.fromHex("212828");
-  static Color get shadeGreyAccentColor => isDark
-      ? const Color(0xFF2F3536)
-      : HexColor.fromHex("E4E4E4");
-  static Color get fadeBlueAccentColor => isDark
-      ? const Color(0xFF123539)
-      : HexColor.fromHex("E5F7F8");
+  static Color get blackAccentColor =>
+      isDark ? const Color(0xFFE0E3E3) : HexColor.fromHex("212828");
+  static Color get shadeGreyAccentColor =>
+      isDark ? const Color(0xFF2F3536) : HexColor.fromHex("E4E4E4");
+  static Color get fadeBlueAccentColor =>
+      isDark ? const Color(0xFF123539) : HexColor.fromHex("E5F7F8");
   static final Color navyBlueAccent = HexColor.fromHex("1D1F2C");
   static final Color trueBlueAccent = HexColor.fromHex("3250FF");
   static final Color oceanBlueColor = HexColor.fromHex("2AB2FE");
@@ -87,8 +82,7 @@ class AppColors {
   static Color get surfaceContainerLow => _palette.surfaceContainerLow;
   static Color get surfaceContainer => _palette.surfaceContainer;
   static Color get surfaceContainerHigh => _palette.surfaceContainerHigh;
-  static Color get surfaceContainerHighest =>
-      _palette.surfaceContainerHighest;
+  static Color get surfaceContainerHighest => _palette.surfaceContainerHighest;
 
   static Color get onSurface => _palette.onSurface;
   static Color get surfaceVariant => _palette.surfaceVariant;
@@ -371,7 +365,7 @@ class FoamText {
   static TextStyle titleLg({Color? color}) => GoogleFonts.instrumentSans(
         fontSize: 16,
         height: 24 / 18,
-        letterSpacing: -0.1,
+        // letterSpacing: -0.1,
         fontWeight: FontWeight.w600,
         color: color ?? AppColors.onSurface,
       );

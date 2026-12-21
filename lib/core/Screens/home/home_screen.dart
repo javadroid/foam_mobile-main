@@ -333,8 +333,7 @@ class _HomePageState extends State<HomePage> {
                           const SizedBox(height: 4),
                           Text(
                             'Doorstep laundry pickup and fast delivery across your city.',
-                            style:
-                                FoamText.bodyMd(color: AppColors.onPrimary),
+                            style: FoamText.bodyMd(color: AppColors.onPrimary),
                           ),
                           const SizedBox(height: 16),
                           Material(
@@ -524,14 +523,14 @@ class _HomePageState extends State<HomePage> {
                           child: Text('Choose a Service',
                               style: FoamText.titleLg()),
                         ),
-                        TextButton(
-                          onPressed: () => Navigator.of(context)
-                              .pushNamed(ServicesScreen.id),
-                          child: Text(
-                            'See All',
-                            style: FoamText.labelMd(color: AppColors.primary),
-                          ),
-                        ),
+                        // TextButton(
+                        //   onPressed: () => Navigator.of(context)
+                        //       .pushNamed(ServicesScreen.id),
+                        //   child: Text(
+                        //     'See All',
+                        //     style: FoamText.labelMd(color: AppColors.primary),
+                        //   ),
+                        // ),
                       ],
                     ),
                   ),
@@ -549,6 +548,8 @@ class _HomePageState extends State<HomePage> {
                     child: Column(
                       children: [
                         _buildWideServiceCard(
+                          index: 0,
+                          badge: 'Most Popular',
                           title: 'Laundry',
                           subtitle:
                               'Everyday wash, iron & fold with doorstep pickup.',
@@ -558,74 +559,31 @@ class _HomePageState extends State<HomePage> {
                             arguments: 'laundry',
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        LayoutBuilder(builder: (context, constraints) {
-                          final singleColumn = constraints.maxWidth < 320 ||
-                              MediaQuery.textScalerOf(context).scale(16) > 20;
-                          final cardWidth = singleColumn
-                              ? constraints.maxWidth
-                              : (constraints.maxWidth - 12) / 2;
-                          double sharedTextHeight(
-                              List<String> labels, TextStyle style) {
-                            return labels.map((label) {
-                              final painter = TextPainter(
-                                text: TextSpan(text: label, style: style),
-                                textDirection: Directionality.of(context),
-                                textScaler: MediaQuery.textScalerOf(context),
-                              )..layout(maxWidth: cardWidth - 32);
-                              final height = painter.height.ceilToDouble();
-                              painter.dispose();
-                              return height;
-                            }).reduce(math.max);
-                          }
-
-                          final titleHeight = sharedTextHeight(
-                            ['Dry Cleaning', 'House Cleaning'],
-                            FoamText.titleMd(),
-                          );
-                          final subtitleHeight = sharedTextHeight(
-                            [
-                              'Delicate care for fine garments.',
-                              'Home, office & deep sanitation.',
-                            ],
-                            FoamText.bodyMd(),
-                          );
-                          return Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              SizedBox(
-                                width: cardWidth,
-                                child: _buildHalfServiceCard(
-                                  titleHeight: titleHeight,
-                                  subtitleHeight: subtitleHeight,
-                                  title: 'Dry Cleaning',
-                                  subtitle: 'Delicate care for fine garments.',
-                                  imageUrl:
-                                      'https://foamlaundryapp.com/service3.png',
-                                  onTap: () => Navigator.of(context).pushNamed(
-                                    ServicesScreen.id,
-                                    arguments: 'dry cleaning',
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                width: cardWidth,
-                                child: _buildHalfServiceCard(
-                                  titleHeight: titleHeight,
-                                  subtitleHeight: subtitleHeight,
-                                  title: 'House Cleaning',
-                                  subtitle: 'Home, office & deep sanitation.',
-                                  imageUrl:
-                                      'https://foamlaundryapp.com/service2.png',
-                                  onTap: () => Navigator.of(context).pushNamed(
-                                    CleaningProvidersScreen.id,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          );
-                        }),
+                        const SizedBox(height: 14),
+                        _buildWideServiceCard(
+                          index: 1,
+                          badge: 'Delicate Care',
+                          title: 'Dry Cleaning',
+                          subtitle: 'Delicate care for fine garments.',
+                          imageUrl: 'https://foamlaundryapp.com/service3.png',
+                          fallbackIcon: Icons.dry_cleaning,
+                          onTap: () => Navigator.of(context).pushNamed(
+                            ServicesScreen.id,
+                            arguments: 'dry cleaning',
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        _buildWideServiceCard(
+                          index: 2,
+                          badge: 'Home & Office',
+                          title: 'House Cleaning',
+                          subtitle: 'Home, office & deep sanitation.',
+                          imageUrl: 'https://foamlaundryapp.com/service2.png',
+                          fallbackIcon: Icons.cleaning_services,
+                          onTap: () => Navigator.of(context).pushNamed(
+                            CleaningProvidersScreen.id,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -796,206 +754,23 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildGradientCta({
-    required VoidCallback onTap,
-    bool expanded = false,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      borderRadius: FoamRadius.allMd,
-      child: Ink(
-        decoration: BoxDecoration(
-          borderRadius: FoamRadius.allMd,
-          gradient: LinearGradient(colors: AppColors.primaryGradient),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: FoamRadius.allMd,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-            child: Row(
-              mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    'Get Started',
-                    style: FoamText.labelMd(color: AppColors.onPrimary),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Icon(Icons.arrow_forward,
-                    size: 16, color: AppColors.onPrimary),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildWideServiceCard({
+    required int index,
+    required String badge,
     required String title,
     required String subtitle,
     required String imageUrl,
     required VoidCallback onTap,
+    IconData fallbackIcon = Icons.local_laundry_service,
   }) {
-    return SizedBox(
-      width: double.infinity,
-      child: ClipRRect(
-        borderRadius: FoamRadius.allXl,
-        child: Stack(
-          children: [
-            Positioned.fill(
-                child: SafeNetworkImage(
-              imageUrl: imageUrl,
-              fit: BoxFit.cover,
-              fallbackBuilder: (_) => Container(
-                color: AppColors.surfaceContainerHighest,
-                child: Center(
-                  child: Icon(Icons.local_laundry_service,
-                      color: AppColors.onSurfaceVariant, size: 40),
-                ),
-              ),
-              placeholder: Container(color: AppColors.surfaceContainerHigh),
-            )),
-            Positioned.fill(
-                child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.85),
-                    Colors.black.withValues(alpha: 0.6),
-                    Colors.black.withValues(alpha: 0.2),
-                  ],
-                ),
-              ),
-            )),
-            // minHeight lives inside the Stack so the loose Stack constraints
-            // don't collapse the content and the CTA stays pinned to the bottom.
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 160),
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 240),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style:
-                                FoamText.headlineMd(color: Colors.white),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            subtitle,
-                            style: FoamText.bodyMd(color: Colors.white70),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _buildGradientCta(onTap: onTap),
-                  ],
-                ),
-              ),
-            ),
-            Positioned.fill(
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(onTap: onTap),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHalfServiceCard({
-    required double titleHeight,
-    required double subtitleHeight,
-    required String title,
-    required String subtitle,
-    required String imageUrl,
-    required VoidCallback onTap,
-  }) {
-    return ClipRRect(
-      borderRadius: FoamRadius.allXl,
-      child: Stack(
-        children: [
-          Positioned.fill(
-              child: SafeNetworkImage(
-            imageUrl: imageUrl,
-            fit: BoxFit.cover,
-            fallbackBuilder: (_) => Container(
-              color: AppColors.surfaceContainerHighest,
-              child: Center(
-                child: Icon(Icons.cleaning_services,
-                    color: AppColors.onSurfaceVariant, size: 36),
-              ),
-            ),
-            placeholder: Container(color: AppColors.surfaceContainerHigh),
-          )),
-          Positioned.fill(
-              child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.9),
-                  Colors.black.withValues(alpha: 0.65),
-                  Colors.black.withValues(alpha: 0.15),
-                ],
-              ),
-            ),
-          )),
-          // minHeight inside the Stack keeps the CTA pinned to the card bottom.
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 184),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  SizedBox(
-                    height: titleHeight,
-                    child: Text(
-                      title,
-                      style: FoamText.titleMd(color: Colors.white),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  SizedBox(
-                    height: subtitleHeight,
-                    child: Text(
-                      subtitle,
-                      style: FoamText.bodyMd(color: Colors.white70),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildGradientCta(onTap: onTap, expanded: true),
-                ],
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(onTap: onTap),
-            ),
-          ),
-        ],
-      ),
+    return _AnimatedServiceCard(
+      index: index,
+      badge: badge,
+      title: title,
+      subtitle: subtitle,
+      imageUrl: imageUrl,
+      fallbackIcon: fallbackIcon,
+      onTap: onTap,
     );
   }
 
@@ -1061,6 +836,332 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _AnimatedServiceCard extends StatefulWidget {
+  final int index;
+  final String badge;
+  final String title;
+  final String subtitle;
+  final String imageUrl;
+  final IconData fallbackIcon;
+  final VoidCallback onTap;
+
+  const _AnimatedServiceCard({
+    required this.index,
+    required this.badge,
+    required this.title,
+    required this.subtitle,
+    required this.imageUrl,
+    required this.fallbackIcon,
+    required this.onTap,
+  });
+
+  @override
+  State<_AnimatedServiceCard> createState() => _AnimatedServiceCardState();
+}
+
+class _AnimatedServiceCardState extends State<_AnimatedServiceCard>
+    with TickerProviderStateMixin {
+  late final AnimationController _entranceController;
+  late final AnimationController _driftController;
+  late final Animation<double> _fadeAnimation;
+  late final Animation<Offset> _slideAnimation;
+  late final Animation<double> _scaleAnimation;
+  late final Animation<double> _driftScaleAnimation;
+
+  Timer? _startTimer;
+  bool _isPressed = false;
+  bool _driftStarted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _entranceController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 520),
+    );
+
+    final curvedEntrance = CurvedAnimation(
+      parent: _entranceController,
+      curve: Curves.easeOutCubic,
+    );
+    _fadeAnimation = curvedEntrance;
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.14),
+      end: Offset.zero,
+    ).animate(curvedEntrance);
+    _scaleAnimation = Tween<double>(
+      begin: 0.96,
+      end: 1.0,
+    ).animate(curvedEntrance);
+
+    _driftController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 9000),
+    );
+    _driftScaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.05,
+    ).animate(
+      CurvedAnimation(
+        parent: _driftController,
+        curve: Curves.easeInOutSine,
+      ),
+    );
+
+    _startTimer = Timer(Duration(milliseconds: widget.index * 90), () {
+      if (!mounted) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _entranceController.value = 1.0;
+      } else {
+        _entranceController.forward();
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (disableAnimations) {
+      if (_driftController.isAnimating) {
+        _driftController.stop();
+      }
+      _driftController.value = 0.0;
+      _entranceController.value = 1.0;
+    } else if (!_driftStarted) {
+      _driftStarted = true;
+      _driftController.value = (widget.index * 0.3) % 1.0;
+      _driftController.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _startTimer?.cancel();
+    _entranceController.dispose();
+    _driftController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: SlideTransition(
+        position: _slideAnimation,
+        child: ScaleTransition(
+          scale: _scaleAnimation,
+          child: AnimatedScale(
+            scale: _isPressed ? 0.975 : 1.0,
+            duration: const Duration(milliseconds: 140),
+            curve: Curves.easeOutCubic,
+            child: Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: FoamRadius.allXl,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.16),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: FoamRadius.allXl,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: AnimatedBuilder(
+                        animation: _driftScaleAnimation,
+                        builder: (context, child) {
+                          return Transform.scale(
+                            scale: _driftScaleAnimation.value,
+                            child: child,
+                          );
+                        },
+                        child: SafeNetworkImage(
+                          imageUrl: widget.imageUrl,
+                          fit: BoxFit.cover,
+                          fallbackBuilder: (_) => Container(
+                            color: AppColors.surfaceContainerHighest,
+                            child: Center(
+                              child: Icon(
+                                widget.fallbackIcon,
+                                color: AppColors.onSurfaceVariant,
+                                size: 40,
+                              ),
+                            ),
+                          ),
+                          placeholder:
+                              Container(color: AppColors.surfaceContainerHigh),
+                        ),
+                      ),
+                    ),
+                    // Layered gradient scrims for strong readability across all photos
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.86),
+                              Colors.black.withValues(alpha: 0.60),
+                              Colors.black.withValues(alpha: 0.22),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.55),
+                              Colors.black.withValues(alpha: 0.12),
+                              Colors.black.withValues(alpha: 0.08),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Content
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 144),
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.24),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Text(
+                                widget.badge,
+                                style: FoamText.labelMd(color: Colors.white)
+                                    .copyWith(fontSize: 11),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      Text(
+                                        widget.title,
+                                        style: FoamText.headlineMd(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        widget.subtitle,
+                                        style: FoamText.bodyMd(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.88),
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: LinearGradient(
+                                      colors: AppColors.primaryGradient,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.primary
+                                            .withValues(alpha: 0.45),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: AnimatedSlide(
+                                    offset: _isPressed
+                                        ? const Offset(0.18, 0)
+                                        : Offset.zero,
+                                    duration:
+                                        const Duration(milliseconds: 160),
+                                    curve: Curves.easeOutCubic,
+                                    child: Icon(
+                                      Icons.arrow_forward,
+                                      size: 20,
+                                      color: AppColors.onPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Crisp hairline edge border for stacked-card polish
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: FoamRadius.allXl,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.16),
+                              width: 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: widget.onTap,
+                          onHighlightChanged: (highlighted) {
+                            if (_isPressed != highlighted) {
+                              setState(() => _isPressed = highlighted);
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

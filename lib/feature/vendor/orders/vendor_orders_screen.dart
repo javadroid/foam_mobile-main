@@ -20,7 +20,7 @@ class VendorOrdersScreen extends StatefulWidget {
 }
 
 class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
-  int _selectedTab = 0; // 0: New, 1: Active, 2: Done
+  int _selectedTab = 1; // 0: New, 1: Active, 2: Done
 
   @override
   void initState() {
@@ -38,11 +38,15 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
     final provider = Provider.of<VendorProvider>(context);
     final auth = Provider.of<AuthProvider>(context);
     final currentStore = provider.currentStore;
-    final businessName = auth.businessName.isNotEmpty ? auth.businessName : 'Vendor';
+    final businessName =
+        auth.businessName.isNotEmpty ? auth.businessName : 'Vendor';
     final initials = businessName.trim().isNotEmpty
         ? (businessName.trim().split(' ').length > 1
-            ? '${businessName.trim().split(' ')[0][0]}${businessName.trim().split(' ')[1][0]}'.toUpperCase()
-            : businessName.substring(0, businessName.length >= 2 ? 2 : 1).toUpperCase())
+            ? '${businessName.trim().split(' ')[0][0]}${businessName.trim().split(' ')[1][0]}'
+                .toUpperCase()
+            : businessName
+                .substring(0, businessName.length >= 2 ? 2 : 1)
+                .toUpperCase())
         : 'VD';
 
     final newOrders = provider.newOrders;
@@ -56,7 +60,8 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
           children: [
             // Header
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
               child: Row(
                 children: [
                   InkWell(
@@ -148,7 +153,8 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
 
             // Summary Stats Cards
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
               child: Row(
                 children: [
                   Expanded(
@@ -196,7 +202,8 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                           const SizedBox(height: 6),
                           Text(
                             '${provider.inProgressOrdersCount} orders',
-                            style: FoamText.headlineMd(color: AppColors.primary),
+                            style:
+                                FoamText.headlineMd(color: AppColors.primary),
                           ),
                         ],
                       ),
@@ -218,7 +225,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                 ),
                 child: Row(
                   children: [
-                    _buildTab(0, 'New (${newOrders.length})'),
+                    // _buildTab(0, 'New (${newOrders.length})'),
                     _buildTab(1, 'Active · ${activeOrders.length}'),
                     _buildTab(2, 'Done (${doneOrders.length})'),
                   ],
@@ -253,7 +260,9 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.surfaceContainerLowest : Colors.transparent,
+            color: isSelected
+                ? AppColors.surfaceContainerLowest
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
             boxShadow: isSelected
                 ? [
@@ -278,7 +287,8 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
     );
   }
 
-  Widget _buildOrdersList(List<VendorOrder> orders, {bool isNewTab = false, bool isLoading = false}) {
+  Widget _buildOrdersList(List<VendorOrder> orders,
+      {bool isNewTab = false, bool isLoading = false}) {
     if (isLoading) {
       return AppSkeletonLoader.list(
         count: 4,
@@ -289,7 +299,8 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
     if (orders.isEmpty) {
       return RefreshIndicator(
         onRefresh: () async {
-          await Provider.of<VendorProvider>(context, listen: false).fetchVendorOrders();
+          await Provider.of<VendorProvider>(context, listen: false)
+              .fetchVendorOrders();
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -300,16 +311,21 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.inbox_outlined, size: 48, color: AppColors.onSurfaceVariant.withValues(alpha: 0.5)),
+                    Icon(Icons.inbox_outlined,
+                        size: 48,
+                        color:
+                            AppColors.onSurfaceVariant.withValues(alpha: 0.5)),
                     const SizedBox(height: 12),
                     Text(
                       'No orders in this queue',
-                      style: FoamText.titleMd(color: AppColors.onSurfaceVariant),
+                      style:
+                          FoamText.titleMd(color: AppColors.onSurfaceVariant),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'Orders from customers will appear here.',
-                      style: FoamText.labelLg(color: AppColors.onSurfaceVariant),
+                      style:
+                          FoamText.labelLg(color: AppColors.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -324,116 +340,119 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
 
     return RefreshIndicator(
       onRefresh: () async {
-        await Provider.of<VendorProvider>(context, listen: false).fetchVendorOrders();
+        await Provider.of<VendorProvider>(context, listen: false)
+            .fetchVendorOrders();
       },
       child: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 6.0),
         itemCount: orders.length,
         itemBuilder: (ctx, i) {
-        final order = orders[i];
-        return Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.outlineVariant),
-          ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () {
-              if (order.isNew) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => VendorNewOrderScreen(order: order),
-                  ),
-                );
-              } else {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => VendorActiveOrderScreen(order: order),
-                  ),
-                );
-              }
-            },
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        order.displayId,
-                        style: FoamText.titleLg(),
-                      ),
-                      if (order.isNew)
-                        VendorCountdownBadge(
-                          countdownText: order.formattedCountdown,
-                        )
-                      else
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryTint,
-                            borderRadius: BorderRadius.circular(6),
+          final order = orders[i];
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceContainerLowest,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.outlineVariant),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () {
+                if (order.isNew) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => VendorNewOrderScreen(order: order),
+                    ),
+                  );
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          VendorActiveOrderScreen(order: order),
+                    ),
+                  );
+                }
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          order.displayId,
+                          style: FoamText.titleLg(),
+                        ),
+                        if (order.isNew)
+                          VendorCountdownBadge(
+                            countdownText: order.formattedCountdown,
+                          )
+                        else
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryTint,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              order.status,
+                              style: FoamText.labelMd(color: AppColors.primary),
+                            ),
                           ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      order.serviceType,
+                      style: FoamText.titleLg(),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.person_outline_rounded,
+                          size: 15,
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
                           child: Text(
-                            order.status,
-                            style: FoamText.labelMd(color: AppColors.primary),
+                            order.customerName,
+                            style: FoamText.labelLg(
+                                color: AppColors.onSurfaceVariant),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    order.serviceType,
-                    style: FoamText.titleLg(),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.person_outline_rounded,
-                        size: 15,
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          order.customerName,
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          order.pickupSlot,
                           style: FoamText.labelLg(
                               color: AppColors.onSurfaceVariant),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        order.pickupSlot,
-                        style: FoamText.labelLg(
-                            color: AppColors.onSurfaceVariant),
-                      ),
-                      Text(
-                        '₦${currencyFormatter.format(order.vendorEarnings)}',
-                        style: FoamText.titleLg(),
-                      ),
-                    ],
-                  ),
-                ],
+                        Text(
+                          '₦${currencyFormatter.format(order.vendorEarnings)}',
+                          style: FoamText.titleLg(),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
-    ),
-  );
-}
+          );
+        },
+      ),
+    );
+  }
 }
