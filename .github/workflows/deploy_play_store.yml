@@ -1,21 +1,13 @@
 name: Deploy to Google Play Store
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
-      track:
-        description: 'Google Play Release Track (internal, alpha, beta, production)'
+      production:
+        description: 'Deploy to Production (unchecked = Internal Testing)'
         required: true
-        default: 'internal'
-        type: choice
-        options:
-          - internal
-          - alpha
-          - beta
-          - production
+        default: false
+        type: boolean
 
 concurrency:
   group: play-store-deploy-${{ github.ref }}
@@ -98,12 +90,23 @@ jobs:
             build/app/outputs/mapping/release/mapping.txt
           retention-days: 30
 
+      - name: Determine Release Track
+        id: release_track
+        run: |
+          if [ "${{ inputs.production }}" = "true" ]; then
+            echo "track=production" >> $GITHUB_OUTPUT
+            echo "Target Play Store track: production"
+          else
+            echo "track=internal" >> $GITHUB_OUTPUT
+            echo "Target Play Store track: internal"
+          fi
+
       - name: Publish to Google Play Store
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
           packageName: com.foam.foam_mobile
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
-          track: ${{ github.event.inputs.track || 'internal' }}
+          track: ${{ steps.release_track.outputs.track }}
           mappingFile: build/app/outputs/mapping/release/mapping.txt
           status: 'completed'
