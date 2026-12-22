@@ -59,7 +59,7 @@ jobs:
         run: |
           # If the secret is set, decode it; otherwise use repository keystore if present
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > android/app/upload-keystore.jks
           fi
 
           cat <<EOF > android/key.properties
