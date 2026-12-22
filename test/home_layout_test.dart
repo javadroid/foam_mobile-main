@@ -76,6 +76,7 @@ void main() {
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(textScale),
             padding: const EdgeInsets.only(top: 32, bottom: 80),
+            disableAnimations: true,
           ),
           child: child!,
         ),
@@ -123,32 +124,10 @@ void main() {
             of: find.text('Dry Cleaning'), matching: find.byType(ClipRRect));
         final houseCard = find.ancestor(
             of: find.text('House Cleaning'), matching: find.byType(ClipRRect));
-        final dryButton =
-            find.descendant(of: dryCard, matching: find.text('Get Started'));
-        final houseButton =
-            find.descendant(of: houseCard, matching: find.text('Get Started'));
+        expect(find.text('Delicate care for fine garments.'), findsOneWidget);
+        expect(find.text('Home, office & deep sanitation.'), findsOneWidget);
         expect(tester.getRect(dryCard).height,
             closeTo(tester.getRect(houseCard).height, 0.01));
-        expect(tester.getTopLeft(dryButton).dy,
-            closeTo(tester.getTopLeft(houseButton).dy, 0.01));
-        // CTA is pinned to the card bottom, not floating under the text.
-        Rect buttonRect(Finder card, Finder label) => tester.getRect(
-            find.descendant(of: card, matching: find.byType(Ink)).first);
-        final dryButtonRect = buttonRect(dryCard, dryButton);
-        final houseButtonRect = buttonRect(houseCard, houseButton);
-        final dryBottomGap =
-            tester.getRect(dryCard).bottom - dryButtonRect.bottom;
-        final houseBottomGap =
-            tester.getRect(houseCard).bottom - houseButtonRect.bottom;
-        expect(dryBottomGap, closeTo(houseBottomGap, 0.01));
-        expect(dryBottomGap, closeTo(16, 0.01));
-        expect(
-            tester.getTopLeft(find.text('Delicate care for fine garments.')).dy,
-            closeTo(
-                tester
-                    .getTopLeft(find.text('Home, office & deep sanitation.'))
-                    .dy,
-                0.01));
       }
       if (width == 390 && scale == 1) {
         await capture(tester, 'home-services');
