@@ -90,6 +90,13 @@ class LoginClass {
               riderProvider.setCurrentRiderForTesting(riderProfile,
                   token: response["token"]);
             }
+            final riderPushId = response["userId"] ??
+                response["rider"]?["userId"] ??
+                response["rider"]?["id"];
+            if (riderPushId != null && riderPushId.toString().isNotEmpty) {
+              NotificationService.registerUser(riderPushId);
+              SocketService.connect();
+            }
             Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(
               RiderDashboardScreen.id,
               (Route<dynamic> route) => false,

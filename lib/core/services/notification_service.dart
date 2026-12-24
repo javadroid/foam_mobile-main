@@ -44,12 +44,20 @@ class NotificationService {
     }
   }
 
+  static bool _permissionRequested = false;
+
   /// Register user with OneSignal using their Foam userId as the external_id
+  /// and prompt once per session for OS push notification permission.
   static Future<void> registerUser(dynamic userId) async {
     try {
       final externalId = userId?.toString() ?? '';
       if (externalId.isNotEmpty) {
-        await OneSignalService().login(externalId);
+        final oneSignal = OneSignalService();
+        await oneSignal.login(externalId);
+        if (!_permissionRequested) {
+          _permissionRequested = true;
+          await oneSignal.requestPermission(fallbackToSettings: false);
+        }
       }
     } catch (e) {
       debugPrint('[NotificationService] Error registering user: $e');

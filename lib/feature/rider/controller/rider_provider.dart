@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:foam_mobile/core/hive/hive.dart';
+import 'package:foam_mobile/core/services/notification_service.dart';
+import 'package:foam_mobile/core/services/socket_service.dart';
 import 'package:foam_mobile/feature/rider/models/rider_models.dart';
 import 'package:foam_mobile/feature/rider/views/rider_dashboard_screen.dart';
 import 'package:foam_mobile/feature/rider/views/rider_registration_screen.dart';
@@ -329,6 +331,13 @@ class RiderProvider extends ChangeNotifier {
           if (HiveClass.getToken().isEmpty && data['userToken'] != null) {
             HiveClass.insertToken(data['userToken'].toString());
           }
+          final pushId = data['user']?['id'] ??
+              data['rider']?['userId'] ??
+              data['rider']?['id'];
+          if (pushId != null && pushId.toString().isNotEmpty) {
+            NotificationService.registerUser(pushId);
+            SocketService.connect();
+          }
         }
         _isLoading = false;
         notifyListeners();
@@ -394,6 +403,14 @@ class RiderProvider extends ChangeNotifier {
         if (data['rider'] != null) {
           _currentRider = RiderProfile.fromJson(data['rider']);
           _walletBalance = _currentRider!.walletBalance;
+          if (HiveClass.getToken().isEmpty && data['token'] != null) {
+            HiveClass.insertToken(data['token'].toString());
+          }
+          final pushId = data['rider']?['userId'] ?? data['rider']?['id'];
+          if (pushId != null && pushId.toString().isNotEmpty) {
+            NotificationService.registerUser(pushId);
+            SocketService.connect();
+          }
         }
         _isLoading = false;
         notifyListeners();

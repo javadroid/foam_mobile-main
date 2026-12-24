@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/core/hive/hive.dart';
+import 'package:foam_mobile/core/services/notification_service.dart';
+import 'package:foam_mobile/core/services/socket_service.dart';
 import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
 import 'package:foam_mobile/feature/authentication/view/login_pages/log_in.dart';
 import 'package:foam_mobile/feature/vendor/onboarding/vendor_documents_screen.dart';
@@ -115,6 +117,10 @@ class _VendorSignUpScreenState extends State<VendorSignUpScreen> {
       if (res.statusCode == 200 || res.statusCode == 201) {
         if (data['token'] != null) {
           HiveClass.insertToken(data['token']);
+        }
+        if (data['user']?['id'] != null) {
+          NotificationService.registerUser(data['user']['id']);
+          SocketService.connect();
         }
 
         if (!mounted) return;

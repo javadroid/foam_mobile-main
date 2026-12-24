@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:foam_mobile/core/hive/hive.dart';
+import 'package:foam_mobile/core/services/notification_service.dart';
+import 'package:foam_mobile/core/services/socket_service.dart';
 import 'package:foam_mobile/feature/disputes/views/my_disputes_screen.dart';
 import 'package:foam_mobile/feature/rider/controller/rider_provider.dart';
 import 'package:foam_mobile/feature/rider/models/rider_models.dart';
@@ -941,6 +943,8 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
           ),
           ElevatedButton(
             onPressed: () {
+              NotificationService.logoutUser();
+              SocketService.disconnect();
               HiveClass.clearHive();
               context.read<RiderProvider>().clearSession();
               Navigator.pop(ctx);

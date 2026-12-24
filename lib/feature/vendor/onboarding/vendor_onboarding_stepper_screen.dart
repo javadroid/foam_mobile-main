@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import 'package:foam_mobile/core/hive/hive.dart';
+import 'package:foam_mobile/core/services/notification_service.dart';
+import 'package:foam_mobile/core/services/socket_service.dart';
 import 'package:foam_mobile/core/services/upload_service.dart';
 import 'package:foam_mobile/feature/authentication/controller/provider/authprovider.dart';
 import 'package:foam_mobile/feature/vendor/controller/vendor_provider.dart';
@@ -430,6 +432,10 @@ class _VendorOnboardingStepperScreenState
           if (data['token'] != null) {
             HiveClass.insertToken(data['token']);
             _isLoggedIn = true;
+          }
+          if (data['user']?['id'] != null) {
+            NotificationService.registerUser(data['user']['id']);
+            SocketService.connect();
           }
 
           final authProvider =

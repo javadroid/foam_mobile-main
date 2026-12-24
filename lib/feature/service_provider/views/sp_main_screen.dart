@@ -5,6 +5,8 @@ import 'package:foam_mobile/core/Screens/home/notifications/notification_screen.
 import 'package:foam_mobile/core/Screens/help/help_screen.dart';
 import 'package:foam_mobile/core/Screens/main_screen.dart';
 import 'package:foam_mobile/core/hive/hive.dart';
+import 'package:foam_mobile/core/services/notification_service.dart';
+import 'package:foam_mobile/core/services/socket_service.dart';
 import 'package:foam_mobile/feature/disputes/views/my_disputes_screen.dart';
 import 'package:foam_mobile/feature/cleaning/models/cleaning_models.dart';
 import 'package:foam_mobile/feature/service_provider/controller/service_provider_provider.dart';
@@ -774,6 +776,8 @@ class _ProfileTab extends StatelessWidget {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: () {
+                  NotificationService.logoutUser();
+                  SocketService.disconnect();
                   HiveClass.clearHive();
                   context.read<ServiceProviderProvider>().clearSession();
                   Navigator.pushNamedAndRemoveUntil(
