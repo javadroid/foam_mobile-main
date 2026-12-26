@@ -6,6 +6,7 @@ import 'package:foam_mobile/core/Screens/home/services_screen/models/services.da
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/core/provider/basket_provider.dart';
 import 'package:foam_mobile/utils/shimmer_effect.dart';
+import 'package:foam_mobile/widgets/slider_quantity_selector.dart';
 import 'package:provider/provider.dart';
 
 class AddToBasket extends StatefulWidget {
@@ -44,47 +45,6 @@ class _AddToBasketState extends State<AddToBasket> {
 
   List<CategoryItem> allCategories = [];
   List<CategoryItem> filteredCategories = [];
-  final Set<String> _loadingItemIds = {};
-
-  Future<void> _handleBasketAction(
-      String itemId, Future<void> Function() action) async {
-    setState(() => _loadingItemIds.add(itemId));
-    try {
-      await action();
-    } finally {
-      if (mounted) {
-        setState(() => _loadingItemIds.remove(itemId));
-      }
-    }
-  }
-
-  Widget _buildStepperButton({
-    required IconData icon,
-    required bool enabled,
-    required VoidCallback onTap,
-    bool filled = true,
-  }) {
-    return GestureDetector(
-      onTap: enabled ? onTap : null,
-      child: Container(
-        width: 24,
-        height: 24,
-        decoration: BoxDecoration(
-          color: !enabled
-              ? AppColors.primary.withValues(alpha: 0.4)
-              : filled
-                  ? AppColors.primary
-                  : AppColors.primaryTint,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          icon,
-          color: filled || !enabled ? AppColors.onPrimary : AppColors.primary,
-          size: 18,
-        ),
-      ),
-    );
-  }
 
   @override
   void initState() {
@@ -134,7 +94,6 @@ class _AddToBasketState extends State<AddToBasket> {
       isLaundry = serviceNameLower.contains('laundry');
       fetchCategories();
     }
-    final String serviceId = service!.id;
     return ScaffoldMessenger(
       key: scaffoldKey,
       child: Scaffold(
@@ -330,289 +289,36 @@ class _AddToBasketState extends State<AddToBasket> {
                                           ),
                                         ),
                                         const SizedBox(width: 8),
-                                        SizedBox(
-                                          child: currentQuantity == 0
-                                              ? Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.end,
-                                                  children: [
-                                                    InkWell(
-                                                      onTap: _loadingItemIds
-                                                              .contains(item.id)
-                                                          ? null
-                                                          : () =>
-                                                              _handleBasketAction(
-                                                                item.id,
-                                                                () => basketProvider.addToBasket(
-                                                                    context,
-                                                                    serviceId,
-                                                                    item.id,
-                                                                    1,
-                                                                    scaffoldKey,
-                                                                    itemName: item
-                                                                        .name,
-                                                                    itemPrice: item
-                                                                        .price,
-                                                                    itemImageUrl:
-                                                                        item
-                                                                            .imageUrl,
-                                                                    refreshQuote:
-                                                                        false),
-                                                              ),
-                                                      child: Container(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 16,
-                                                                vertical: 8),
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          gradient:
-                                                              LinearGradient(
-                                                            colors: AppColors
-                                                                .primaryGradient,
-                                                          ),
-                                                          borderRadius:
-                                                              FoamRadius
-                                                                  .allMd,
-                                                        ),
-                                                        child: _loadingItemIds
-                                                                .contains(
-                                                                    item.id)
-                                                            ? const SizedBox(
-                                                                width: 16,
-                                                                height: 16,
-                                                                child:
-                                                                    CircularProgressIndicator(
-                                                                  strokeWidth:
-                                                                      2,
-                                                                  color: Colors
-                                                                      .white,
-                                                                ),
-                                                              )
-                                                            : Text(
-                                                                'Add',
-                                                                style: FoamText
-                                                                    .labelMd(
-                                                                  color: AppColors
-                                                                      .onPrimary,
-                                                                ),
-                                                              ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                )
-                                              : currentQuantity >= 6
-                                                  ? Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment.end,
-                                                      children: [
-                                                        Container(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  horizontal: 8,
-                                                                  vertical: 2),
-                                                          decoration:
-                                                              BoxDecoration(
-                                                            color: AppColors
-                                                                .fadeBlueAccentColor,
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        8),
-                                                            border: Border.all(
-                                                              color: AppColors
-                                                                  .navyBlueAccent
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          0.5),
-                                                              width: 1.5,
-                                                            ),
-                                                          ),
-                                                          child: _loadingItemIds
-                                                                  .contains(
-                                                                      item.id)
-                                                              ? Padding(
-                                                                  padding:
-                                                                      const EdgeInsets
-                                                                          .all(
-                                                                          6.0),
-                                                                  child:
-                                                                      SizedBox(
-                                                                    width: 16,
-                                                                    height: 16,
-                                                                    child:
-                                                                        CircularProgressIndicator(
-                                                                      strokeWidth:
-                                                                          2,
-                                                                      color: AppColors
-                                                                          .navyBlueAccent,
-                                                                    ),
-                                                                  ),
-                                                                )
-                                                              : DropdownButtonHideUnderline(
-                                                                  child:
-                                                                      DropdownButton<
-                                                                          int>(
-                                                                    value:
-                                                                        currentQuantity,
-                                                                    icon: Icon(
-                                                                      Icons
-                                                                          .arrow_drop_down,
-                                                                      color: AppColors
-                                                                          .navyBlueAccent,
-                                                                    ),
-                                                                    style:
-                                                                        TextStyle(
-                                                                      fontSize:
-                                                                          16,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w700,
-                                                                      color: AppColors
-                                                                          .navyBlueAccent,
-                                                                    ),
-                                                                    onChanged:
-                                                                        (newValue) {
-                                                                      if (newValue !=
-                                                                          null) {
-                                                                        _handleBasketAction(
-                                                                          item.id,
-                                                                          () =>
-                                                                              basketProvider.updateQuantity(
-                                                                            item.id,
-                                                                            newValue,
-                                                                            scaffoldKey,
-                                                                            refreshQuote:
-                                                                                false,
-                                                                          ),
-                                                                        );
-                                                                      }
-                                                                    },
-                                                                    items: List
-                                                                        .generate(
-                                                                      currentQuantity >
-                                                                              20
-                                                                          ? currentQuantity +
-                                                                              10
-                                                                          : 20,
-                                                                      (index) =>
-                                                                          index +
-                                                                          1,
-                                                                    ).map<
-                                                                        DropdownMenuItem<
-                                                                            int>>((int
-                                                                        value) {
-                                                                      return DropdownMenuItem<
-                                                                          int>(
-                                                                        value:
-                                                                            value,
-                                                                        child: Text(
-                                                                            value.toString()),
-                                                                      );
-                                                                    }).toList(),
-                                                                  ),
-                                                                ),
-                                                        ),
-                                                      ],
-                                                    )
-                                                  : Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment.end,
-                                                      children: [
-                                                        _buildStepperButton(
-                                                          icon: Icons.remove,
-                                                          filled: false,
-                                                          enabled:
-                                                              !_loadingItemIds
-                                                                  .contains(
-                                                                      item.id),
-                                                          onTap: () =>
-                                                              _handleBasketAction(
-                                                                item.id,
-                                                                () async {
-                                                                  if (currentQuantity ==
-                                                                      1) {
-                                                                    await basketProvider.removeFromBasket(
-                                                                        item
-                                                                            .id,
-                                                                        scaffoldKey,
-                                                                        refreshQuote:
-                                                                            false);
-                                                                  } else if (currentQuantity >
-                                                                      1) {
-                                                                    await basketProvider.updateQuantity(
-                                                                        item
-                                                                            .id,
-                                                                        currentQuantity -
-                                                                            1,
-                                                                        scaffoldKey,
-                                                                        refreshQuote:
-                                                                            false);
-                                                                  }
-                                                                },
-                                                              ),
-                                                        ),
-                                                        Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  horizontal:
-                                                                      8.0),
-                                                          child: SizedBox(
-                                                            width: 24,
-                                                            child: _loadingItemIds
-                                                                    .contains(
-                                                                        item.id)
-                                                                ? SizedBox(
-                                                                    width: 16,
-                                                                    height: 16,
-                                                                    child:
-                                                                        CircularProgressIndicator(
-                                                                      strokeWidth:
-                                                                          2,
-                                                                      color: AppColors
-                                                                          .primary,
-                                                                    ),
-                                                                  )
-                                                                : Text(
-                                                                    currentQuantity
-                                                                        .toString(),
-                                                                    textAlign:
-                                                                        TextAlign
-                                                                            .center,
-                                                                    style: FoamText
-                                                                        .titleMd(
-                                                                      color: AppColors
-                                                                          .onSurface,
-                                                                    ),
-                                                                  ),
-                                                          ),
-                                                        ),
-                                                        _buildStepperButton(
-                                                          icon: Icons.add,
-                                                          enabled:
-                                                              !_loadingItemIds
-                                                                  .contains(
-                                                                      item.id),
-                                                          onTap: () =>
-                                                              _handleBasketAction(
-                                                                item.id,
-                                                                () => basketProvider.updateQuantity(
-                                                                    item.id,
-                                                                    currentQuantity +
-                                                                        1,
-                                                                    scaffoldKey,
-                                                                    refreshQuote:
-                                                                        false),
-                                                              ),
-                                                        ),
-                                                      ],
-                                                    ),
+                                        SliderQuantitySelector(
+                                          quantity: currentQuantity,
+                                          unitPrice: item.price,
+                                          itemName: item.name,
+                                          showInlineSlider: false,
+                                          onChanged: (nextQty) {
+                                            basketProvider.setLocalQuantity(
+                                              categoryId: item.id,
+                                              quantity: nextQty,
+                                              itemName: item.name,
+                                              itemPrice: item.price,
+                                              itemImageUrl: item.imageUrl,
+                                            );
+                                          },
                                         ),
                                       ],
                                     ),
+                                  ),
+                                  QuantitySliderBar(
+                                    quantity: currentQuantity,
+                                    unitPrice: item.price,
+                                    onChanged: (nextQty) {
+                                      basketProvider.setLocalQuantity(
+                                        categoryId: item.id,
+                                        quantity: nextQty,
+                                        itemName: item.name,
+                                        itemPrice: item.price,
+                                        itemImageUrl: item.imageUrl,
+                                      );
+                                    },
                                   ),
                                 ],
                               ),
@@ -622,48 +328,122 @@ class _AddToBasketState extends State<AddToBasket> {
                       },
                     )),
               ),
-              Container(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  border: Border(
-                    top: BorderSide(color: AppColors.outlineVariant),
-                  ),
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  borderRadius: FoamRadius.allLg,
-                  child: Ink(
+              Consumer<BasketProvider>(
+                builder: (context, basketProvider, child) {
+                  final totalItems = basketProvider.totalItems;
+                  final totalAmount = basketProvider.totalAmount;
+                  final isSyncing = basketProvider.isSyncing;
+
+                  return Container(
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: AppColors.primaryGradient,
+                      color: AppColors.background,
+                      border: Border(
+                        top: BorderSide(color: AppColors.outlineVariant),
                       ),
-                      borderRadius: FoamRadius.allLg,
                     ),
-                    child: InkWell(
-                      onTap: () =>
-                          Navigator.pushNamed(context, BasketScreen.id),
+                    child: Material(
+                      color: Colors.transparent,
                       borderRadius: FoamRadius.allLg,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.shopping_bag_outlined,
-                                color: AppColors.onPrimary, size: 20),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Go to Basket',
-                              textAlign: TextAlign.center,
-                              style: FoamText.labelLg(
-                                  color: AppColors.onPrimary),
-                            ),
-                          ],
+                      child: Ink(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: AppColors.primaryGradient,
+                          ),
+                          borderRadius: FoamRadius.allLg,
+                        ),
+                        child: InkWell(
+                          onTap: isSyncing
+                              ? null
+                              : () async {
+                                  if (basketProvider.hasUnsyncedChanges) {
+                                    final ok =
+                                        await basketProvider.syncBasketAndQuote(
+                                      scaffoldKey,
+                                      context: context,
+                                    );
+                                    if (!ok || !context.mounted) return;
+                                  }
+                                  if (context.mounted) {
+                                    Navigator.pushNamed(
+                                        context, BasketScreen.id);
+                                  }
+                                },
+                          borderRadius: FoamRadius.allLg,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 16, horizontal: 20),
+                            child: isSyncing
+                                ? Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Text(
+                                        'Calculating basket...',
+                                        style: FoamText.labelLg(
+                                            color: AppColors.onPrimary),
+                                      ),
+                                    ],
+                                  )
+                                : totalItems > 0
+                                    ? Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                Icons.shopping_bag_outlined,
+                                                color: AppColors.onPrimary,
+                                                size: 20,
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                'Go to Basket · $totalItems',
+                                                style: FoamText.labelLg(
+                                                    color: AppColors.onPrimary),
+                                              ),
+                                            ],
+                                          ),
+                                          Text(
+                                            '₦${Constants().currencyFormat(totalAmount)}',
+                                            style: FoamText.titleMd(
+                                                color: AppColors.onPrimary),
+                                          ),
+                                        ],
+                                      )
+                                    : Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.shopping_bag_outlined,
+                                            color: AppColors.onPrimary,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            'Go to Basket',
+                                            textAlign: TextAlign.center,
+                                            style: FoamText.labelLg(
+                                                color: AppColors.onPrimary),
+                                          ),
+                                        ],
+                                      ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ],
           ),

@@ -177,8 +177,198 @@ class BasketClass {
     }
   }
 
-  static Future<void> clearBasket(GlobalKey<ScaffoldMessengerState> scaffoldKey,
-      [BuildContext? context]) async {
+  static bool _syncEndpointUnsupported = false;
+
+  static Future<Map<String, dynamic>?> _syncBasketViaLegacyDiff(
+    List<BasketList> items,
+    bool noFolding,
+    GlobalKey<ScaffoldMessengerState> scaffoldKey, {
+    Map<String, int>? previousQuantities,
+    BuildContext? context,
+  }) async {
+    final positiveItems = items.where((i) => i.quantity > 0).toList();
+
+    if (previousQuantities != null) {
+      final currentMap = <String, int>{
+        for (final i in positiveItems) i.categoryId: i.quantity,
+      };
+
+      final removedIds = previousQuantities.keys
+          .where((id) => !currentMap.containsKey(id))
+          .toList();
+      final changedEntries = currentMap.entries
+          .where((e) => previousQuantities[e.key] != e.value)
+          .toList();
+
+      if (removedIds.isEmpty && changedEntries.isEmpty) {
+        return {};
+      }
+
+      final futures = <Future<Map<String, dynamic>?>>[
+        ...removedIds.map(
+          (id) => removeItemByCategory(
+            id,
+            scaffoldKey,
+            noFolding: noFolding,
+            context: context,
+          ),
+        ),
+        ...changedEntries.map(
+          (e) => updateQuantity(
+            e.key,
+            e.value,
+            scaffoldKey,
+            noFolding: noFolding,
+            context: context,
+          ),
+        ),
+      ];
+
+      final results = await Future.wait(futures);
+      if (results.any((r) => r == null)) {
+        return null;
+      }
+
+      // Single diff call already returns the fresh { basket, quote } in 1 HTTP request.
+      if (results.length == 1 && results.first?['quote'] != null) {
+        return results.first;
+      }
+
+      Map<String, dynamic>? lastBasket;
+      for (final r in results) {
+        if (r?['basket'] != null) {
+          lastBasket = r!['basket'] as Map<String, dynamic>;
+        }
+      }
+
+      final quote = await getQuote(
+        noFolding,
+        scaffoldKey: scaffoldKey,
+        context: context,
+      );
+      return {
+        if (quote != null) "quote": quote.toJson(),
+        if (lastBasket != null) "basket": lastBasket,
+      };
+    }
+
+    // No prior snapshot known: clear once then insert positive items in parallel.
+    await clearBasket(scaffoldKey, context, true);
+    if (positiveItems.isEmpty) {
+      return {
+        "basket": {"items": []},
+        "quote": BasketQuote.empty().toJson(),
+      };
+    }
+
+    final results = await Future.wait(
+      positiveItems.map(
+        (i) => updateQuantity(
+          i.categoryId,
+          i.quantity,
+          scaffoldKey,
+          noFolding: noFolding,
+          context: context,
+        ),
+      ),
+    );
+    if (results.any((r) => r == null)) {
+      return null;
+    }
+
+    if (results.length == 1 && results.first?['quote'] != null) {
+      return results.first;
+    }
+
+    final quote = await getQuote(
+      noFolding,
+      scaffoldKey: scaffoldKey,
+      context: context,
+    );
+    return {
+      if (quote != null) "quote": quote.toJson(),
+    };
+  }
+
+  static Future<Map<String, dynamic>?> syncBasket(
+    List<BasketList> items,
+    bool noFolding,
+    GlobalKey<ScaffoldMessengerState> scaffoldKey, {
+    Map<String, int>? previousQuantities,
+    BuildContext? context,
+  }) async {
+    try {
+      if (_syncEndpointUnsupported) {
+        return _syncBasketViaLegacyDiff(
+          items,
+          noFolding,
+          scaffoldKey,
+          previousQuantities: previousQuantities,
+          context: context,
+        );
+      }
+
+      final payload = {
+        "items": items
+            .where((i) => i.quantity > 0)
+            .map((i) => {
+                  "categoryId": i.categoryId,
+                  "quantity": i.quantity,
+                })
+            .toList(),
+        "noFolding": noFolding,
+      };
+
+      final res = await http.put(
+        Uri.parse("${Constants.url}/api/user/basket/sync"),
+        headers: {
+          "Authorization": "Bearer ${HiveClass.getToken()}",
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+        },
+        body: jsonEncode(payload),
+      );
+
+      if (res.statusCode == 401 && context != null) {
+        LogoutClass.logOut2(context);
+        return null;
+      }
+
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        debugPrint("Basket synced: ${res.body}");
+        final data = jsonDecode(res.body);
+        return data is Map<String, dynamic> ? data : null;
+      }
+
+      // Graceful fallback if the backend has not yet been deployed with PUT /sync.
+      // Cache this so subsequent syncs skip the wasted 404 round-trip.
+      if (res.statusCode == 404) {
+        _syncEndpointUnsupported = true;
+        debugPrint("PUT /api/user/basket/sync returned 404; using legacy diff fallback");
+        return _syncBasketViaLegacyDiff(
+          items,
+          noFolding,
+          scaffoldKey,
+          previousQuantities: previousQuantities,
+          context: context,
+        );
+      }
+
+      debugPrint("Failed to sync basket: ${res.statusCode} ${res.body}");
+      MyMessageHandler.showSnackBar(scaffoldKey, "Failed to update basket");
+      return null;
+    } catch (e) {
+      debugPrint("Error syncing basket: $e");
+      MyMessageHandler.showSnackBar(scaffoldKey, "Failed to update basket");
+      return null;
+    }
+  }
+
+  static Future<void> clearBasket(
+    GlobalKey<ScaffoldMessengerState> scaffoldKey, [
+    BuildContext? context,
+    bool silent = false,
+  ]) async {
     try {
       final res = await http.delete(
         Uri.parse("${Constants.url}/api/user/basket/"),
@@ -195,14 +385,20 @@ class BasketClass {
       }
 
       if (res.statusCode == 200 || res.statusCode == 201) {
-        MyMessageHandler.showSnackBar(scaffoldKey, "Basket cleared");
+        if (!silent) {
+          MyMessageHandler.showSnackBar(scaffoldKey, "Basket cleared");
+        }
       } else {
         debugPrint("Failed to clear basket: ${res.statusCode}");
-        MyMessageHandler.showSnackBar(scaffoldKey, "Failed to clear basket");
+        if (!silent) {
+          MyMessageHandler.showSnackBar(scaffoldKey, "Failed to clear basket");
+        }
       }
     } catch (e) {
       debugPrint("Error clearing basket: $e");
-      MyMessageHandler.showSnackBar(scaffoldKey, "Error clearing basket");
+      if (!silent) {
+        MyMessageHandler.showSnackBar(scaffoldKey, "Error clearing basket");
+      }
     }
   }
 }

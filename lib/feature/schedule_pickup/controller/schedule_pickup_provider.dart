@@ -564,6 +564,17 @@ class SchedulePickupProvider extends ChangeNotifier {
     }
   }
 
+  void setItemQuantity(String itemId, int quantity) {
+    final idx = _items.indexWhere((i) => i.id == itemId);
+    if (idx != -1) {
+      final clamped = quantity.clamp(0, 500);
+      if (_items[idx].quantity != clamped) {
+        _items[idx].quantity = clamped;
+        notifyListeners();
+      }
+    }
+  }
+
   int get totalBasketCount => _items.fold(0, (sum, i) => sum + i.quantity);
 
   int get itemSubtotal =>

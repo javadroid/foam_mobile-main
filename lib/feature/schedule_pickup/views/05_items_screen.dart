@@ -4,6 +4,7 @@ import 'package:foam_mobile/feature/schedule_pickup/models/customer_schedule_mod
 import 'package:foam_mobile/feature/schedule_pickup/views/06_checkout_screen.dart';
 import 'package:foam_mobile/utils/values.dart';
 import 'package:foam_mobile/widgets/app_skeleton_loader.dart';
+import 'package:foam_mobile/widgets/slider_quantity_selector.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -294,183 +295,139 @@ class _ScheduleItemsScreenState extends State<ScheduleItemsScreen> {
     NearbyStore store,
     NumberFormat formatter,
   ) {
+    final unitPrice = provider.getItemPrice(item);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12.0),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: AppColors.primaryTint,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              provider.isDryCleaningItem(item)
-                  ? Icons.dry_cleaning_outlined
-                  : Icons.checkroom_outlined,
-              color: AppColors.primary,
-              size: 28,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: FoamText.labelLg(color: AppColors.onSurface),
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryTint,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  '₦${formatter.format(provider.getItemPrice(item))}',
-                  style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                child: Icon(
+                  provider.isDryCleaningItem(item)
+                      ? Icons.dry_cleaning_outlined
+                      : Icons.checkroom_outlined,
+                  color: AppColors.primary,
+                  size: 28,
                 ),
-                const SizedBox(height: 4),
-                if (item.storeIncludesFolding)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryTint,
-                      borderRadius: BorderRadius.circular(4),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FoamText.labelLg(color: AppColors.onSurface),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.check_circle,
-                            size: 11, color: AppColors.primary),
-                        const SizedBox(width: 3),
-                        Flexible(
-                          child: Text(
-                            'Skip folding',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style:
-                                FoamText.labelMd(color: AppColors.primary),
-                          ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '₦${formatter.format(unitPrice)}',
+                      style: FoamText.bodyMd(color: AppColors.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 4),
+                    if (item.storeIncludesFolding)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTint,
+                          borderRadius: BorderRadius.circular(4),
                         ),
-                      ],
-                    ),
-                  )
-                else
-                  InkWell(
-                    onTap: () => provider.toggleItemFolding(item.id),
-                    borderRadius: BorderRadius.circular(4),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: item.userWantsFolding
-                            ? AppColors.primary.withValues(alpha: 0.12)
-                            : AppColors.surfaceContainerLow,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.check_circle,
+                                size: 11, color: AppColors.primary),
+                            const SizedBox(width: 3),
+                            Flexible(
+                              child: Text(
+                                'Skip folding',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: FoamText.labelMd(
+                                    color: AppColors.primary),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      InkWell(
+                        onTap: () => provider.toggleItemFolding(item.id),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(
-                          color: item.userWantsFolding
-                              ? AppColors.primary
-                              : AppColors.outlineVariant,
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            item.userWantsFolding
-                                ? Icons.check_box
-                                : Icons.check_box_outline_blank,
-                            size: 13,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
                             color: item.userWantsFolding
-                                ? AppColors.primary
-                                : AppColors.onSurfaceVariant,
+                                ? AppColors.primary.withValues(alpha: 0.12)
+                                : AppColors.surfaceContainerLow,
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(
+                              color: item.userWantsFolding
+                                  ? AppColors.primary
+                                  : AppColors.outlineVariant,
+                              width: 0.8,
+                            ),
                           ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              item.userWantsFolding
-                                  ? 'Folding (+₦${store.foldingPrice.round()})'
-                                  : '+ Skip folding (+₦${store.foldingPrice.round()})',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: FoamText.labelMd(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                item.userWantsFolding
+                                    ? Icons.check_box
+                                    : Icons.check_box_outline_blank,
+                                size: 13,
                                 color: item.userWantsFolding
                                     ? AppColors.primary
                                     : AppColors.onSurfaceVariant,
                               ),
-                            ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  item.userWantsFolding
+                                      ? 'Folding (+₦${store.foldingPrice.round()})'
+                                      : '+ Skip folding (+₦${store.foldingPrice.round()})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: FoamText.labelMd(
+                                    color: item.userWantsFolding
+                                        ? AppColors.primary
+                                        : AppColors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Row(
-            children: [
-              // Minus button
-              InkWell(
-                onTap: item.quantity > 0
-                    ? () => provider.decrementItem(item.id)
-                    : null,
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: item.quantity > 0
-                          ? AppColors.onSurfaceVariant
-                          : AppColors.outlineVariant,
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '−',
-                      style: FoamText.headlineMd(
-                        color: item.quantity > 0
-                            ? AppColors.onSurface
-                            : AppColors.outlineVariant,
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
               ),
-              SizedBox(
-                width: 36,
-                child: Center(
-                  child: Text(
-                    '${item.quantity}',
-                    style: FoamText.titleLg(color: AppColors.onSurface),
-                  ),
-                ),
-              ),
-              // Plus button
-              InkWell(
-                onTap: () => provider.incrementItem(item.id),
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '+',
-                      style: FoamText.headlineMd(
-                          color: AppColors.onPrimary),
-                    ),
-                  ),
-                ),
+              const SizedBox(width: 8),
+              SliderQuantitySelector(
+                quantity: item.quantity,
+                unitPrice: unitPrice,
+                itemName: item.name,
+                showInlineSlider: false,
+                onChanged: (qty) => provider.setItemQuantity(item.id, qty),
               ),
             ],
+          ),
+          QuantitySliderBar(
+            quantity: item.quantity,
+            unitPrice: unitPrice,
+            onChanged: (qty) => provider.setItemQuantity(item.id, qty),
           ),
         ],
       ),
